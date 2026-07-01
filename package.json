@@ -1,0 +1,35 @@
+{
+  "name": "thuraya",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Thuraya (الثريا) — hands-free multimodal personal-assistant OS interface. Phase 0: model-agnostic + multimodal foundation.",
+  "workspaces": [
+    "shared",
+    "daemon",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:types": "node --import tsx scripts/gen-types.ts",
+    "skeleton": "node --import tsx scripts/skeleton.ts",
+    "demo:gemini": ". ./.env.local 2>/dev/null; node --import tsx scripts/test-gemini.ts",
+    "verify": "node --import tsx scripts/verify-p0.ts",
+    "verify:p1": "node --import tsx scripts/verify-p1.ts",
+    "verify:p2": "node --import tsx scripts/verify-p2.ts",
+    "verify:p3": "node --import tsx scripts/verify-p3.ts",
+    "verify:p4": "node --import tsx scripts/verify-p4.ts",
+    "dev:daemon": "node --import tsx scripts/dev-p4-daemon.ts",
+    "test": "npm run verify",
+    "typecheck": "tsc -p shared && tsc -p daemon && tsc -p client && tsc -p scripts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "json-schema-to-typescript": "^15.0.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "werift": "^0.23.0"
+  }
+}

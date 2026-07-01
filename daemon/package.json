@@ -1,0 +1,19 @@
+{
+  "name": "@thuraya/daemon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Orchestrator daemon: model adapter, tool registry, MCP host, minimal WS transport.",
+  "exports": { ".": "./src/daemon.ts" },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^2.0.0",
+    "@ai-sdk/openai-compatible": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@thuraya/shared": "*",
+    "ai": "^5.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13"
+  }
+}

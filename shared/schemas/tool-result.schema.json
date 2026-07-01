@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thuraya.local/schemas/tool-result.schema.json",
+  "title": "ToolResult",
+  "description": "Tool result envelope (daemon -> model/session). Frozen contract per THURAYA-PLAN.md §18.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["toolCallId", "ok", "tier", "modality", "content", "display", "undo", "error"],
+  "properties": {
+    "toolCallId": { "type": "string", "minLength": 1 },
+    "ok": { "type": "boolean" },
+    "tier": {
+      "type": "string",
+      "enum": ["read", "reversible", "destructive", "system"],
+      "description": "Permission tier by blast radius (§8). Phase 0 uses this only as an enum stub."
+    },
+    "modality": {
+      "type": "string",
+      "enum": ["text", "voice", "gesture", "vision", "fusion"]
+    },
+    "content": {
+      "type": "object",
+      "description": "Structured, model-facing payload. Type-specific; never raw binary bytes."
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["text", "file", "visualization", "none"] },
+        "ref": { "type": "string" }
+      }
+    },
+    "undo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["token", "expiresAt"],
+      "properties": {
+        "token": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

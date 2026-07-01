@@ -1,0 +1,25 @@
+{
+  "name": "@thuraya/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Thuraya client. Phase 0 left a throwaway text-CLI (src/cli.ts, still used by the verify-p0..p3 harnesses). Phase 4 adds the real bare-bones Next.js PWA (app/) — chat, confirm round-trip, device-profile shell, fidelity picker, i18n (ar default RTL + en).",
+  "exports": { "./cli": "./src/cli.ts" },
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "@thuraya/shared": "*",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.5.13"
+  }
+}

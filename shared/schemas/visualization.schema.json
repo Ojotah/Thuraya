@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thuraya.local/schemas/visualization.schema.json",
+  "title": "Visualization",
+  "description": "Visualization envelope, target of display.kind = 'visualization'. Frozen contract per THURAYA-PLAN.md §18.3. Data is type-specific and contains NO markup (§11.5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "data", "stream"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["plan_flow", "progress", "file_tree", "gauges", "comparison", "timeline", "media"]
+    },
+    "data": {
+      "type": "object",
+      "description": "Type-specific structured data. NO markup."
+    },
+    "stream": {
+      "type": ["string", "null"],
+      "description": "Channel id for live updates, or null if static."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thuraya.local/schemas/stream-event.schema.json",
+  "title": "StreamEvent",
+  "description": "WebSocket stream frame for live widgets, STT partials, presence state. Frozen contract per THURAYA-PLAN.md §18.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["channel", "seq", "event", "payload"],
+  "properties": {
+    "channel": { "type": "string", "minLength": 1 },
+    "seq": { "type": "integer", "minimum": 0 },
+    "event": { "type": "string", "enum": ["delta", "update", "done", "error"] },
+    "payload": {
+      "description": "Event-specific payload."
+    }
+  }
+}

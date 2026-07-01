@@ -1,0 +1,23 @@
+[Unit]
+Description=Thuraya Assistant Daemon (الثريا)
+Documentation=https://github.com/thuraya/thuraya
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# ExecStart is rewritten by install-service.sh to the real paths.
+ExecStart=/usr/bin/node --import tsx DAEMON_MAIN
+Restart=on-failure
+RestartSec=5
+
+# Config and data paths (user-scope — no root required, §14)
+Environment=THURAYA_CONFIG=CONFIG_PATH
+Environment=THURAYA_PORT=8888
+
+# Logging goes to the journal — journalctl --user -u thuraya-daemon -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thuraya.local/schemas/config.schema.json",
+  "title": "ThurayaConfig",
+  "description": "Runtime configuration. Core keys are the frozen §18.5 schema; 'providers' and 'capabilities' are the Phase 0 adapter-resolution extension (still pure config, never a code branch — §13).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["model", "permissions", "sensors", "interaction", "fidelity", "language", "transport"],
+  "properties": {
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chat", "vision", "local"],
+      "properties": {
+        "chat": { "type": "string", "description": "provider/model id, e.g. 'anthropic/claude-3-5-sonnet' or 'alpha/alpha-chat'" },
+        "vision": { "type": "string", "description": "provider/model id or 'same' to reuse chat, or 'local-vlm'" },
+        "local": { "type": "string", "description": "local fallback model id, e.g. 'ollama/llama3.1'" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["confirmDestructive", "requirePassphraseForSystem"],
+      "properties": {
+        "confirmDestructive": { "type": "boolean" },
+        "requirePassphraseForSystem": { "type": "boolean" },
+        "systemPassphraseEnv": { "type": "string", "description": "Env var holding the secondary passphrase for system-critical actions (§8). Never the passphrase itself. Default: THURAYA_SYSTEM_PASSPHRASE." },
+        "confirmConfidenceThreshold": { "type": "number", "minimum": 0, "maximum": 1, "description": "Minimum confirm confidence (§4.3) that clears a destructive/system gate. A lower-confidence signal must NOT clear it. Default 0.85." }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "description": "Cost governor (§13.7): budget + pre-flight estimate + approval gate, running alongside the permission tiers (§8).",
+      "additionalProperties": true,
+      "properties": {
+        "budgetPerSky": { "type": ["number", "null"], "description": "Max spend (USD) per sky/session before actions are gated. null = no per-sky cap." },
+        "budgetPerDay": { "type": ["number", "null"], "description": "Max spend (USD) per calendar day before actions are gated. null = no daily cap." },
+        "gateAboveTokens": { "type": "integer", "description": "Any single model call whose pre-flight estimate exceeds this token count needs explicit approval." },
+        "autoCheapen": { "type": "boolean", "description": "Apply the P1 input-cheapening pipeline (§2.4) automatically before every call." }
+      }
+    },
+    "sensors": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["camera", "mic", "cloudVision"],
+      "properties": {
+        "camera": { "type": "string", "enum": ["on-demand", "off"] },
+        "mic": { "type": "string", "enum": ["on", "off"] },
+        "cloudVision": { "type": "boolean" }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["wakeWord", "defaultMode", "tts"],
+      "properties": {
+        "wakeWord": { "type": "string" },
+        "defaultMode": { "type": "string", "enum": ["push-to-talk", "ambient"] },
+        "tts": { "type": "boolean" }
+      }
+    },
+    "fidelity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["mode", "overrides"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["auto", "low", "medium", "high", "ultra"] },
+        "overrides": { "type": "object" }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["primary", "enabled", "numerals"],
+      "properties": {
+        "primary": { "type": "string" },
+        "enabled": { "type": "array", "items": { "type": "string" } },
+        "numerals": { "type": "string", "enum": ["auto", "arabic", "western"] }
+      }
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["bind", "publicPort"],
+      "properties": {
+        "bind": { "type": "string", "description": "Private tunnel interface name (e.g. tailscale0, wg0) the daemon binds its WS/WebRTC-signaling server to. Never a public-facing address (§10)." },
+        "publicPort": { "type": ["integer", "null"], "description": "Must stay null — Thuraya never exposes a public port. Present only as an explicit frozen-schema guard." },
+        "requireAuth": { "type": "boolean", "description": "Require a matching pairing token in every client's hello frame (§4 P4). Default true in production." },
+        "authTokenEnv": { "type": "string", "description": "Env var holding the pairing token. Never the token itself. Default THURAYA_TRANSPORT_TOKEN." }
+      }
+    },
+    "providers": {
+      "type": "object",
+      "description": "Adapter provider registry. Maps a provider id -> how to construct it. Config, not code.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["anthropic", "openai-compatible"] },
+          "baseURL": { "type": "string", "description": "For openai-compatible providers (Ollama/OpenRouter/mock)." },
+          "apiKeyEnv": { "type": "string", "description": "Env var name holding the API key (never the key itself)." },
+          "name": { "type": "string" }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "Per-model capability flags (§13.2). Keyed by full 'provider/model' id.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vision": { "type": "boolean" },
+          "streaming": { "type": "boolean" },
+          "toolReliability": { "type": "string", "enum": ["high", "medium", "low"] },
+          "costPerToken": { "type": "number", "description": "Cost in USD per output token; 0 for free." },
+          "latencyClass": { "type": "string", "enum": ["low", "medium", "high"], "description": "Typical response latency class." },
+          "contextSize": { "type": "integer", "description": "Maximum context window in tokens." }
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "description": "Universal model registry + routing config (§13.3–13.4).",
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "array",
+          "description": "All models the user has registered — any provider, any endpoint. Config, never code.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "description": "Canonical 'provider/model' id." },
+              "endpoint": { "type": "string" },
+              "auth": { "type": "string", "enum": ["key", "oauth", "none"] },
+              "free": { "type": "boolean", "description": "True if this model has no per-token cost." },
+              "costPerToken": { "type": "number" },
+              "latencyClass": { "type": "string", "enum": ["low", "medium", "high"] },
+              "contextSize": { "type": "integer" },
+              "vision": { "type": "boolean" },
+              "streaming": { "type": "boolean" },
+              "toolReliability": { "type": "string", "enum": ["high", "medium", "low"] }
+            }
+          }
+        },
+        "routing": {
+          "type": "object",
+          "description": "Per-sky routing policy (§13.4). 'auto' picks among user's configured models via heuristics; 'pinned' always uses the named model. NEVER auto-escalates.",
+          "additionalProperties": false,
+          "required": ["mode", "neverAutoEscalate"],
+          "properties": {
+            "mode": { "type": "string", "enum": ["auto", "pinned"] },
+            "pinned": { "type": "string", "description": "Required when mode='pinned'; the model id to always use." },
+            "neverAutoEscalate": { "type": "boolean", "description": "If true (always), auto routing never silently switches to a stronger/paid model." }
+          }
+        }
+      }
+    }
+  }
+}

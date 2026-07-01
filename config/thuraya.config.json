@@ -1,0 +1,66 @@
+{
+  "model": {
+    "chat": "anthropic/claude-3-5-sonnet-latest",
+    "vision": "same",
+    "local": "ollama/llama3.1"
+  },
+  "permissions": {
+    "confirmDestructive": true,
+    "requirePassphraseForSystem": true,
+    "systemPassphraseEnv": "THURAYA_SYSTEM_PASSPHRASE",
+    "confirmConfidenceThreshold": 0.85
+  },
+  "cost": {
+    "budgetPerSky": null,
+    "budgetPerDay": null,
+    "gateAboveTokens": 20000,
+    "autoCheapen": true
+  },
+  "sensors": {
+    "camera": "on-demand",
+    "mic": "on",
+    "cloudVision": false
+  },
+  "interaction": {
+    "wakeWord": "ya thuraya",
+    "defaultMode": "push-to-talk",
+    "tts": true
+  },
+  "fidelity": {
+    "mode": "auto",
+    "overrides": {}
+  },
+  "language": {
+    "primary": "ar",
+    "enabled": ["ar", "en"],
+    "numerals": "auto"
+  },
+  "transport": {
+    "bind": "tailscale0",
+    "publicPort": null
+  },
+
+  "models": {
+    "registry": [
+      { "id": "anthropic/claude-3-5-sonnet-latest", "free": false, "costPerToken": 0.000015, "latencyClass": "medium", "contextSize": 200000, "vision": true, "streaming": true, "toolReliability": "high" },
+      { "id": "ollama/llama3.1", "free": true, "costPerToken": 0, "latencyClass": "medium", "contextSize": 128000, "vision": false, "streaming": true, "toolReliability": "medium" },
+      { "id": "alpha/alpha-chat", "free": true, "costPerToken": 0, "latencyClass": "low", "contextSize": 32000, "vision": true, "streaming": true, "toolReliability": "high" },
+      { "id": "beta/beta-chat", "free": true, "costPerToken": 0, "latencyClass": "low", "contextSize": 32000, "vision": false, "streaming": true, "toolReliability": "medium" }
+    ],
+    "routing": { "mode": "auto", "neverAutoEscalate": true }
+  },
+
+  "providers": {
+    "anthropic": { "kind": "anthropic", "apiKeyEnv": "ANTHROPIC_API_KEY" },
+    "ollama": { "kind": "openai-compatible", "name": "ollama", "baseURL": "http://127.0.0.1:11434/v1" },
+    "alpha": { "kind": "openai-compatible", "name": "alpha", "baseURL": "http://127.0.0.1:8801/v1" },
+    "beta": { "kind": "openai-compatible", "name": "beta", "baseURL": "http://127.0.0.1:8802/v1" }
+  },
+  "capabilities": {
+    "anthropic/claude-3-5-sonnet-latest": { "vision": true, "streaming": true, "toolReliability": "high", "costPerToken": 0.000015, "latencyClass": "medium", "contextSize": 200000 },
+    "ollama/llama3.1": { "vision": false, "streaming": true, "toolReliability": "medium", "costPerToken": 0, "latencyClass": "medium", "contextSize": 128000 },
+    "alpha/alpha-chat": { "vision": true, "streaming": true, "toolReliability": "high", "costPerToken": 0, "latencyClass": "low", "contextSize": 32000 },
+    "beta/beta-chat": { "vision": false, "streaming": true, "toolReliability": "medium", "costPerToken": 0, "latencyClass": "low", "contextSize": 32000 },
+    "alpha/flaky-model": { "vision": false, "streaming": true, "toolReliability": "low", "costPerToken": 0, "latencyClass": "low", "contextSize": 32000 }
+  }
+}
