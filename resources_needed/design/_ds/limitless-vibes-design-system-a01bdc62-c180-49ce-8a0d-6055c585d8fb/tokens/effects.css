@@ -1,0 +1,31 @@
+/* Limitless Vibes — radii, shadows, motion */
+:root {
+  /* Corner radii — soft, premium */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;   /* inputs, buttons */
+  --radius-lg: 20px;   /* cards */
+  --radius-xl: 28px;   /* hero panels, modals */
+  --radius-full: 999px;
+
+  /* Shadows — deep, soft, layered (dark UI) */
+  --shadow-sm: 0 1px 2px rgba(2, 8, 26, 0.4), 0 2px 8px rgba(2, 8, 26, 0.28);
+  --shadow-md: 0 4px 12px rgba(2, 8, 26, 0.42), 0 12px 32px rgba(2, 8, 26, 0.32);
+  --shadow-lg: 0 8px 24px rgba(2, 8, 26, 0.5), 0 28px 64px rgba(2, 8, 26, 0.42);
+  --shadow-card: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Glows */
+  --glow-gold: 0 0 0 1px rgba(212, 161, 58, 0.35), 0 8px 32px rgba(212, 161, 58, 0.22);
+  --glow-gold-strong: 0 0 0 1px rgba(212, 161, 58, 0.5), 0 10px 44px rgba(212, 161, 58, 0.34);
+  --glow-success: 0 0 0 1px rgba(34, 197, 94, 0.4), 0 8px 28px rgba(34, 197, 94, 0.25);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--gold-500);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* @kind other */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1); /* @kind other */
+  --dur-fast: 140ms; /* @kind other */
+  --dur-base: 240ms; /* @kind other */
+  --dur-slow: 480ms; /* @kind other */
+}

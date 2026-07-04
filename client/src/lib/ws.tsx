@@ -22,7 +22,31 @@ export interface ConfirmRequest {
     requiresPassphrase: boolean;
     untrusted?: boolean;
     cost?: { estTokens: number; estCost: number; reason: string };
+    // D29: the daemon already sends these; widen the type so tier dialogs / script preview
+    // can render a params summary and know the originating sky.
+    params?: unknown;
+    skyId?: string;
+    script?: string;
   };
+}
+
+/** Per-turn activity items parsed from `turn/update` frames (previously dropped). */
+export interface TurnEvent {
+  kind: "tool" | "cost";
+  toolResult?: unknown;
+  /** A deterministically-derived visualization envelope (daemon viz/map.ts), when the tool
+      output maps to a widget. Rendered live by the chat star (P6-ENVELOPE-1). */
+  visualization?: unknown;
+  costEstimate?: { tokens: number; cost: number; model?: string; gated?: boolean };
+  ts: number;
+}
+
+/** A passive tier-1/read notice (feeds the notification center + tier-1 toasts). */
+export interface Notice {
+  id: string;
+  text: string;
+  tier?: string;
+  ts: number;
 }
 
 export interface SensorLogEntry {
@@ -49,12 +73,18 @@ interface WsContextValue {
   messages: ChatEntry[];
   pendingConfirm: ConfirmRequest | null;
   sensorLog: SensorLogEntry[];
+  turnEvents: TurnEvent[];
+  turnError: string | null;
+  turnActive: boolean;
+  notices: Notice[];
+  pushNotice: (text: string, tier?: string) => void;
+  dismissNotice: (id: string) => void;
   wsUrl: string;
   setWsUrl: (u: string) => void;
   token: string;
   setToken: (t: string) => void;
   sendChat: (text: string) => void;
-  respondConfirm: (requestId: string, confirmed: boolean, confidence: number) => void;
+  respondConfirm: (requestId: string, confirmed: boolean, confidence: number, passphrase?: string) => void;
   sendSensorSample: (sensor: string, sample: unknown) => void;
   reportFidelity: (mode: string, tier: string) => void;
   sendRaw: (obj: unknown) => void;
@@ -78,16 +108,36 @@ export function WsProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatEntry[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmRequest | null>(null);
   const [sensorLog, setSensorLog] = useState<SensorLogEntry[]>([]);
+  const [turnEvents, setTurnEvents] = useState<TurnEvent[]>([]);
+  const [turnError, setTurnError] = useState<string | null>(null);
+  const [turnActive, setTurnActive] = useState(false);
+  const [notices, setNotices] = useState<Notice[]>([]);
   const [wsUrl, setWsUrlState] = useState(DEFAULT_WS_URL);
   const [token, setTokenState] = useState("");
 
   const wsRef = useRef<WebSocket | null>(null);
   const listenersRef = useRef(new Set<(frame: Record<string, unknown>) => void>());
   const skyIdRef = useRef<string | null>(null); // avoids stale-closure skyId inside the onmessage handler
+  const intentionalCloseRef = useRef(false); // suppress auto-reconnect on unmount / url change
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const backoffRef = useRef(0);
+  const noticeSeqRef = useRef(0);
+  const [reconnectNonce, setReconnectNonce] = useState(0);
+
+  const pushNotice = (text: string, tier?: string) => {
+    const id = `n${noticeSeqRef.current++}`;
+    setNotices((ns) => [...ns.slice(-49), { id, text, tier, ts: Date.now() }]);
+  };
+  const dismissNotice = (id: string) => setNotices((ns) => ns.filter((n) => n.id !== id));
 
   useEffect(() => {
     setWsUrlState(window.localStorage.getItem("thuraya.wsUrl") || DEFAULT_WS_URL);
-    setTokenState(window.localStorage.getItem("thuraya.token") || "");
+    // Token precedence: a stored/paired token → an env-provided token → on localhost, the dev
+    // pairing token so the app works out of the box against `npm run dev:daemon`. In production
+    // (non-localhost) it stays empty and the user pairs explicitly (§10.2).
+    const envToken = (typeof process !== "undefined" && process.env.NEXT_PUBLIC_THURAYA_TOKEN) || "";
+    const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+    setTokenState(window.localStorage.getItem("thuraya.token") || envToken || (isLocal ? "dev-pairing-token" : ""));
   }, []);
 
   const setWsUrl = (u: string) => {
@@ -99,7 +149,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem("thuraya.token", t);
   };
 
-  // (re)connect whenever the URL or token changes.
+  // (re)connect whenever the URL or token changes, or a reconnect is scheduled.
   useEffect(() => {
     if (!wsUrl) return;
     const id = getOrCreateDeviceId();
@@ -107,11 +157,13 @@ export function WsProvider({ children }: { children: ReactNode }) {
     setDeviceId(id);
     setDeviceClass(cls);
 
+    intentionalCloseRef.current = false;
     setStatus("connecting");
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onopen = () => {
+      backoffRef.current = 0; // reset backoff on a successful connection
       ws.send(
         JSON.stringify({
           type: "hello",
@@ -164,19 +216,56 @@ export function WsProvider({ children }: { children: ReactNode }) {
         setSensorLog((log) => [...log.slice(-49), { ...(payload as Omit<SensorLogEntry, "ts">), ts: Date.now() }]);
         return;
       }
-      if (channel === "turn" && eventKind === "done") {
-        setMessages((m) => [...m, { role: "assistant", text: (payload.text as string) ?? "" }]);
-        return;
+      if (channel === "turn") {
+        if (eventKind === "update") {
+          const ts = Date.now();
+          if (payload.toolResult !== undefined) {
+            setTurnEvents((es) => [...es, { kind: "tool", toolResult: payload.toolResult, visualization: payload.visualization, ts }]);
+            // Low-tier/read tool results surface as passive notices (§8 audit feed).
+            const tr = payload.toolResult as { display?: { kind?: string }; summary?: string } | undefined;
+            if (tr && (tr.display?.kind === "text" || tr.display?.kind === "none") && tr.summary) {
+              pushNotice(tr.summary, "read");
+            }
+          }
+          if (payload.costEstimate !== undefined) {
+            setTurnEvents((es) => [...es, { kind: "cost", costEstimate: payload.costEstimate as TurnEvent["costEstimate"], ts }]);
+          }
+          return;
+        }
+        if (eventKind === "error") {
+          setTurnError(((payload.message ?? payload.text) as string) ?? "error");
+          setTurnActive(false);
+          return;
+        }
+        if (eventKind === "done") {
+          setMessages((m) => [...m, { role: "assistant", text: (payload.text as string) ?? "" }]);
+          setTurnActive(false);
+          return;
+        }
       }
     };
 
     ws.onclose = (ev) => {
-      setStatus(ev.code === 4001 ? "auth-failed" : "closed");
+      if (ev.code === 4001) {
+        setStatus("auth-failed"); // terminal — shows the token row, no auto-reconnect
+        return;
+      }
+      setStatus("closed");
+      if (intentionalCloseRef.current) return;
+      // capped exponential backoff: 0.5s → 1 → 2 → 4 → 8 → 15s (max)
+      const attempt = backoffRef.current++;
+      const delay = Math.min(15000, 500 * 2 ** attempt);
+      reconnectTimerRef.current = setTimeout(() => setReconnectNonce((n) => n + 1), delay);
     };
     ws.onerror = () => setStatus("error");
 
-    return () => ws.close();
-  }, [wsUrl, token]);
+    return () => {
+      intentionalCloseRef.current = true;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      ws.close();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wsUrl, token, reconnectNonce]);
 
   const sendRaw = (obj: unknown) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify(obj));
@@ -184,11 +273,15 @@ export function WsProvider({ children }: { children: ReactNode }) {
 
   const sendChat = (text: string) => {
     setMessages((m) => [...m, { role: "user", text }]);
+    setTurnEvents([]);
+    setTurnError(null);
+    setTurnActive(true);
     sendRaw({ type: "chat", text, modality: "text", skyId: skyIdRef.current });
   };
 
-  const respondConfirm = (requestId: string, confirmed: boolean, confidence: number) => {
-    sendRaw({ type: "confirm-response", requestId, confirmed, confidence });
+  const respondConfirm = (requestId: string, confirmed: boolean, confidence: number, passphrase?: string) => {
+    // passphrase is only sent for tier-4 (requiresPassphrase); the field already exists on the wire.
+    sendRaw({ type: "confirm-response", requestId, confirmed, confidence, ...(passphrase ? { passphrase } : {}) });
     setPendingConfirm(null);
   };
 
@@ -213,6 +306,12 @@ export function WsProvider({ children }: { children: ReactNode }) {
       messages,
       pendingConfirm,
       sensorLog,
+      turnEvents,
+      turnError,
+      turnActive,
+      notices,
+      pushNotice,
+      dismissNotice,
       wsUrl,
       setWsUrl,
       token,
@@ -225,7 +324,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       onFrame,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, messages, pendingConfirm, sensorLog, wsUrl, token],
+    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, messages, pendingConfirm, sensorLog, turnEvents, turnError, turnActive, notices, wsUrl, token],
   );
 
   return <WsContext.Provider value={value}>{children}</WsContext.Provider>;

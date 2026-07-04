@@ -18,6 +18,13 @@ import { processTools } from "./tools/process.ts";
 import { windowTools } from "./tools/window.ts";
 import { syntheticInputTool } from "./tools/input.ts";
 import { webSearchTool } from "./tools/web.ts";
+import { Scheduler, DEFAULT_JOBS_PATH } from "./schedule/scheduler.ts";
+import { notifyDesktop, pushToPhone } from "./schedule/notify.ts";
+import { createScheduleTools } from "./tools/schedule.ts";
+import { terminalTools } from "./tools/terminal.ts";
+import { createLearningTools } from "./tools/learning.ts";
+import { RulesStore } from "./learning/rules.ts";
+import { MemoryStore } from "./learning/memory.ts";
 import type { OrchestratorDeps } from "./orchestrator.ts";
 import type { ModelAdapter } from "./model/types.ts";
 import { startWsServer } from "./transport/ws.ts";
@@ -41,6 +48,9 @@ export interface Runtime {
   skyEngine: SkyEngine;
   deviceStore: DeviceStore;
   engine: SecurityEngine;
+  scheduler: Scheduler;
+  rulesStore: RulesStore;
+  memoryStore: MemoryStore;
   db: DatabaseSync;
   deps: OrchestratorDeps;
   close(): Promise<void>;
@@ -50,6 +60,8 @@ export interface BuildRuntimeOpts {
   log?: (m: string) => void;
   withMcp?: boolean;
   dbPath?: string;
+  /** Where the scheduler persists its jobs (§3.6). Defaults to the shared data dir. */
+  jobsPath?: string;
   /** Injectable confirmation strategy (§4.3). Defaults to DENY BY DEFAULT (fail closed). */
   confirmer?: Confirmer;
 }
@@ -70,6 +82,9 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
   for (const tool of windowTools) registry.register(tool);
   registry.register(syntheticInputTool);
   registry.register(webSearchTool);
+  // Phase 14: developer terminal (PTY-substitute command sessions + output-visualization). The
+  // §11.8 hard constraint lives atop terminal/session.ts: Thuraya never drives a CLI as an engine.
+  for (const tool of terminalTools) registry.register(tool);
 
   const mcpHost = new McpHost();
   if (opts.withMcp !== false) {
@@ -118,6 +133,28 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
     log,
   });
 
+  // Phase 11: cron-backed scheduler (§3.6/§3.7). Fired jobs notify the desktop + push to phone.
+  const scheduler = new Scheduler({
+    path: opts.jobsPath ?? DEFAULT_JOBS_PATH,
+    log,
+    onFire: (fired) => {
+      const { job } = fired;
+      const body = job.label ? `${job.label}: ${job.action}` : job.action;
+      void notifyDesktop({ title: "Thuraya", body }, log);
+      pushToPhone({ title: "Thuraya", body: job.action, data: { jobId: job.id } }, log);
+    },
+  });
+  scheduler.start();
+  for (const tool of createScheduleTools(scheduler)) registry.register(tool);
+
+  // Phase 15: adaptive efficiency — local learning over the audit log (suggest-only), memory,
+  // and a user rules layer (§13.8/§13.9/§3.8). All local; nothing auto-applies.
+  const rulesStore = new RulesStore();
+  const memoryStore = new MemoryStore();
+  for (const tool of createLearningTools({ readAuditEntries: () => audit.list(), rulesStore, memoryStore })) {
+    registry.register(tool);
+  }
+
   const deps: OrchestratorDeps = { adapter, registry, engine, log };
   return {
     config: cfg,
@@ -127,9 +164,13 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
     skyEngine,
     deviceStore,
     engine,
+    scheduler,
+    rulesStore,
+    memoryStore,
     db,
     deps,
     close: async () => {
+      scheduler.stop();
       await mcpHost.close();
       try {
         db.close();

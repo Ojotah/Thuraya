@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/base.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/components/components.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/styles.css">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/_ds_bundle.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #020B22; font-family: 'Satoshi', 'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', sans-serif; }
+    @keyframes th-floatA { from { transform: translateY(0px); } to { transform: translateY(-12px); } }
+    @keyframes th-floatB { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+    @keyframes th-floatC { from { transform: translateY(4px); } to { transform: translateY(-8px); } }
+    @keyframes th-dash { to { stroke-dashoffset: -28; } }
+    @keyframes th-streak { 0% { transform: translateX(-160px) scaleX(2.6); opacity: 0; filter: blur(8px); } 55% { opacity: 1; } 100% { transform: none; opacity: 1; filter: none; } }
+    @keyframes th-settle { from { transform: translateY(16px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes th-skyrot { from { transform: rotate(5deg) scale(1.14); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes th-collapse { 0% { transform: none; opacity: 1; } 70% { transform: scale(.06); opacity: .9; filter: brightness(3); } 100% { transform: scale(.02); opacity: 0; } }
+    @keyframes th-glowred { from { box-shadow: 0 0 18px rgba(200,30,60,.22), 0 0 0 1px rgba(200,30,60,.45); } to { box-shadow: 0 0 42px rgba(200,30,60,.5), 0 0 0 1px rgba(200,30,60,.7); } }
+    @keyframes th-breathe { from { opacity: .55; } to { opacity: 1; } }
+  </style>
+</helmet>
+
+<div data-flip-dir="true" dir="rtl" style="min-height: 100vh; color: var(--text-primary); position: relative; overflow: clip;">
+
+  <!-- ambient page sky -->
+  <div style="position: fixed; inset: 0; z-index: 0; background: radial-gradient(120% 80% at 50% 0%, #0A1C4E 0%, #05163A 42%, #020B22 100%);"></div>
+  <canvas data-sky="1" data-density="0.7" style="position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;"></canvas>
+
+  <!-- ======================= HEADER ======================= -->
+  <header data-screen-label="Header" style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: rgba(2,11,34,.55); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-subtle);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span style="color: var(--gold-400); font-size: 18px;">✦</span>
+      <span style="font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 22px; font-weight: 600; background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">الثريّا</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .18em; color: var(--text-faint);">THURAYA · V1</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button onClick="{{ setAr }}" style="cursor: pointer; font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid {{ arBorder }}; background: {{ arBg }}; color: {{ arColor }};">العربية</button>
+      <button onClick="{{ setEn }}" style="cursor: pointer; font-family: 'Satoshi', sans-serif; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid {{ enBorder }}; background: {{ enBg }}; color: {{ enColor }};">English</button>
+    </div>
+  </header>
+
+  <main style="position: relative; z-index: 1;">
+
+    <!-- ======================= HERO ======================= -->
+    <section data-screen-label="Hero" style="max-width: 1200px; margin: 0 auto; padding: 110px 32px 40px 32px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center;">
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <span style="font-family: 'Satoshi', sans-serif; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-gold);">
+          <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">هوية بصرية · نظام تصميم · واجهات</sc-if><sc-if value="{{ en }}">Visual identity · Design system · Screens</sc-if>
+        </span>
+        <h1 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-weight: 600; font-size: 84px; line-height: 1.08; letter-spacing: -0.01em;">
+          <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماءٌ حيّة<br>تعمل <span style="background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">من أجلك</span></sc-if>
+          <sc-if value="{{ en }}">A living sky,<br><span style="background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">at your service</span></sc-if>
+        </h1>
+        <p style="margin: 0; max-width: 52ch; font-size: 17px; line-height: 1.8; color: var(--text-secondary);">
+          <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الثريّا مساعد شخصي متعدد الوسائط، بلا لمسة واحدة. كل ما تفتحه نجمٌ يطفو في سماءٍ من عملك، والمساعد نفسه عنقودُ الثريّا — يسطع ويصغي ويفكّر ويتصرّف.</sc-if>
+          <sc-if value="{{ en }}">Thuraya is a hands-free, multimodal personal assistant. Everything you open is a star floating in a sky of your work — and the assistant itself is the Pleiades: it brightens, listens, thinks and acts.</sc-if>
+        </p>
+        <nav style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+          <a href="#tokens" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الرموز</sc-if><sc-if value="{{ en }}">Tokens</sc-if></a>
+          <a href="#presence" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الحضور</sc-if><sc-if value="{{ en }}">Presence</sc-if></a>
+          <a href="#shell" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">السماء</sc-if><sc-if value="{{ en }}">Sky shell</sc-if></a>
+          <a href="#overview" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">النظرة الشاملة</sc-if><sc-if value="{{ en }}">Overview</sc-if></a>
+          <a href="#modal" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التأكيد</sc-if><sc-if value="{{ en }}">Confirmation</sc-if></a>
+          <a href="#loader" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التقدّم</sc-if><sc-if value="{{ en }}">Progress</sc-if></a>
+          <a href="#settings" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الإعدادات</sc-if><sc-if value="{{ en }}">Settings</sc-if></a>
+          <a href="#hud" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;">HUD</a>
+          <a href="#mobile" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الجوّال</sc-if><sc-if value="{{ en }}">Mobile</sc-if></a>
+          <a href="#fidelity" style="text-decoration: none; font-size: 12.5px; color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">مستويات الدقّة</sc-if><sc-if value="{{ en }}">Fidelity</sc-if></a>
+        </nav>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <canvas data-pleiades="listening" style="width: 320px; height: 320px;"></canvas>
+        <span style="font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">عنقود الثريّا — وجه المساعد</sc-if><sc-if value="{{ en }}">The Pleiades cluster — the assistant's face</sc-if></span>
+      </div>
+    </section>
+
+    <!-- ======================= 01 TOKENS ======================= -->
+    <section id="tokens" data-screen-label="01 Tokens" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 36px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠١ · TOKENS</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ورقة الرموز</sc-if><sc-if value="{{ en }}">The tokens sheet</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">لوحة واحدة تُشتق منها كل واجهة: ليلٌ عميق، نورُ نجوم، وذهبُ الثريّا.</sc-if><sc-if value="{{ en }}">One palette every surface derives from: deep night, starlight, and Thuraya gold.</sc-if></p>
+      </div>
+
+      <!-- color palette -->
+      <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px;">
+        <!-- night base -->
+        <div style="grid-column: span 5; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card);">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قاعدة الليل</sc-if><sc-if value="{{ en }}">Night base</sc-if></span>
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #020B22; border: 1px solid var(--border-subtle);"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">عتمة</sc-if><sc-if value="{{ en }}">Void</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#020B22</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #05163A;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ليل</sc-if><sc-if value="{{ en }}">Night</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#05163A</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #081D45;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">غائر</sc-if><sc-if value="{{ en }}">Sunken</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#081D45</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #0B224F;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نجم بعيد</sc-if><sc-if value="{{ en }}">Far star</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#0B224F</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #122C61;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نجم قريب</sc-if><sc-if value="{{ en }}">Near star</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#122C61</span></div>
+          </div>
+        </div>
+        <!-- starlight -->
+        <div style="grid-column: span 4; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card);">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نور النجوم والنص</sc-if><sc-if value="{{ en }}">Starlight &amp; text</sc-if></span>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 0 22px rgba(220,230,255,.35);"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نور</sc-if><sc-if value="{{ en }}">Light</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#FFFFFF</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #C7CEDB;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ضباب</sc-if><sc-if value="{{ en }}">Mist</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#C7CEDB</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #9DA8BF;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ثانوي</sc-if><sc-if value="{{ en }}">Tertiary</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#9DA8BF</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #76829E;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">خافت</sc-if><sc-if value="{{ en }}">Faint</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#76829E</span></div>
+          </div>
+        </div>
+        <!-- gold accent -->
+        <div style="grid-column: span 3; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card);">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ذهب الثريّا</sc-if><sc-if value="{{ en }}">Thuraya gold</sc-if></span>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #F8ECCB;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">وهج</sc-if><sc-if value="{{ en }}">Glow</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#F8ECCB</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: var(--gradient-gold); box-shadow: var(--glow-gold);"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ذهب</sc-if><sc-if value="{{ en }}">Gold</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#D4A13A</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 64px; border-radius: 10px; background: #3B82F6;"></div><span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">معلومة</sc-if><sc-if value="{{ en }}">Info</sc-if></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#3B82F6</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- permission tiers -->
+      <div style="margin-top: 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card);">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ألوان الخطر — مستويات الصلاحية الأربعة</sc-if><sc-if value="{{ en }}">Danger colors — the four permission tiers</sc-if></span>
+          <span style="font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التصعيد بالوهج، لا بالصراخ</sc-if><sc-if value="{{ en }}">Escalation by glow, not by shouting</sc-if></span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px;">
+          <div style="border: 1px solid rgba(157,168,191,.35); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .18em; color: #9DA8BF;">TIER 1</span>
+            <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قراءة فقط</sc-if><sc-if value="{{ en }}">Read-only</sc-if></span>
+            <span style="font-size: 12.5px; line-height: 1.7; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يُنفَّذ تلقائيًا ويُسجَّل.</sc-if><sc-if value="{{ en }}">Auto-executes, logged.</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#9DA8BF</span>
+          </div>
+          <div style="border: 1px solid rgba(212,161,58,.5); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 18px rgba(212,161,58,.12);">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .18em; color: var(--gold-400);">TIER 2</span>
+            <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قابل للتراجع</sc-if><sc-if value="{{ en }}">Reversible</sc-if></span>
+            <span style="font-size: 12.5px; line-height: 1.7; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يُنفَّذ مع إشعارٍ وتراجعٍ بلمسة.</sc-if><sc-if value="{{ en }}">Executes with notice + one-tap undo.</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#D4A13A</span>
+          </div>
+          <div style="border: 1px solid rgba(239,68,68,.55); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 26px rgba(239,68,68,.18);">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .18em; color: #EF4444;">TIER 3</span>
+            <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">إتلافي</sc-if><sc-if value="{{ en }}">Destructive</sc-if></span>
+            <span style="font-size: 12.5px; line-height: 1.7; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تأكيد صريح في كل مرة، بلا «اسمح دائمًا».</sc-if><sc-if value="{{ en }}">Explicit confirm every time. No "always allow".</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#EF4444</span>
+          </div>
+          <div style="border: 1px solid rgba(200,30,60,.7); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; animation: th-glowred 1.6s ease-in-out infinite alternate;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .18em; color: #FF5470;">TIER 4</span>
+            <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حرجٌ للنظام</sc-if><sc-if value="{{ en }}">System-critical</sc-if></span>
+            <span style="font-size: 12.5px; line-height: 1.7; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تأكيد + تحقّق ثانٍ (عبارة مرور).</sc-if><sc-if value="{{ en }}">Confirm + secondary check (passphrase).</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);">#C81E3C</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- type + spacing/radii/depth -->
+      <div style="display: grid; grid-template-columns: 1.25fr .75fr; gap: 12px; margin-top: 12px;">
+        <!-- type -->
+        <div style="background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 18px;">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الطباعة — عربي أولًا، لاتيني رديف</sc-if><sc-if value="{{ en }}">Type — Arabic first, Latin companion</sc-if></span>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: baseline; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">72</span>
+              <span style="font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 56px; font-weight: 600; line-height: 1.15;">سماءٌ تُصغي <span style="color: var(--text-faint); font-size: 30px;">/ Display</span></span>
+            </div>
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: baseline; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">40</span>
+              <span style="font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 34px; font-weight: 600;">كوكبة المشاريع <span style="color: var(--text-faint); font-size: 20px;">/ Heading</span></span>
+            </div>
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: baseline; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">16</span>
+              <span style="font-size: 16px; line-height: 1.8; color: var(--text-secondary);">نصُّ الواجهة يقرأ بهدوء تحت ضوء النجوم — The body reads calmly under starlight.</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: baseline;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">12</span>
+              <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-gold);">لافتة علوية · OVERLINE EYEBROW</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: baseline;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">MONO</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-secondary);">ALDEBARAN · SKY-02 · 04:12:33 <span style="color: var(--text-faint);">— أسماء النجوم والرموز</span></span>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">العناوين: Clash Display مع خطّ نسخ عربي للنظام. النص: Satoshi مع رديف عربي. الأرقام والرموز: JetBrains Mono. الأرقام هندية في العربية (٠١٢٣) وغربية في الإنجليزية.</sc-if><sc-if value="{{ en }}">Headlines: Clash Display + system Arabic naskh. Body: Satoshi + Arabic fallback. Codes: JetBrains Mono. Numerals follow locale (٠١٢٣ in Arabic, 0123 in English).</sc-if></p>
+        </div>
+        <!-- spacing / radii / depth -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card);">
+            <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">المسافات والأقواس</sc-if><sc-if value="{{ en }}">Spacing &amp; radii</sc-if></span>
+            <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: 14px;">
+              <div style="width: 4px; height: 4px; background: var(--gold-500); border-radius: 2px;"></div>
+              <div style="width: 8px; height: 8px; background: var(--gold-500); border-radius: 2px;"></div>
+              <div style="width: 12px; height: 12px; background: var(--gold-500); border-radius: 3px;"></div>
+              <div style="width: 16px; height: 16px; background: var(--gold-500); border-radius: 3px;"></div>
+              <div style="width: 24px; height: 24px; background: var(--gold-500); border-radius: 4px;"></div>
+              <div style="width: 32px; height: 32px; background: var(--gold-500); border-radius: 5px;"></div>
+              <div style="width: 48px; height: 48px; background: var(--gold-500); border-radius: 7px;"></div>
+              <div style="width: 64px; height: 64px; background: var(--gold-500); border-radius: 9px;"></div>
+            </div>
+            <span style="display: block; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</span>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 16px;">
+              <div style="width: 46px; height: 46px; border: 1px solid var(--border-strong); border-radius: 10px;"></div>
+              <div style="width: 46px; height: 46px; border: 1px solid var(--border-strong); border-radius: 14px;"></div>
+              <div style="width: 46px; height: 46px; border: 1px solid var(--border-strong); border-radius: 20px;"></div>
+              <div style="width: 46px; height: 46px; border: 1px solid var(--border-strong); border-radius: 28px;"></div>
+              <div style="width: 72px; height: 46px; border: 1px solid var(--border-strong); border-radius: 999px;"></div>
+            </div>
+            <span style="display: block; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">10 · 14 · 20 · 28 · pill</span>
+          </div>
+          <div style="position: relative; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card); overflow: hidden; min-height: 210px;">
+            <span style="position: relative; z-index: 3; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الارتفاع = بُعد النجم</sc-if><sc-if value="{{ en }}">Elevation = star distance</sc-if></span>
+            <div style="position: absolute; top: 58px; inset-inline-start: 18%; width: 150px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--border-subtle); opacity: .55; filter: blur(.6px); transform: scale(.88); z-index: 1;">
+              <span style="font-size: 11.5px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">بعيد · تعتيم ٥٥٪</sc-if><sc-if value="{{ en }}">Far · 55% opacity</sc-if></span>
+            </div>
+            <div style="position: absolute; top: 92px; inset-inline-start: 34%; width: 150px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--border-strong); opacity: .8; z-index: 2;">
+              <span style="font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">متوسّط · ٨٠٪</sc-if><sc-if value="{{ en }}">Mid · 80%</sc-if></span>
+            </div>
+            <div style="position: absolute; top: 126px; inset-inline-start: 50%; width: 160px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.07); backdrop-filter: blur(12px); border: 1px solid var(--border-gold); box-shadow: 0 0 28px rgba(212,161,58,.16), var(--shadow-lg); z-index: 3;">
+              <span style="font-size: 11.5px; color: var(--text-primary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قريب · توهّج ذهبي</sc-if><sc-if value="{{ en }}">Near · gold glow</sc-if></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- motion language -->
+      <div style="margin-top: 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-card);">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">لغة الحركة — كل انتقال نجم</sc-if><sc-if value="{{ en }}">Motion language — every transition is a star</sc-if></span>
+          <span style="font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">انقر أي بطاقة لإعادة العرض</sc-if><sc-if value="{{ en }}">Click any card to replay</sc-if></span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px;">
+          <div onClick="{{ replayStreak }}" style="cursor: pointer; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-sunken); overflow: hidden;">
+            <div style="height: 58px; display: flex; align-items: center;">
+              <div key="{{ streakKey }}" style="width: 90px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid var(--border-gold); box-shadow: 0 0 18px rgba(212,161,58,.2); animation: th-streak 480ms cubic-bezier(.34,1.4,.4,1) both;"></div>
+            </div>
+            <span style="font-size: 14px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">انقضاض الشهاب</sc-if><sc-if value="{{ en }}">Streak-in</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">480ms · spring(.34,1.4,.4,1)</span>
+            <span style="font-size: 12px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">دخول أي محتوى جديد</sc-if><sc-if value="{{ en }}">Any new content entering</sc-if></span>
+          </div>
+          <div onClick="{{ replaySettle }}" style="cursor: pointer; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-sunken); overflow: hidden;">
+            <div style="height: 58px; display: flex; align-items: center;">
+              <div key="{{ settleKey }}" style="width: 90px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid var(--border-strong); animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;"></div>
+            </div>
+            <span style="font-size: 14px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">استقرار</sc-if><sc-if value="{{ en }}">Settle</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">240ms · expo-out(.16,1,.3,1)</span>
+            <span style="font-size: 12px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تفاصيل وحالات صغيرة</sc-if><sc-if value="{{ en }}">Micro-states and details</sc-if></span>
+          </div>
+          <div onClick="{{ replayRotate }}" style="cursor: pointer; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-sunken); overflow: hidden;">
+            <div style="height: 58px; display: flex; align-items: center; justify-content: center;">
+              <div key="{{ rotateKey }}" style="width: 130px; height: 50px; border-radius: 10px; background: radial-gradient(100% 120% at 50% 0%, #0E2B6B 0%, #05163A 70%); border: 1px solid var(--border-subtle); animation: th-skyrot 720ms cubic-bezier(.16,1,.3,1) both; display: flex; align-items: center; justify-content: center;"><span style="color: var(--text-faint); font-size: 10px;">✦ ˚ ✧ · ✦</span></div>
+            </div>
+            <span style="font-size: 14px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">دوران السماء</sc-if><sc-if value="{{ en }}">Sky-rotate</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">720ms · expo-out(.16,1,.3,1)</span>
+            <span style="font-size: 12px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التنقّل بين السماوات</sc-if><sc-if value="{{ en }}">Switching between skies</sc-if></span>
+          </div>
+          <div onClick="{{ replayCollapse }}" style="cursor: pointer; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-sunken); overflow: hidden;">
+            <div style="height: 58px; display: flex; align-items: center; justify-content: center;">
+              <div key="{{ collapseKey }}" style="width: 90px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid var(--border-strong); animation: th-collapse 320ms cubic-bezier(.16,1,.3,1) 400ms both;"></div>
+            </div>
+            <span style="font-size: 14px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">انطواء النجم</sc-if><sc-if value="{{ en }}">Collapse</sc-if></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">320ms · expo-out(.16,1,.3,1)</span>
+            <span style="font-size: 12px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">إغلاق أي نجم — يخبو نقطة ضوء</sc-if><sc-if value="{{ en }}">Closing a star — fades to a point of light</sc-if></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 02 PRESENCE ======================= -->
+    <section id="presence" data-screen-label="02 Pleiades Presence" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٢ · PRESENCE</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حضور الثريّا — خمس حالات</sc-if><sc-if value="{{ en }}">The Pleiades presence — five states</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">العنقود هو وجه المساعد. لا أيقونة، لا كرة متوهجة — سبعة نجوم تتنفس.</sc-if><sc-if value="{{ en }}">The cluster is the assistant's face. No icon, no glowing orb — seven breathing stars.</sc-if></p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
+        <div style="background: var(--surface-sunken); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <canvas data-pleiades="idle" style="width: 100%; height: 160px;"></canvas>
+          <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ساكن</sc-if><sc-if value="{{ en }}">Idle</sc-if></span>
+          <span style="font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">خافت، انجراف بطيء</sc-if><sc-if value="{{ en }}">Dim, slow drift</sc-if></span>
+        </div>
+        <div style="background: var(--surface-sunken); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <canvas data-pleiades="listening" style="width: 100%; height: 160px;"></canvas>
+          <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يُصغي</sc-if><sc-if value="{{ en }}">Listening</sc-if></span>
+          <span style="font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يسطع وينجذب للداخل</sc-if><sc-if value="{{ en }}">Brightens, pulls inward</sc-if></span>
+        </div>
+        <div style="background: var(--surface-sunken); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <canvas data-pleiades="thinking" style="width: 100%; height: 160px;"></canvas>
+          <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يفكّر</sc-if><sc-if value="{{ en }}">Thinking</sc-if></span>
+          <span style="font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تلألؤ ودوران مداري</sc-if><sc-if value="{{ en }}">Shimmer, orbital spin</sc-if></span>
+        </div>
+        <div style="background: var(--surface-sunken); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <canvas data-pleiades="speaking" style="width: 100%; height: 160px;"></canvas>
+          <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يتكلّم</sc-if><sc-if value="{{ en }}">Speaking</sc-if></span>
+          <span style="font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نبضٌ على إيقاع الصوت</sc-if><sc-if value="{{ en }}">Pulses with the voice</sc-if></span>
+        </div>
+        <div style="background: var(--surface-sunken); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <canvas data-pleiades="acting" style="width: 100%; height: 160px;"></canvas>
+          <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يتصرّف</sc-if><sc-if value="{{ en }}">Acting</sc-if></span>
+          <span style="font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">شهاب على خط الكوكبة</sc-if><sc-if value="{{ en }}">Flare along a constellation line</sc-if></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 03 SKY SHELL ======================= -->
+    <section id="shell" data-screen-label="03 Sky Shell" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٣ · SKY SHELL</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">السماء — مساحة العمل</sc-if><sc-if value="{{ en }}">The sky — a workspace</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ثلاثة نجوم تطفو في «سماء العمل»: محادثة، معاينة ملف، ومقاييس النظام. حرّك المؤشر فوق السماء لترى العمق.</sc-if><sc-if value="{{ en }}">Three stars float in "Work sky": a chat, a file preview, and system vitals. Move your pointer over the sky to feel the depth.</sc-if></p>
+      </div>
+      <div data-parallax-frame="true" style="position: relative; height: 640px; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-subtle); background: radial-gradient(130% 100% at 50% 0%, #0B2258 0%, #05163A 48%, #020B22 100%); box-shadow: var(--shadow-lg);">
+        <canvas data-sky="1" data-density="1.4" data-bloom="1" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+
+        <!-- constellation lines -->
+        <svg viewBox="0 0 1136 640" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+          <line x1="410" y1="300" x2="760" y2="200" stroke="rgba(212,161,58,.28)" stroke-width="1" stroke-dasharray="3 7" style="animation: th-dash 3s linear infinite;"></line>
+          <line x1="410" y1="380" x2="230" y2="470" stroke="rgba(212,161,58,.28)" stroke-width="1" stroke-dasharray="3 7" style="animation: th-dash 3.6s linear infinite;"></line>
+          <line x1="850" y1="330" x2="930" y2="440" stroke="rgba(199,206,219,.16)" stroke-width="1" stroke-dasharray="3 7" style="animation: th-dash 4.2s linear infinite;"></line>
+          <circle cx="410" cy="300" r="2.5" fill="#E6C26C"></circle>
+          <circle cx="760" cy="200" r="2.5" fill="#E6C26C"></circle>
+          <circle cx="230" cy="470" r="2.5" fill="#E6C26C"></circle>
+        </svg>
+
+        <!-- sky name -->
+        <div style="position: absolute; top: 18px; inset-inline-start: 22px; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.05); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);">
+          <span style="color: var(--gold-400); font-size: 13px;">✦</span>
+          <span style="font-size: 13.5px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء العمل</sc-if><sc-if value="{{ en }}">Work sky</sc-if></span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-faint);">SKY-01 · ٣ ✦</span>
+        </div>
+
+        <!-- pleiades corner presence -->
+        <div style="position: absolute; top: 10px; inset-inline-end: 16px; width: 92px; height: 92px;">
+          <canvas data-pleiades="idle" data-scale="0.9" style="width: 100%; height: 100%;"></canvas>
+        </div>
+
+        <!-- CHAT STAR (Altair) — near depth -->
+        <div data-depth="3" style="position: absolute; inset-inline-start: 7%; top: 150px; width: 380px; max-width: 52%; border-radius: 20px; background: rgba(13,28,66,.55); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.14); box-shadow: var(--shadow-lg), 0 0 44px rgba(212,161,58,.1); animation: th-floatA 7s ease-in-out infinite alternate; z-index: 3;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);">
+            <div style="display: flex; align-items: center; gap: 9px;">
+              <span style="color: var(--gold-400); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span>
+              <span style="font-size: 13.5px; font-weight: 600;">الطائر</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; color: var(--text-faint);">ALTAIR · <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">محادثة</sc-if><sc-if value="{{ en }}">CHAT</sc-if></span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mist-600);"></span>
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--gold-600);"></span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px;">
+            <div style="align-self: flex-start; max-width: 85%; padding: 10px 14px; border-radius: 14px; background: rgba(212,161,58,.12); border: 1px solid rgba(212,161,58,.3); font-size: 13.5px; line-height: 1.7;">
+              <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">افتح مجلد المشاريع واعرض آخر تقرير</sc-if><sc-if value="{{ en }}">Open the projects folder and show the latest report</sc-if>
+            </div>
+            <div style="align-self: flex-end; max-width: 90%; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--border-subtle); font-size: 13.5px; line-height: 1.7; color: var(--text-secondary);">
+              <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">فتحتُ «المشاريع». آخر ملف: <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-gold);">تقرير-الربع-الثاني.pdf</span> — أعرضه في نجم «الدبران».</sc-if>
+              <sc-if value="{{ en }}">Opened "Projects". Latest file: <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-gold);">Q2-report.pdf</span> — showing it in star "Aldebaran".</sc-if>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 10px 14px; border-radius: 999px; background: rgba(2,11,34,.5); border: 1px solid var(--border-subtle);">
+              <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--gold-400); box-shadow: 0 0 8px rgba(212,161,58,.9); animation: th-breathe 1.4s ease-in-out infinite alternate;"></span>
+              <span style="font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">اسأل الثريّا… أو قل «يا ثريّا»</sc-if><sc-if value="{{ en }}">Ask Thuraya… or say "ya Thuraya"</sc-if></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILE STAR (Aldebaran) — mid depth -->
+        <div data-depth="2" style="position: absolute; inset-inline-end: 5%; top: 90px; width: 300px; max-width: 44%; border-radius: 20px; background: rgba(13,28,66,.5); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.12); box-shadow: var(--shadow-md); animation: th-floatB 9s ease-in-out infinite alternate; z-index: 2;">
+          <div style="display: flex; align-items: center; gap: 9px; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--gold-400); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span>
+            <span style="font-size: 13.5px; font-weight: 600;">الدبران</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; color: var(--text-faint);">ALDEBARAN · <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">معاينة</sc-if><sc-if value="{{ en }}">PREVIEW</sc-if></span>
+          </div>
+          <div style="padding: 12px;">
+            <img src="assets/poster-gold-night.png" alt="" style="display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تقرير-الربع-الثاني.pdf</sc-if><sc-if value="{{ en }}">Q2-report.pdf</sc-if></span>
+              <span style="font-size: 11px; color: var(--text-faint);">2.4MB · PDF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VITALS STAR (Vega) — far depth -->
+        <div data-depth="1" style="position: absolute; inset-inline-start: 10%; top: 430px; width: 270px; max-width: 40%; border-radius: 20px; background: rgba(13,28,66,.42); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.09); box-shadow: var(--shadow-sm); opacity: .88; transform: scale(.94); animation: th-floatC 11s ease-in-out infinite alternate; z-index: 1;">
+          <div style="display: flex; align-items: center; gap: 9px; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--gold-400); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span>
+            <span style="font-size: 13.5px; font-weight: 600;">الواقع</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; color: var(--text-faint);">VEGA · <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">مقاييس</sc-if><sc-if value="{{ en }}">VITALS</sc-if></span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-around; padding: 14px 10px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"></circle>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#D4A13A" stroke-width="5" stroke-linecap="round" stroke-dasharray="55 108" transform="rotate(-90 32 32)"></circle>
+                <text x="32" y="37" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="JetBrains Mono, monospace">34</text>
+              </svg>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">معالج ٪</sc-if><sc-if value="{{ en }}">CPU %</sc-if></span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"></circle>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#3B82F6" stroke-width="5" stroke-linecap="round" stroke-dasharray="95 68" transform="rotate(-90 32 32)"></circle>
+                <text x="32" y="37" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="JetBrains Mono, monospace">58</text>
+              </svg>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ذاكرة ٪</sc-if><sc-if value="{{ en }}">RAM %</sc-if></span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"></circle>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round" stroke-dasharray="38 125" transform="rotate(-90 32 32)"></circle>
+                <text x="32" y="37" text-anchor="middle" fill="#FFFFFF" font-size="13" font-family="JetBrains Mono, monospace">23</text>
+              </svg>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قرص ٪</sc-if><sc-if value="{{ en }}">Disk %</sc-if></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 04 OVERVIEW ======================= -->
+    <section id="overview" data-screen-label="04 Overview" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٤ · OVERVIEW</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">النظرة الشاملة — كل السماوات</sc-if><sc-if value="{{ en }}">Overview — every sky at once</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تكبيرٌ للخارج: كل سماء كوكبةٌ صغيرة. اخترها لتحلّق إليها.</sc-if><sc-if value="{{ en }}">Zoomed out: each sky is a small constellation. Pick one to fly into it.</sc-if></p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+        <div style="position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-gold); background: radial-gradient(120% 110% at 50% 0%, #0B2258 0%, #041233 100%); box-shadow: 0 0 34px rgba(212,161,58,.14); cursor: pointer;" style-hover="transform: translateY(-4px); border-color: rgba(212,161,58,.7);">
+          <canvas data-sky="1" data-density="0.9" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+          <svg viewBox="0 0 340 230" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+            <polyline points="80,120 140,80 200,110 250,70 285,120" fill="none" stroke="rgba(212,161,58,.4)" stroke-width="1" stroke-dasharray="3 6" style="animation: th-dash 4s linear infinite;"></polyline>
+            <circle cx="80" cy="120" r="3.4" fill="#F8ECCB"></circle><circle cx="140" cy="80" r="2.8" fill="#E6C26C"></circle><circle cx="200" cy="110" r="3.2" fill="#F8ECCB"></circle><circle cx="250" cy="70" r="2.6" fill="#E6C26C"></circle><circle cx="285" cy="120" r="2.4" fill="#DCE4F2"></circle>
+          </svg>
+          <div style="position: absolute; inset-inline: 14px; bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 14.5px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء العمل</sc-if><sc-if value="{{ en }}">Work sky</sc-if></span>
+              <span style="font-size: 11.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">٥ نجوم · نشطة الآن</sc-if><sc-if value="{{ en }}">5 stars · active now</sc-if></span>
+            </div>
+            <span style="font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-on-gold); background: var(--gradient-gold); border-radius: 999px; padding: 4px 10px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الحالية</sc-if><sc-if value="{{ en }}">Current</sc-if></span>
+          </div>
+        </div>
+        <div style="position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-subtle); background: radial-gradient(120% 110% at 50% 0%, #081D45 0%, #030E2B 100%); cursor: pointer;" style-hover="transform: translateY(-4px); border-color: var(--border-strong);">
+          <canvas data-sky="1" data-density="0.7" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+          <svg viewBox="0 0 340 230" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+            <polyline points="110,140 170,90 235,130" fill="none" stroke="rgba(199,206,219,.3)" stroke-width="1" stroke-dasharray="3 6" style="animation: th-dash 4.5s linear infinite;"></polyline>
+            <circle cx="110" cy="140" r="2.8" fill="#DCE4F2"></circle><circle cx="170" cy="90" r="3.2" fill="#F8ECCB"></circle><circle cx="235" cy="130" r="2.6" fill="#DCE4F2"></circle>
+          </svg>
+          <div style="position: absolute; inset-inline: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-size: 14.5px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء البحث</sc-if><sc-if value="{{ en }}">Research sky</sc-if></span>
+            <span style="font-size: 11.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">٣ نجوم · هادئة</sc-if><sc-if value="{{ en }}">3 stars · quiet</sc-if></span>
+          </div>
+        </div>
+        <div style="position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-subtle); background: radial-gradient(120% 110% at 50% 0%, #081D45 0%, #030E2B 100%); cursor: pointer;" style-hover="transform: translateY(-4px); border-color: var(--border-strong);">
+          <canvas data-sky="1" data-density="0.7" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+          <svg viewBox="0 0 340 230" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+            <polyline points="90,100 150,130 210,85 265,125" fill="none" stroke="rgba(199,206,219,.3)" stroke-width="1" stroke-dasharray="3 6" style="animation: th-dash 5s linear infinite;"></polyline>
+            <circle cx="90" cy="100" r="2.6" fill="#DCE4F2"></circle><circle cx="150" cy="130" r="3" fill="#F8ECCB"></circle><circle cx="210" cy="85" r="2.8" fill="#DCE4F2"></circle><circle cx="265" cy="125" r="2.4" fill="#E6C26C"></circle>
+          </svg>
+          <div style="position: absolute; inset-inline: 14px; bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 14.5px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء الوسائط</sc-if><sc-if value="{{ en }}">Media sky</sc-if></span>
+              <span style="font-size: 11.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">٤ نجوم · مهمة تعمل</sc-if><sc-if value="{{ en }}">4 stars · task running</sc-if></span>
+            </div>
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--gold-400); box-shadow: 0 0 10px rgba(212,161,58,.9); animation: th-breathe 1.2s ease-in-out infinite alternate;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 05 CONFIRMATION ======================= -->
+    <section id="modal" data-screen-label="05 Confirmation Modal" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٥ · CONFIRM</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تأكيد إجراء إتلافي</sc-if><sc-if value="{{ en }}">Confirming a destructive action</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">المستوى الثالث: مقلقٌ لكنه من السماء نفسها — النجم يحمرّ ولا تظهر نافذة غريبة.</sc-if><sc-if value="{{ en }}">Tier 3: alarming yet of the same sky — the star turns red; no alien dialog appears.</sc-if></p>
+      </div>
+      <div style="position: relative; height: 500px; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-subtle); background: radial-gradient(130% 100% at 50% 0%, #0B2258 0%, #05163A 48%, #020B22 100%);">
+        <canvas data-sky="1" data-density="0.9" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+        <div style="position: absolute; inset: 0; background: rgba(2,11,34,.66); backdrop-filter: blur(3px);"></div>
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 470px; border-radius: 28px; background: rgba(13,22,50,.85); backdrop-filter: blur(24px); border: 1px solid rgba(239,68,68,.5); box-shadow: 0 0 60px rgba(239,68,68,.22), var(--shadow-lg); padding: 26px; animation: th-streak 480ms cubic-bezier(.34,1.4,.4,1) both;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.45); color: #FF7B7B;">
+                <x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="trash-2" size="16" hint-size="16px,16px"></x-import>
+              </span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .2em; color: #FF7B7B;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">المستوى ٣ · إتلافي</sc-if><sc-if value="{{ en }}">TIER 3 · DESTRUCTIVE</sc-if></span>
+            </div>
+            <h3 style="margin: 16px 0 0 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 26px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حذف الملف نهائيًا؟</sc-if><sc-if value="{{ en }}">Delete this file forever?</sc-if></h3>
+            <p style="margin: 10px 0 0 0; font-size: 14px; line-height: 1.8; color: var(--text-secondary);">
+              <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سيُحذف <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #FF9B9B;">تقرير-الربع-الثاني.pdf</span> من «المشاريع». سيخبو نجم «الدبران» ويختفي.</sc-if>
+              <sc-if value="{{ en }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #FF9B9B;">Q2-report.pdf</span> will be deleted from "Projects". Star "Aldebaran" will fade out and disappear.</sc-if>
+            </p>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.25);">
+              <span style="color: #22C55E;"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="shield-check" size="15" hint-size="15px,15px"></x-import></span>
+              <span style="font-size: 12.5px; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ستُلتقط لقطة استرجاع قبل التنفيذ — يمكن التعافي خلال ثوانٍ.</sc-if><sc-if value="{{ en }}">A recovery snapshot is taken first — restorable in seconds.</sc-if></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+              <button style="cursor: pointer; flex: 1; font-family: inherit; font-size: 14.5px; font-weight: 600; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(239,68,68,.6); background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #FFF; box-shadow: 0 0 24px rgba(239,68,68,.3);" style-hover="filter: brightness(1.08); box-shadow: 0 0 34px rgba(239,68,68,.45);" style-active="transform: scale(.97);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">احذف نهائيًا</sc-if><sc-if value="{{ en }}">Delete Forever</sc-if></button>
+              <button style="cursor: pointer; flex: 1; font-family: inherit; font-size: 14.5px; font-weight: 600; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--border-strong); background: rgba(255,255,255,.05); color: var(--text-primary);" style-hover="background: rgba(255,255,255,.09);" style-active="transform: scale(.97);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">أبقِ الملف</sc-if><sc-if value="{{ en }}">Keep the File</sc-if></button>
+            </div>
+            <p style="margin: 14px 0 0 0; font-size: 12px; color: var(--text-faint); text-align: center;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قُل «نعم، احذف» أو أظهر إبهامًا للأعلى — لا يُقبل تأكيدٌ منخفض الثقة.</sc-if><sc-if value="{{ en }}">Say "yes, delete" or thumbs-up — low-confidence confirmations are rejected.</sc-if></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 06 LOADER ======================= -->
+    <section id="loader" data-screen-label="06 Progress Loader" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٦ · PROGRESS</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التفكير والتقدّم — لا صمت أبدًا</sc-if><sc-if value="{{ en }}">Thinking &amp; progress — never silent</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">كل خطوة تعرض الوقت المنقضي وتقديرًا صادقًا للمتبقي، مع مفردات سماوية تتبدّل.</sc-if><sc-if value="{{ en }}">Every step shows elapsed time and an honest ETA, with rotating sky verbs.</sc-if></p>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div style="position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-subtle); background: radial-gradient(120% 110% at 50% 0%, #0A1E4C 0%, #041233 100%); min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;">
+          <canvas data-sky="1" data-density="0.5" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+          <canvas data-pleiades="thinking" style="position: relative; width: 170px; height: 150px;"></canvas>
+          <span style="position: relative; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 24px; font-weight: 600;">{{ statusText }}</span>
+          <span style="position: relative; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-tertiary);">{{ elapsedText }} · {{ etaText }}</span>
+          <div style="position: relative; width: 260px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden;">
+            <div style="height: 100%; border-radius: 999px; background: var(--gradient-gold); box-shadow: 0 0 12px rgba(212,161,58,.7); width: {{ progPct }}%;"></div>
+          </div>
+          <span style="position: relative; font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يحوّل «عرض-المنتج.pptx» إلى PDF</sc-if><sc-if value="{{ en }}">Converting "product-deck.pptx" to PDF</sc-if></span>
+        </div>
+        <div style="border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--surface-card); box-shadow: var(--shadow-card); padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">معجم الحالة — عربي أولًا</sc-if><sc-if value="{{ en }}">Status lexicon — Arabic first</sc-if></span>
+          <div style="display: flex; flex-direction: column; gap: 0;">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);"><span style="font-size: 15px;">يرصد…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Observing…</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);"><span style="font-size: 15px;">يتلألأ…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Twinkling…</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);"><span style="font-size: 15px;">ينسج الكوكبة…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Weaving the constellation…</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);"><span style="font-size: 15px;">يجمع الشُّهُب…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Gathering meteors…</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid var(--border-subtle);"><span style="font-size: 15px;">يشكّل السديم…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Forming the nebula…</span></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 4px;"><span style="font-size: 15px;">يهتدي بالثريّا…</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-faint);">Navigating by Thuraya…</span></div>
+          </div>
+          <p style="margin: 4px 0 0 0; font-size: 12.5px; line-height: 1.7; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التقدير يتحسّن مع كل مهمة؛ وعندما يُجهل، يتحوّل إلى «يعمل…» بلا عدّ تنازلي زائف.</sc-if><sc-if value="{{ en }}">Estimates learn from history; when unknown, it degrades to "working…" — never a fake countdown.</sc-if></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 07 SETTINGS ======================= -->
+    <section id="settings" data-screen-label="07 Settings" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٧ · SETTINGS</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الإعدادات</sc-if><sc-if value="{{ en }}">Settings</sc-if></h2>
+      </div>
+      <div style="max-width: 720px; border-radius: 28px; border: 1px solid var(--border-subtle); background: var(--surface-card); box-shadow: var(--shadow-card); padding: 28px; display: flex; flex-direction: column; gap: 26px;">
+        <!-- fidelity -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <span style="font-size: 16px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">مستوى الدقّة</sc-if><sc-if value="{{ en }}">Fidelity tier</sc-if></span>
+            <span style="font-size: 12px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يُحفظ لكل جهاز</sc-if><sc-if value="{{ en }}">Stored per device</sc-if></span>
+          </div>
+          <div style="display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--border-subtle);">
+            <button onClick="{{ setTierAuto }}" style="cursor: pointer; flex: 1.2; font-family: inherit; font-size: 13px; font-weight: 600; padding: 9px 6px; border-radius: 999px; border: none; background: {{ tierAutoBg }}; color: {{ tierAutoColor }};"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تلقائي ✦</sc-if><sc-if value="{{ en }}">Auto ✦</sc-if></button>
+            <button onClick="{{ setTierLow }}" style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13px; padding: 9px 6px; border-radius: 999px; border: none; background: {{ tierLowBg }}; color: {{ tierLowColor }};"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">منخفض</sc-if><sc-if value="{{ en }}">Low</sc-if></button>
+            <button onClick="{{ setTierMed }}" style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13px; padding: 9px 6px; border-radius: 999px; border: none; background: {{ tierMedBg }}; color: {{ tierMedColor }};"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">متوسط</sc-if><sc-if value="{{ en }}">Medium</sc-if></button>
+            <button onClick="{{ setTierHigh }}" style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13px; padding: 9px 6px; border-radius: 999px; border: none; background: {{ tierHighBg }}; color: {{ tierHighColor }};"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">مرتفع</sc-if><sc-if value="{{ en }}">High</sc-if></button>
+            <button onClick="{{ setTierUltra }}" style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13px; padding: 9px 6px; border-radius: 999px; border: none; background: {{ tierUltraBg }}; color: {{ tierUltraColor }};"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">فائق</sc-if><sc-if value="{{ en }}">Ultra</sc-if></button>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-tertiary);">{{ tierDesc }}</p>
+        </div>
+        <div style="height: 1px; background: var(--border-subtle);"></div>
+        <!-- language -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+          <div style="display: flex; flex-direction: column; gap: 3px;">
+            <span style="font-size: 16px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">اللغة</sc-if><sc-if value="{{ en }}">Language</sc-if></span>
+            <span style="font-size: 12.5px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تقلب الاتجاه والأرقام معًا</sc-if><sc-if value="{{ en }}">Flips direction and numerals together</sc-if></span>
+          </div>
+          <div style="display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--border-subtle);">
+            <button onClick="{{ setAr }}" style="cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 999px; border: none; background: {{ arBg2 }}; color: {{ arColor2 }};">العربية</button>
+            <button onClick="{{ setEn }}" style="cursor: pointer; font-family: 'Satoshi', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 999px; border: none; background: {{ enBg2 }}; color: {{ enColor2 }};">English</button>
+          </div>
+        </div>
+        <div style="height: 1px; background: var(--border-subtle);"></div>
+        <!-- sensors -->
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <span style="font-size: 16px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الحواس</sc-if><sc-if value="{{ en }}">Sensors</sc-if></span>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="color: var(--gold-400);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="mic" size="17" hint-size="17px,17px"></x-import></span>
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-size: 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الميكروفون — كلمة التنبيه «يا ثريّا»</sc-if><sc-if value="{{ en }}">Microphone — wake word "ya Thuraya"</sc-if></span>
+                <span style="font-size: 12px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الرصد على الجهاز فقط، لا يُرفع صوت خام</sc-if><sc-if value="{{ en }}">On-device only — raw audio never leaves</sc-if></span>
+              </div>
+            </div>
+            <x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Switch" checked="{{ micOn }}" on-change="{{ toggleMic }}" hint-size="46px,28px"></x-import>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="color: {{ camIconColor }};"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="camera" size="17" hint-size="17px,17px"></x-import></span>
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-size: 14px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الكاميرا — إيماءات ورؤية</sc-if><sc-if value="{{ en }}">Camera — gestures &amp; vision</sc-if></span>
+                <span style="font-size: 12px; color: {{ camHintColor }};">{{ camHint }}</span>
+              </div>
+            </div>
+            <x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Switch" checked="{{ camOn }}" on-change="{{ toggleCam }}" hint-size="46px,28px"></x-import>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 08 HUD ======================= -->
+    <section id="hud" data-screen-label="08 Ambient HUD" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٨ · AMBIENT HUD</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">لمحة عابرة فوق سطح المكتب</sc-if><sc-if value="{{ en }}">A glance over the desktop</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">يُستدعى بكلمة أو إيماءة، ويجلس فوق العمل كسماء ليلٍ فوق أفق — الساعة حيّة.</sc-if><sc-if value="{{ en }}">Summoned by a word or a gesture, it sits over your work like a night sky over a horizon — the clock is live.</sc-if></p>
+      </div>
+      <div style="position: relative; height: 300px; border-radius: 28px; overflow: hidden; border: 1px solid var(--border-subtle); background: linear-gradient(180deg, #1A2C55 0%, #23355e 55%, #2E3F66 100%);">
+        <!-- fake desktop content behind -->
+        <div style="position: absolute; inset: 24px 24px auto auto; width: 320px; height: 150px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);"></div>
+        <div style="position: absolute; inset: 60px auto auto 60px; width: 380px; height: 190px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);"></div>
+        <!-- the HUD -->
+        <div style="position: absolute; inset-inline: 0; bottom: 26px; display: flex; justify-content: center;">
+          <div style="display: flex; align-items: center; gap: 22px; padding: 14px 26px; border-radius: 999px; background: rgba(2,11,34,.62); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.14); box-shadow: var(--shadow-lg), 0 0 40px rgba(212,161,58,.08); animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+            <div style="width: 54px; height: 54px;"><canvas data-pleiades="speaking" data-scale="0.8" style="width: 100%; height: 100%;"></canvas></div>
+            <div style="display: flex; flex-direction: column; gap: 1px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: var(--text-primary);">{{ clockText }}</span>
+              <span style="font-size: 11.5px; color: var(--text-faint);">{{ dateText }}</span>
+            </div>
+            <div style="width: 1px; height: 36px; background: var(--border-subtle);"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">النظام</sc-if><sc-if value="{{ en }}">System</sc-if></span>
+              <div style="display: flex; gap: 10px;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-secondary);">CPU <span style="color: var(--gold-400);">{{ cpuText }}</span></span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-secondary);">RAM <span style="color: #3B82F6;">{{ ramText }}</span></span>
+              </div>
+            </div>
+            <div style="width: 1px; height: 36px; background: var(--border-subtle);"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 190px;">
+              <span style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">المهمة النشطة</sc-if><sc-if value="{{ en }}">Active task</sc-if></span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 13px; color: var(--text-secondary);">{{ statusText }}</span>
+                <div style="flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden;"><div style="height: 100%; background: var(--gradient-gold); width: {{ progPct }}%;"></div></div>
+              </div>
+            </div>
+            <div style="width: 1px; height: 36px; background: var(--border-subtle);"></div>
+            <div style="display: flex; align-items: center; gap: 7px;">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 8px rgba(239,68,68,.8);"></span>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الميكروفون يعمل</sc-if><sc-if value="{{ en }}">Mic live</sc-if></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 09 MOBILE ======================= -->
+    <section id="mobile" data-screen-label="09 Mobile Companion" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">٠٩ · MOBILE</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">رفيق الجوّال — أوامر وأدلّة، لا سماء كاملة</sc-if><sc-if value="{{ en }}">Mobile companion — commands &amp; evidence, not the full sky</sc-if></h2>
+      </div>
+      <div style="display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: start;">
+        <div style="width: 370px; border-radius: 48px; border: 1px solid var(--border-strong); background: linear-gradient(180deg, #04122F 0%, #020B22 100%); box-shadow: var(--shadow-lg); overflow: hidden; position: relative;">
+          <canvas data-sky="1" data-density="0.45" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+          <div style="position: relative; display: flex; flex-direction: column; min-height: 700px;">
+            <!-- status bar -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 24px 6px 24px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;">{{ clockText }}</span>
+              <div style="width: 96px; height: 24px; border-radius: 999px; background: #000;"></div>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">٨٤٪</span>
+            </div>
+            <!-- app header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px;">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <div style="width: 34px; height: 34px;"><canvas data-pleiades="idle" data-scale="0.7" style="width: 100%; height: 100%;"></canvas></div>
+                <span style="font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 17px; font-weight: 600;">الثريّا</span>
+              </div>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">متصل بالمنزل ✦</sc-if><sc-if value="{{ en }}">Linked to home ✦</sc-if></span>
+            </div>
+            <!-- chat -->
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px 18px;">
+              <div style="align-self: flex-start; max-width: 85%; padding: 10px 14px; border-radius: 16px; background: rgba(212,161,58,.13); border: 1px solid rgba(212,161,58,.3); font-size: 13.5px; line-height: 1.7;">
+                <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نظّف مجلد التنزيلات من الملفات المكررة</sc-if><sc-if value="{{ en }}">Clean duplicate files out of Downloads</sc-if>
+              </div>
+              <div style="align-self: flex-end; max-width: 90%; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--border-subtle); font-size: 13.5px; line-height: 1.7; color: var(--text-secondary);">
+                <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">وجدتُ ١٢ ملفًا مكررًا (٨٤٠MB). أحتاج تأكيدك قبل الحذف.</sc-if><sc-if value="{{ en }}">Found 12 duplicates (840MB). I need your confirmation before deleting.</sc-if>
+              </div>
+              <!-- task confirmation card -->
+              <div style="border-radius: 20px; background: rgba(13,22,50,.85); backdrop-filter: blur(18px); border: 1px solid rgba(239,68,68,.45); box-shadow: 0 0 30px rgba(239,68,68,.14); padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .2em; color: #FF7B7B;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">طلب تأكيد · المستوى ٣</sc-if><sc-if value="{{ en }}">CONFIRMATION · TIER 3</sc-if></span>
+                <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حذف ١٢ ملفًا مكررًا</sc-if><sc-if value="{{ en }}">Delete 12 duplicate files</sc-if></span>
+                <div style="display: flex; flex-direction: column; gap: 6px; border-radius: 12px; background: rgba(2,11,34,.5); border: 1px solid var(--border-subtle); padding: 10px 12px;">
+                  <span style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الأدلّة</sc-if><sc-if value="{{ en }}">Evidence</sc-if></span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary);">IMG_2481 (1).jpg · 12.1MB</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary);">تقرير-قديم copy.pdf · 3.2MB</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint);">+١٠ <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">أخرى…</sc-if><sc-if value="{{ en }}">more…</sc-if></span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #22C55E;">✓ <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">لقطة استرجاع جاهزة</sc-if><sc-if value="{{ en }}">Recovery snapshot ready</sc-if></span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 11px; border-radius: 12px; border: 1px solid rgba(239,68,68,.6); background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #FFF;" style-active="transform: scale(.97);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">احذف</sc-if><sc-if value="{{ en }}">Delete</sc-if></button>
+                  <button style="cursor: pointer; flex: 1; font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 11px; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(255,255,255,.05); color: var(--text-primary);" style-active="transform: scale(.97);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">أبقِها</sc-if><sc-if value="{{ en }}">Keep</sc-if></button>
+                </div>
+              </div>
+            </div>
+            <!-- input -->
+            <div style="display: flex; align-items: center; gap: 10px; margin: 12px 16px 22px 16px; padding: 12px 16px; border-radius: 999px; background: rgba(255,255,255,.06); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);">
+              <span style="color: var(--gold-400);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="mic" size="17" hint-size="17px,17px"></x-import></span>
+              <span style="font-size: 13px; color: var(--text-faint);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">اكتب أو تحدّث…</sc-if><sc-if value="{{ en }}">Type or speak…</sc-if></span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; max-width: 420px;">
+          <div style="display: flex; gap: 12px; align-items: baseline;"><span style="color: var(--gold-400);">✦</span><p style="margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الجوّال لا يعرض السماء المكانية — يُصدر المهمة ويعرض الدليل والتأكيد.</sc-if><sc-if value="{{ en }}">Mobile never mirrors the spatial sky — it issues the task and shows evidence + confirmation.</sc-if></p></div>
+          <div style="display: flex; gap: 12px; align-items: baseline;"><span style="color: var(--gold-400);">✦</span><p style="margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نفس الرموز واللغة الحركية، بكثافة نجوم أخف حفاظًا على البطارية.</sc-if><sc-if value="{{ en }}">Same tokens and motion language, at a lighter star density to save battery.</sc-if></p></div>
+          <div style="display: flex; gap: 12px; align-items: baseline;"><span style="color: var(--gold-400);">✦</span><p style="margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--text-secondary);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">التأكيدات الإتلافية تصل إلى الجوّال أينما كنت — نفس ألوان المستويات الأربعة.</sc-if><sc-if value="{{ en }}">Destructive confirmations reach your phone anywhere — the same four tier colors.</sc-if></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 10 FIDELITY ======================= -->
+    <section id="fidelity" data-screen-label="10 Fidelity Extremes" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 120px 32px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">١٠ · FIDELITY</span>
+        <h2 style="margin: 0; font-family: 'Clash Display','Noto Naskh Arabic','Geeza Pro',sans-serif; font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">طرفا الدقّة — منخفض وفائق</sc-if><sc-if value="{{ en }}">The two extremes — Low and Ultra</sc-if></h2>
+        <p style="margin: 0; color: var(--text-tertiary); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">هوية واحدة تتنفس بقوةٍ تناسب الجهاز — كإعدادات الرسوم في لعبة.</sc-if><sc-if value="{{ en }}">One identity breathing at the strength the device affords — like a game's graphics presets.</sc-if></p>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <!-- LOW -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="position: relative; height: 330px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-subtle); background: #05163A;">
+            <canvas data-sky="1" data-density="0.35" data-static="1" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+            <!-- 2D flat presence -->
+            <svg viewBox="0 0 100 100" style="position: absolute; top: 20px; inset-inline-end: 20px; width: 64px; height: 64px;">
+              <circle cx="32" cy="55" r="3" fill="#C7CEDB"></circle><circle cx="44" cy="44" r="3.5" fill="#C7CEDB"></circle><circle cx="52" cy="56" r="3" fill="#C7CEDB"></circle><circle cx="62" cy="42" r="3.5" fill="#C7CEDB"></circle><circle cx="70" cy="52" r="2.6" fill="#C7CEDB"></circle><circle cx="50" cy="30" r="2.6" fill="#C7CEDB"></circle><circle cx="38" cy="68" r="2.4" fill="#C7CEDB"></circle>
+            </svg>
+            <div style="position: absolute; left: 40px; top: 90px; width: 280px; border-radius: 14px; background: #0B224F; border: 1px solid var(--border-subtle); padding: 14px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                <span style="color: var(--mist-400); font-size: 12px;">✦</span>
+                <span style="font-size: 13px; font-weight: 600;">الطائر</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--text-faint);">ALTAIR</span>
+              </div>
+              <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,.09); margin-bottom: 6px; width: 85%;"></div>
+              <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,.09); width: 60%;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 17px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">منخفض — اقتصادي</sc-if><sc-if value="{{ en }}">Low — efficient</sc-if></span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 4px 10px;">30fps</span>
+              <span style="font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 4px 10px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">ثريّا ثنائية الأبعاد</sc-if><sc-if value="{{ en }}">2D presence</sc-if></span>
+              <span style="font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 4px 10px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء ساكنة · تلاشٍ فقط</sc-if><sc-if value="{{ en }}">Static sky · fades only</sc-if></span>
+            </div>
+          </div>
+        </div>
+        <!-- ULTRA -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div data-parallax-frame="true" style="position: relative; height: 330px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-gold); background: radial-gradient(130% 110% at 50% 0%, #0D2666 0%, #05163A 55%, #020B22 100%); box-shadow: 0 0 44px rgba(212,161,58,.12);">
+            <canvas data-sky="1" data-density="2.6" data-bloom="1" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+            <div style="position: absolute; top: 14px; inset-inline-end: 14px; width: 84px; height: 84px;"><canvas data-pleiades="thinking" style="width: 100%; height: 100%;"></canvas></div>
+            <div style="position: absolute; left: 40px; top: 90px; width: 280px; border-radius: 20px; background: rgba(13,28,66,.5); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.14); box-shadow: var(--shadow-lg), 0 0 40px rgba(212,161,58,.14); padding: 14px; animation: th-floatA 6s ease-in-out infinite alternate;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                <span style="color: var(--gold-400); text-shadow: 0 0 12px rgba(212,161,58,.9); font-size: 12px;">✦</span>
+                <span style="font-size: 13px; font-weight: 600;">الطائر</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--text-faint);">ALTAIR</span>
+              </div>
+              <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); margin-bottom: 6px; width: 85%;"></div>
+              <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); width: 60%;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 17px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">فائق — كامل التوهّج</sc-if><sc-if value="{{ en }}">Ultra — full bloom</sc-if></span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 11px; color: var(--text-gold); border: 1px solid var(--border-gold); border-radius: 999px; padding: 4px 10px;">120fps</span>
+              <span style="font-size: 11px; color: var(--text-gold); border: 1px solid var(--border-gold); border-radius: 999px; padding: 4px 10px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سديم كثيف + تمويج</sc-if><sc-if value="{{ en }}">Dense sky + parallax</sc-if></span>
+              <span style="font-size: 11px; color: var(--text-gold); border: 1px solid var(--border-gold); border-radius: 999px; padding: 4px 10px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">توهّج وبريق</sc-if><sc-if value="{{ en }}">Bloom &amp; glow</sc-if></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="margin: 60px auto 0 auto; max-width: 640px; text-align: center; font-size: 13px; line-height: 1.9; color: var(--text-faint);">
+        <sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الثريّا · نظام التصميم — الإصدار الأول · مبني على رموز Limitless Vibes (ليل بحري + ذهب) · عربي أولًا</sc-if>
+        <sc-if value="{{ en }}">Thuraya · Design system — v1 · Built on Limitless Vibes tokens (navy night + gold) · Arabic-first</sc-if>
+      </p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ar&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ar&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Language&quot;},&quot;starDensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.4,&quot;max&quot;:2.5,&quot;step&quot;:0.1,&quot;default&quot;:2.5,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Sky&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sky&quot;}}">
+class Component extends DCLogic {
+  state = {
+    lang: 'ar',
+    tier: 'auto',
+    micOn: true,
+    camOn: false,
+    secs: 154,
+    now: new Date(),
+    statusIdx: 0,
+    cpu: 34, ram: 58,
+    streakKey: 0, settleKey: 0, rotateKey: 0, collapseKey: 0
+  };
+
+  STATUS = [
+    { ar: 'يرصد…', en: 'Observing…' },
+    { ar: 'يتلألأ…', en: 'Twinkling…' },
+    { ar: 'ينسج الكوكبة…', en: 'Weaving the constellation…' },
+    { ar: 'يجمع الشُّهُب…', en: 'Gathering meteors…' },
+    { ar: 'يشكّل السديم…', en: 'Forming the nebula…' },
+    { ar: 'يهتدي بالثريّا…', en: 'Navigating by Thuraya…' }
+  ];
+
+  TIER_DESC = {
+    auto:  { ar: 'يُكتشف تلقائيًا حسب جهازك، ويتكيّف مع البطارية والحرارة ومعدل الإطارات — يهبط ويصعد وحده.', en: 'Auto-detected from your device; adapts to battery, thermals and frame rate — shifts down and up on its own.' },
+    low:   { ar: 'ثريّا ثنائية الأبعاد، سماء شبه ساكنة، انتقالات تلاشٍ بسيطة. للأجهزة المتواضعة والبطارية.', en: '2D presence, near-static sky, simple fades. For modest devices and battery life.' },
+    medium:{ ar: 'حضور WebGL معتدل، سماء متوسطة الكثافة، الانتقالات الأساسية عند ٦٠ إطارًا.', en: 'Moderate WebGL presence, mid-density sky, core transitions at 60fps.' },
+    high:  { ar: 'سماء كاملة مع تمويجٍ متوازٍ وكل انتقالات النجوم.', en: 'Full starfield with parallax and all star transitions.' },
+    ultra: { ar: 'سديم كثيف، توهّج وبريق، أقصى حركة — حتى ١٢٠ إطارًا.', en: 'Dense nebula, bloom and glow, maximum motion — up to 120fps.' }
+  };
+
+  toAr(s) { return String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+
+  fmtNum(n) { return this.state.lang === 'ar' ? this.toAr(n) : String(n); }
+
+  setLang(l) {
+    this.setState({ lang: l });
+    document.querySelectorAll('[data-flip-dir]').forEach(el => el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'));
+  }
+
+  componentDidMount() {
+    try { if ((this.props.defaultLang ?? 'ar') === 'en') this.setLang('en'); } catch (e) {}
+    this._clock = setInterval(() => this.setState(s => ({ secs: s.secs + 1, now: new Date(), cpu: Math.max(12, Math.min(88, s.cpu + Math.round(Math.random() * 8 - 4))), ram: Math.max(30, Math.min(90, s.ram + Math.round(Math.random() * 4 - 2))) })), 1000);
+    this._statusT = setInterval(() => this.setState(s => ({ statusIdx: (s.statusIdx + 1) % this.STATUS.length })), 2800);
+    this._pointer = { x: 0.5, y: 0.5 };
+    document.querySelectorAll('[data-parallax-frame]').forEach(f => {
+      f.addEventListener('mousemove', e => {
+        const r = f.getBoundingClientRect();
+        this._pointer = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      });
+    });
+    try { this._startEngine(); } catch (e) { console.warn('sky engine failed', e); }
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._clock); clearInterval(this._statusT);
+    cancelAnimationFrame(this._raf);
+  }
+
+  _startEngine() {
+    const reduced = !!this.props.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const densityMul = +(this.props.starDensity ?? 1);
+    const items = [];
+    document.querySelectorAll('canvas[data-sky]').forEach(cv => items.push({ cv, kind: 'sky', stars: null, density: densityMul * (+cv.dataset.density || 1), bloom: cv.hasAttribute('data-bloom'), static: cv.hasAttribute('data-static'), done: false }));
+    document.querySelectorAll('canvas[data-pleiades]').forEach(cv => items.push({ cv, kind: 'pl', st: cv.dataset.pleiades, scale: +cv.dataset.scale || 1 }));
+    this._items = items;
+
+    const PTS = [[.34,.56],[.45,.43],[.54,.57],[.64,.41],[.72,.53],[.50,.28],[.40,.70]];
+    const EDGES = [[0,1],[1,2],[2,3],[3,4],[1,5],[2,6]];
+
+    const drawStar = (ctx, x, y, r, alpha, gold, bloom) => {
+      ctx.globalAlpha = alpha;
+      if (bloom) { ctx.shadowColor = gold ? 'rgba(230,194,108,.95)' : 'rgba(200,215,255,.9)'; ctx.shadowBlur = r * 5; }
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(.35, gold ? '#F0DA9F' : '#DCE4F2');
+      g.addColorStop(1, 'rgba(212,161,58,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.2832); ctx.fill();
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    };
+
+    const drawSky = (it, t, w, h, ctx) => {
+      if (!it.stars) {
+        const n = Math.round(w * h / 9000 * it.density);
+        it.stars = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .4 + Math.random() * 1.3, ph: Math.random() * 6.28, sp: .3 + Math.random() * 1.1, ly: Math.random() < .22 ? 2 : (Math.random() < .5 ? 1 : 0), g: Math.random() < .12 }));
+      }
+      ctx.clearRect(0, 0, w, h);
+      const px = this._pointer.x - .5, py = this._pointer.y - .5;
+      for (const s of it.stars) {
+        const par = (s.ly + 1) * 7;
+        const drift = it.static ? 0 : t * .0016 * (s.ly * .6 + .2);
+        const x = (((s.x + drift) % 1 + 1) % 1) * w - px * par;
+        const y = s.y * h - py * par;
+        const a = it.static ? (.35 + .3 * (.5 + .5 * Math.sin(s.ph))) : (.25 + .5 * (.5 + .5 * Math.sin(t * s.sp + s.ph)));
+        ctx.globalAlpha = a;
+        if (it.bloom && s.r > 1) { ctx.shadowColor = s.g ? 'rgba(212,161,58,.9)' : 'rgba(190,210,255,.8)'; ctx.shadowBlur = 7 * s.r; } else ctx.shadowBlur = 0;
+        ctx.fillStyle = s.g ? '#E6C26C' : '#DCE4F2';
+        ctx.beginPath(); ctx.arc(x, y, s.r * (s.ly * .35 + .8), 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    };
+
+    const drawPleiades = (it, t, w, h, ctx) => {
+      ctx.clearRect(0, 0, w, h);
+      const cx = .5 * w, cy = .5 * h;
+      const S = Math.min(w, h) * it.scale;
+      const st = it.st;
+      // cluster nebula backdrop
+      const neb = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * .55);
+      const nebA = st === 'idle' ? .04 : st === 'listening' ? .1 : .07;
+      neb.addColorStop(0, 'rgba(212,161,58,' + nebA + ')');
+      neb.addColorStop(1, 'rgba(212,161,58,0)');
+      ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
+
+      let pull = 0, rot = 0, pulse = 0;
+      if (st === 'listening') pull = .3 + .1 * Math.sin(t * 1.6);
+      if (st === 'thinking') rot = t * .45;
+      if (st === 'speaking') pulse = Math.abs(Math.sin(t * 2.4)) * .6 + Math.abs(Math.sin(t * 3.9)) * .4;
+
+      const pos = PTS.map((p, i) => {
+        let x = (p[0] - .5), y = (p[1] - .5);
+        if (st === 'idle') { x += .014 * Math.sin(t * .3 + i * 2.1); y += .014 * Math.cos(t * .26 + i * 1.4); }
+        if (st === 'listening') { x *= (1 - pull); y *= (1 - pull); }
+        if (st === 'thinking') { const c = Math.cos(rot), s2 = Math.sin(rot); const nx = x * c - y * s2, ny = x * s2 + y * c; x = nx; y = ny; }
+        return [cx + x * S, cy + y * S];
+      });
+
+      // lines
+      ctx.strokeStyle = st === 'acting' ? 'rgba(212,161,58,.34)' : 'rgba(199,206,219,.14)';
+      ctx.lineWidth = 1;
+      for (const [a, b] of EDGES) { ctx.beginPath(); ctx.moveTo(pos[a][0], pos[a][1]); ctx.lineTo(pos[b][0], pos[b][1]); ctx.stroke(); }
+
+      // stars
+      for (let i = 0; i < pos.length; i++) {
+        let alpha, r = S * .028 * (i === 1 || i === 3 ? 1.3 : 1);
+        if (st === 'idle') alpha = .4 + .12 * Math.sin(t * .5 + i);
+        else if (st === 'listening') { alpha = .95; r *= 1.15; }
+        else if (st === 'thinking') alpha = .35 + .6 * (.5 + .5 * Math.sin(t * 3.2 + i * 1.7));
+        else if (st === 'speaking') { alpha = .55 + .45 * pulse; r *= (1 + pulse * .5); }
+        else { alpha = .8; }
+        drawStar(ctx, pos[i][0], pos[i][1], r, alpha, true, st !== 'idle');
+      }
+
+      // acting: comet along an edge
+      if (st === 'acting') {
+        const ei = Math.floor(t * .7) % EDGES.length;
+        const prog = (t * .7) % 1;
+        const [a, b] = EDGES[ei];
+        const x = pos[a][0] + (pos[b][0] - pos[a][0]) * prog;
+        const y = pos[a][1] + (pos[b][1] - pos[a][1]) * prog;
+        // trail
+        for (let k = 1; k <= 5; k++) {
+          const p2 = Math.max(0, prog - k * .06);
+          const tx = pos[a][0] + (pos[b][0] - pos[a][0]) * p2;
+          const ty = pos[a][1] + (pos[b][1] - pos[a][1]) * p2;
+          drawStar(ctx, tx, ty, S * .012, .5 - k * .09, true, false);
+        }
+        drawStar(ctx, x, y, S * .034, 1, true, true);
+        if (prog > .85) drawStar(ctx, pos[b][0], pos[b][1], S * .05, (prog - .85) / .15, true, true);
+      }
+
+      // listening: soft ring
+      if (st === 'listening') {
+        ctx.strokeStyle = 'rgba(212,161,58,' + (.18 + .12 * Math.sin(t * 1.6)) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, S * (.3 + .04 * Math.sin(t * 1.6)), 0, 6.2832); ctx.stroke();
+      }
+    };
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const t0 = performance.now();
+    const loop = (now) => {
+      const t = (now - t0) / 1000;
+      for (const it of this._items) {
+        const cv = it.cv;
+        if (!cv.isConnected) continue;
+        const rect = cv.getBoundingClientRect();
+        if (rect.width === 0) continue;
+        const visible = rect.bottom > -60 && rect.top < window.innerHeight + 60;
+        if (!visible && it._drawn) continue;
+        const w = Math.round(rect.width), h = Math.round(rect.height);
+        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; it.stars = null; }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (it.kind === 'sky') {
+          if (it.static && it._drawn) continue;
+          drawSky(it, reduced ? 0 : t, w, h, ctx);
+        } else {
+          drawPleiades(it, reduced ? .8 : t, w, h, ctx);
+        }
+        it._drawn = true;
+      }
+      if (!reduced) this._raf = requestAnimationFrame(loop);
+    };
+    this._raf = requestAnimationFrame(loop);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ar = s.lang === 'ar', en = !ar;
+    const status = this.STATUS[s.statusIdx];
+    const mm = Math.floor(s.secs / 60), ss = s.secs % 60;
+    const pad = n => String(n).padStart(2, '0');
+    const elapsedRaw = mm + ':' + pad(ss);
+    const remain = 45 - (s.secs % 45);
+    const hh = s.now.getHours(), mn = s.now.getMinutes();
+    const clockRaw = pad(hh) + ':' + pad(mn);
+    const activeBg = 'var(--gradient-gold)', activeColor = 'var(--text-on-gold)';
+    const idleBg = 'transparent', idleColor = 'var(--text-tertiary)';
+    const tierBtn = k => ({ bg: s.tier === k ? activeBg : idleBg, color: s.tier === k ? activeColor : idleColor });
+    const tA = tierBtn('auto'), tL = tierBtn('low'), tM = tierBtn('medium'), tH = tierBtn('high'), tU = tierBtn('ultra');
+    return {
+      ar, en,
+      dir: ar ? 'rtl' : 'ltr',
+      setAr: () => this.setLang('ar'),
+      setEn: () => this.setLang('en'),
+      arBg: ar ? 'rgba(212,161,58,.15)' : 'transparent', arBorder: ar ? 'rgba(212,161,58,.5)' : 'var(--border-subtle)', arColor: ar ? 'var(--gold-300)' : 'var(--text-tertiary)',
+      enBg: en ? 'rgba(212,161,58,.15)' : 'transparent', enBorder: en ? 'rgba(212,161,58,.5)' : 'var(--border-subtle)', enColor: en ? 'var(--gold-300)' : 'var(--text-tertiary)',
+      arBg2: ar ? activeBg : 'transparent', arColor2: ar ? activeColor : idleColor,
+      enBg2: en ? activeBg : 'transparent', enColor2: en ? activeColor : idleColor,
+      statusText: ar ? status.ar : status.en,
+      elapsedText: ar ? ('منذ ' + this.toAr(elapsedRaw)) : ('for ' + elapsedRaw),
+      etaText: ar ? ('المتبقي ~' + this.toAr(remain) + 'ث') : ('~' + remain + 's left'),
+      progPct: Math.round(((s.secs % 45) / 45) * 100),
+      clockText: ar ? this.toAr(clockRaw) : clockRaw,
+      dateText: s.now.toLocaleDateString(ar ? 'ar' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+      cpuText: ar ? this.toAr(s.cpu) + '٪' : s.cpu + '%',
+      ramText: ar ? this.toAr(s.ram) + '٪' : s.ram + '%',
+      tierAutoBg: tA.bg, tierAutoColor: tA.color,
+      tierLowBg: tL.bg, tierLowColor: tL.color,
+      tierMedBg: tM.bg, tierMedColor: tM.color,
+      tierHighBg: tH.bg, tierHighColor: tH.color,
+      tierUltraBg: tU.bg, tierUltraColor: tU.color,
+      setTierAuto: () => this.setState({ tier: 'auto' }),
+      setTierLow: () => this.setState({ tier: 'low' }),
+      setTierMed: () => this.setState({ tier: 'medium' }),
+      setTierHigh: () => this.setState({ tier: 'high' }),
+      setTierUltra: () => this.setState({ tier: 'ultra' }),
+      tierDesc: this.TIER_DESC[s.tier][ar ? 'ar' : 'en'],
+      micOn: s.micOn, camOn: s.camOn,
+      toggleMic: () => this.setState(p => ({ micOn: !p.micOn })),
+      toggleCam: () => this.setState(p => ({ camOn: !p.camOn })),
+      camIconColor: s.camOn ? 'var(--gold-400)' : '#EF4444',
+      camHint: s.camOn ? (ar ? 'تعمل — مؤشر مرئي دائم' : 'Live — always visibly indicated') : (ar ? 'مكتومة فعليًا — القناة مقطوعة' : 'Hard-muted — pipeline truly off'),
+      camHintColor: s.camOn ? 'var(--text-faint)' : '#FF7B7B',
+      streakKey: 'st' + s.streakKey, settleKey: 'se' + s.settleKey, rotateKey: 'ro' + s.rotateKey, collapseKey: 'co' + s.collapseKey,
+      replayStreak: () => this.setState(p => ({ streakKey: p.streakKey + 1 })),
+      replaySettle: () => this.setState(p => ({ settleKey: p.settleKey + 1 })),
+      replayRotate: () => this.setState(p => ({ rotateKey: p.rotateKey + 1 })),
+      replayCollapse: () => this.setState(p => ({ collapseKey: p.collapseKey + 1 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

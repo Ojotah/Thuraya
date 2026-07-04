@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/base.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/components/components.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/styles.css">
+  <link rel="stylesheet" href="thuraya-tokens.css">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/_ds_bundle.js"></script>
+  <script src="thuraya-sky.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #020B22; font-family: 'Satoshi','IBM Plex Sans Arabic','Geeza Pro','Segoe UI',sans-serif; }
+  </style>
+</helmet>
+
+<div data-flip-dir="true" dir="rtl" style="min-height: 100vh; color: var(--text-primary); position: relative; overflow: clip;">
+  <div style="position: fixed; inset: 0; z-index: 0; background: radial-gradient(120% 80% at 50% 0%, #0A1C4E 0%, #05163A 42%, #020B22 100%);"></div>
+  <canvas data-sky="1" data-density="0.6" style="position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;"></canvas>
+
+  <header data-screen-label="Living Sky Header" style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: rgba(2,11,34,.55); backdrop-filter: blur(20px); border-bottom: 1px solid var(--th-border);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span style="color: var(--th-gold); font-size: 18px;">✦</span>
+      <span style="font-family: var(--th-display); font-size: 22px; font-weight: 600; background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">الثريّا</span>
+      <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .18em; color: var(--th-text-4);">LIVING SKY · BATCH 2.5</span>
+      <a href="Thuraya Design System.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الأساس</sc-if><sc-if value="{{ en }}">Foundations</sc-if></a>
+      <a href="Thuraya Components.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الأساسيات</sc-if><sc-if value="{{ en }}">Primitives</sc-if></a>
+      <a href="Thuraya Viewers.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">العارضات</sc-if><sc-if value="{{ en }}">Viewers</sc-if></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button onClick="{{ setAr }}" style="cursor: pointer; font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid {{ arBorder }}; background: {{ arBg }}; color: {{ arColor }};">العربية</button>
+      <button onClick="{{ setEn }}" style="cursor: pointer; font-family: 'Satoshi',sans-serif; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid {{ enBorder }}; background: {{ enBg }}; color: {{ enColor }};">English</button>
+    </div>
+  </header>
+
+  <main style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 56px 32px 120px 32px; display: flex; flex-direction: column; gap: 64px;">
+
+    <section data-screen-label="Living Sky Playground">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">B2.5 · THE LIVING SKY</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">السماء الحيّة — العب بها</sc-if><sc-if value="{{ en }}">The living sky — play with it</sc-if></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">اسحب النجوم من رأسها. انقر لتركّز. أغلق نجمًا لتراه ينطوي إلى نقطة ضوء. بدّل السماء لتراها تدور. واطلب من الثريّا أن تتصرّف — سترى الشهاب يسري نحو هدفه.</sc-if><sc-if value="{{ en }}">Drag stars by their header. Click to focus. Close one and watch it collapse to a point of light. Switch skies to see the sky turn. Ask Thuraya to act — the flare travels to its target.</sc-if></p>
+      </div>
+
+      <!-- sky switcher + act button -->
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 5px; padding: 5px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--th-border);">
+          <sc-for list="{{ skyTabs }}" as="sk" hint-placeholder-count="3">
+            <button onClick="{{ sk.pick }}" style="cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 999px; border: none; background: {{ sk.bg }}; color: {{ sk.color }}; transition: all 240ms cubic-bezier(.16,1,.3,1);">{{ sk.label }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ doAct }}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 9px; font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 10px 20px; border-radius: 999px; border: none; background: var(--gradient-gold); color: var(--text-on-gold); box-shadow: var(--th-glow-gold);" style-hover="filter: brightness(1.06); transform: translateY(-1px);" style-active="transform: scale(.97);">
+          <span>✦</span><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">جرّب: «يا ثريّا، افتح التقرير»</sc-if><sc-if value="{{ en }}">Try: "ya Thuraya, open the report"</sc-if>
+        </button>
+      </div>
+
+      <!-- THE SKY -->
+      <div id="th-sky-frame" data-parallax-frame="true" key="{{ skyKey }}" style="position: relative; height: 560px; border-radius: 28px; overflow: hidden; border: 1px solid var(--th-border-subtle, rgba(255,255,255,.08)); background: radial-gradient(130% 100% at 50% 0%, #0B2258 0%, #05163A 48%, #020B22 100%); box-shadow: var(--shadow-lg); animation: th-skyrot 720ms cubic-bezier(.16,1,.3,1) both; user-select: none;">
+        <canvas data-sky="1" data-density="1.3" data-bloom="1" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+
+        <!-- constellation lines follow the stars live -->
+        <svg style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+          <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="2">
+            <line x1="{{ ln.x1 }}" y1="{{ ln.y1 }}" x2="{{ ln.x2 }}" y2="{{ ln.y2 }}" stroke="{{ ln.stroke }}" stroke-width="1" stroke-dasharray="3 7" style="animation: th-dash 3.4s linear infinite;"></line>
+          </sc-for>
+        </svg>
+
+        <!-- sky name -->
+        <div style="position: absolute; top: 16px; inset-inline-start: 20px; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.05); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); z-index: 70;">
+          <span style="color: var(--th-gold); font-size: 13px;">✦</span>
+          <span style="font-size: 13.5px; font-weight: 600;">{{ skyName }}</span>
+          <span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ skyMeta }}</span>
+        </div>
+
+        <!-- pleiades -->
+        <div style="position: absolute; top: 6px; inset-inline-end: 12px; width: 96px; height: 96px; z-index: 70;">
+          <canvas data-pleiades="{{ plState }}" style="width: 100%; height: 100%;"></canvas>
+        </div>
+
+        <!-- stars -->
+        <sc-for list="{{ stars }}" as="st" hint-placeholder-count="3">
+          <sc-if value="{{ st.open }}" hint-placeholder-val="{{ true }}">
+            <div key="{{ st.key }}" style="position: absolute; left: {{ st.x }}px; top: {{ st.y }}px; width: {{ st.w }}px; z-index: {{ st.zi }}; border-radius: 20px; background: rgba(13,28,66,.55); backdrop-filter: blur(18px); border: 1px solid {{ st.borderC }}; box-shadow: {{ st.shadow }}; transition: {{ st.trans }}; animation: {{ st.anim }}; transform: {{ st.tf }};">
+              <div onMouseDown="{{ st.down }}" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--th-border); cursor: grab;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 12px;">✦</span>
+                  <span style="font-size: 13px; font-weight: 600;">{{ st.name }}</span>
+                  <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4);">{{ st.latin }}</span>
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mist-600); cursor: pointer;" title="hide"></span>
+                  <span onMouseDown="{{ st.stop }}" onClick="{{ st.closeFn }}" style="width: 10px; height: 10px; border-radius: 50%; background: rgba(239,68,68,.7); cursor: pointer; display: inline-block;" style-hover="box-shadow: 0 0 8px rgba(239,68,68,.9);"></span>
+                </div>
+              </div>
+              <sc-if value="{{ st.hasImg }}" hint-placeholder-val="{{ false }}">
+                <img src="assets/poster-gold-night.png" alt="" draggable="{{ false }}" style="display: block; width: 100%; height: 110px; object-fit: cover; pointer-events: none;">
+              </sc-if>
+              <div style="padding: 12px 14px; font-size: 12.5px; line-height: 1.8; color: var(--th-mist);">{{ st.body }}</div>
+            </div>
+          </sc-if>
+        </sc-for>
+
+        <!-- acting flare -->
+        <sc-if value="{{ flareVis }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: {{ flareX }}px; top: {{ flareY }}px; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #F8ECCB; box-shadow: 0 0 18px 6px rgba(230,194,108,.85), 0 0 44px 14px rgba(212,161,58,.4); z-index: 90; pointer-events: none; transition: left 700ms cubic-bezier(.16,1,.3,1), top 700ms cubic-bezier(.16,1,.3,1);"></div>
+        </sc-if>
+
+        <!-- empty sky state -->
+        <sc-if value="{{ skyEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 5;">
+            <span style="color: var(--th-text-4); font-size: 34px; animation: th-breathe 2.4s ease-in-out infinite alternate;">✧</span>
+            <span style="font-family: var(--th-display); font-size: 20px; font-weight: 600; color: var(--th-text-3);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">سماء بلا نجوم بعد</sc-if><sc-if value="{{ en }}">A sky with no stars yet</sc-if></span>
+            <span style="font-size: 13px; color: var(--th-text-4);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">قل «يا ثريّا، افتح…» أو</sc-if><sc-if value="{{ en }}">Say "ya Thuraya, open…" or</sc-if></span>
+            <button onClick="{{ addNote }}" style="cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);" style-hover="background: rgba(212,161,58,.18);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">أشعل أول نجم ✦</sc-if><sc-if value="{{ en }}">Light the first star ✦</sc-if></button>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- reopen chips -->
+      <sc-if value="{{ hasClosed }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--th-text-4);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">نجوم خامدة:</sc-if><sc-if value="{{ en }}">Dormant stars:</sc-if></span>
+          <sc-for list="{{ closedChips }}" as="c" hint-placeholder-count="1">
+            <button onClick="{{ c.pick }}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; font-size: 12px; padding: 6px 14px; border-radius: 999px; border: 1px dashed var(--th-border-strong); background: transparent; color: var(--th-text-3);" style-hover="border-color: var(--th-border-gold); color: var(--gold-300);"><span style="opacity: .6;">✦</span> {{ c.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- SPEC CARDS -->
+    <section data-screen-label="Physics and Earcons Spec" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div style="background: var(--surface-card); border: 1px solid var(--th-border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 12px;">
+        <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">فيزياء سحب النجوم</sc-if><sc-if value="{{ en }}">Star drag physics</sc-if> <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">TOKENS IN thuraya-tokens.css</span></span>
+        <div style="display: flex; flex-direction: column; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الإمساك — يرتفع النجم</sc-if><sc-if value="{{ en }}">Grab — star lifts</sc-if></span><span style="font-family: var(--th-mono); font-size: 11px; color: var(--text-gold);">scale 1.04 · tilt 1.5° · glow</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الإفلات — انزلاق ثم استقرار</sc-if><sc-if value="{{ en }}">Release — glide then settle</sc-if></span><span style="font-family: var(--th-mono); font-size: 11px; color: var(--text-gold);">v × 6 (≤90px) · 480ms spring</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الاقتراب من كوكبة — التقاط</sc-if><sc-if value="{{ en }}">Near a constellation — snap</sc-if></span><span style="font-family: var(--th-mono); font-size: 11px; color: var(--text-gold);">radius 48px · line brightens</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px;"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حركة مخفّضة</sc-if><sc-if value="{{ en }}">Reduced motion</sc-if></span><span style="font-family: var(--th-mono); font-size: 11px; color: var(--text-gold);">no lift/glide · opacity only</span></div>
+        </div>
+      </div>
+      <div style="background: var(--surface-card); border: 1px solid var(--th-border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 12px;">
+        <span style="font-size: 15px; font-weight: 600;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الأصوات — زجاجٌ يُقرع بلطف</sc-if><sc-if value="{{ en }}">Earcons — softly struck glass</sc-if> <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SOUND VOCABULARY</span></span>
+        <div style="display: flex; flex-direction: column; font-size: 12.5px;">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">الاستيقاظ «يا ثريّا»</sc-if><sc-if value="{{ en }}">Wake "ya Thuraya"</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-3);">rising shimmer · 320ms</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تأكيد م١–م٢</sc-if><sc-if value="{{ en }}">Confirm t1–t2</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-3);">warm glass tap · 180ms</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">تحذير م٣</sc-if><sc-if value="{{ en }}">Warn t3</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: #FF8A97;">bowed swell · 600ms</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">حرج م٤</sc-if><sc-if value="{{ en }}">Critical t4</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: #FF5470;">+ sub pulse /4s · 800ms</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">خطأ / انقطاع</sc-if><sc-if value="{{ en }}">Error / offline</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-3);">damp thud · 260ms</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px;"><span style="color: var(--th-mist);"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">انطواء نجم</sc-if><sc-if value="{{ en }}">Star collapse</sc-if></span><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-3);">reverse shimmer · 320ms</span></div>
+        </div>
+        <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.7;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">لا صفافير أبدًا. وضع الصوت المخفّض يبقي: الاستيقاظ والتحذير والحرج فقط.</sc-if><sc-if value="{{ en }}">Never beeps. Reduced-audio keeps only wake, warn, critical.</sc-if></span>
+      </div>
+      <div style="grid-column: span 2; background: var(--surface-sunken); border: 1px solid var(--th-border); border-radius: 20px; padding: 18px 22px; display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap;">
+        <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .18em; color: var(--th-success);">✓ SYSTEM UPGRADES THIS BATCH</span>
+        <span style="font-size: 12.5px; color: var(--th-text-3); line-height: 1.8;"><sc-if value="{{ ar }}" hint-placeholder-val="{{ true }}">خط عربي معتمد: <b style="font-family: var(--th-display);">Noto Kufi Arabic</b> للعناوين و<b>IBM Plex Sans Arabic</b> للنص (في ملف الرموز) · قاعدة الأرقام: هندية في النص العربي، غربية داخل mono التقني فقط · الانطواء إلى نقطة ضوء أصبح خروج كل نجم — جرّبه أعلاه</sc-if><sc-if value="{{ en }}">Arabic faces vendored: <b>Noto Kufi Arabic</b> display + <b>IBM Plex Sans Arabic</b> body (in tokens) · Numeral rule: Arabic-Indic in Arabic copy, Western only in technical mono · Collapse-to-a-point is now every star's exit — try it above</sc-if></span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  state = {
+    lang: 'ar',
+    sky: 'a', skyKey: 0,
+    dragId: null,
+    plState: 'idle',
+    flare: { x: 0, y: 0, vis: false },
+    flashId: null,
+    skies: {
+      a: [
+        { id: 'chat', nameAr: 'الطائر', nameEn: 'Altair', latin: 'ALTAIR · CHAT', x: 70, y: 110, w: 300, h: 150, z: 3, open: true, reopen: 0,
+          bodyAr: '«افتح مجلد المشاريع واعرض آخر تقرير» — فتحتُ «المشاريع»، وأعرض التقرير في نجم «الدبران».',
+          bodyEn: '"Open the projects folder and show the latest report" — Opened "Projects"; showing it in star Aldebaran.' },
+        { id: 'file', nameAr: 'الدبران', nameEn: 'Aldebaran', latin: 'ALDEBARAN · PDF', x: 520, y: 90, w: 260, h: 210, z: 2, open: true, reopen: 0, img: 'assets/poster-gold-night.png',
+          bodyAr: 'تقرير-الربع-الثاني.pdf · 2.4MB', bodyEn: 'Q2-report.pdf · 2.4MB' },
+        { id: 'vitals', nameAr: 'الواقع', nameEn: 'Vega', latin: 'VEGA · VITALS', x: 250, y: 330, w: 250, h: 110, z: 1, open: true, reopen: 0,
+          bodyAr: 'المعالج ٣٤٪ · الذاكرة ٥٨٪ · القرص ٢٣٪', bodyEn: 'CPU 34% · RAM 58% · Disk 23%' }
+      ],
+      b: [
+        { id: 'web', nameAr: 'السها', nameEn: 'Alcor', latin: 'ALCOR · WEB', x: 150, y: 120, w: 300, h: 150, z: 2, open: true, reopen: 0,
+          bodyAr: 'نتائج البحث: «أفضل ممارسات الواجهات العربية» — ٦ مصادر مرتّبة بالثقة.',
+          bodyEn: 'Search results: "Arabic UI best practices" — 6 sources ranked by trust.' },
+        { id: 'notes', nameAr: 'ذنب الدجاجة', nameEn: 'Deneb', latin: 'DENEB · NOTES', x: 560, y: 250, w: 250, h: 130, z: 2, open: true, reopen: 0,
+          bodyAr: '• مراجعة كوكبة البحث\n• تحضير عرض الخميس', bodyEn: '• Review the research constellation\n• Prep Thursday\'s deck' }
+      ],
+      c: []
+    }
+  };
+
+  LINKS = { a: [['chat', 'file'], ['chat', 'vitals']], b: [['web', 'notes']], c: [] };
+  SKY_NAMES = { a: { ar: 'سماء العمل', en: 'Work sky' }, b: { ar: 'سماء البحث', en: 'Research sky' }, c: { ar: 'سماء جديدة', en: 'New sky' } };
+
+  toAr(s) { return String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+
+  componentDidMount() {
+    try { this._stop = window.ThurayaSky.start(); } catch (e) { console.warn('sky engine', e); }
+    this._vel = { x: 0, y: 0 };
+    this._last = null;
+    this._onMove = e => {
+      const id = this.state.dragId;
+      if (!id) return;
+      const frame = document.getElementById('th-sky-frame');
+      if (!frame) return;
+      const r = frame.getBoundingClientRect();
+      const star = this.cur().find(s => s.id === id);
+      if (!star) return;
+      let nx = e.clientX - r.left - this._off.x;
+      let ny = e.clientY - r.top - this._off.y;
+      nx = Math.max(4, Math.min(r.width - star.w - 4, nx));
+      ny = Math.max(4, Math.min(r.height - 60, ny));
+      const now = performance.now();
+      if (this._last) {
+        const dt = Math.max(1, now - this._last.t);
+        this._vel = { x: (nx - this._last.x) / dt * 16, y: (ny - this._last.y) / dt * 16 };
+      }
+      this._last = { x: nx, y: ny, t: now };
+      this.moveStar(id, nx, ny);
+    };
+    this._onUp = () => {
+      const id = this.state.dragId;
+      if (!id) return;
+      const star = this.cur().find(s => s.id === id);
+      this.setState({ dragId: null });
+      if (star) {
+        const gx = Math.max(-90, Math.min(90, this._vel.x * 6));
+        const gy = Math.max(-90, Math.min(90, this._vel.y * 6));
+        if (Math.abs(gx) > 4 || Math.abs(gy) > 4) this.moveStar(id, Math.max(4, star.x + gx), Math.max(4, star.y + gy));
+      }
+      this._vel = { x: 0, y: 0 }; this._last = null;
+    };
+    window.addEventListener('mousemove', this._onMove);
+    window.addEventListener('mouseup', this._onUp);
+  }
+  componentWillUnmount() {
+    if (this._stop) this._stop();
+    window.removeEventListener('mousemove', this._onMove);
+    window.removeEventListener('mouseup', this._onUp);
+    clearTimeout(this._t1); clearTimeout(this._t2); clearTimeout(this._t3);
+  }
+
+  cur() { return this.state.skies[this.state.sky]; }
+
+  mutStar(id, fn) {
+    this.setState(s => {
+      const skies = { ...s.skies };
+      skies[s.sky] = skies[s.sky].map(st => st.id === id ? fn({ ...st }) : st);
+      return { skies };
+    });
+  }
+  moveStar(id, x, y) { this.mutStar(id, st => (st.x = x, st.y = y, st)); }
+
+  setLang(l) {
+    this.setState({ lang: l });
+    document.querySelectorAll('[data-flip-dir]').forEach(el => el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ar = s.lang === 'ar', en = !ar;
+    const stars = this.cur();
+    const openStars = stars.filter(st => st.open);
+    const centers = {};
+    for (const st of stars) centers[st.id] = { x: st.x + st.w / 2, y: st.y + (st.h || 140) / 2, open: st.open };
+
+    return {
+      ar, en,
+      setAr: () => this.setLang('ar'),
+      setEn: () => this.setLang('en'),
+      arBg: ar ? 'rgba(212,161,58,.15)' : 'transparent', arBorder: ar ? 'rgba(212,161,58,.5)' : 'var(--th-border)', arColor: ar ? 'var(--gold-300)' : 'var(--th-text-3)',
+      enBg: en ? 'rgba(212,161,58,.15)' : 'transparent', enBorder: en ? 'rgba(212,161,58,.5)' : 'var(--th-border)', enColor: en ? 'var(--gold-300)' : 'var(--th-text-3)',
+
+      skyTabs: ['a', 'b', 'c'].map(k => ({
+        label: this.SKY_NAMES[k][ar ? 'ar' : 'en'],
+        bg: s.sky === k ? 'var(--gradient-gold)' : 'transparent',
+        color: s.sky === k ? 'var(--text-on-gold)' : 'var(--th-text-3)',
+        pick: () => this.setState(p => ({ sky: k, skyKey: p.skyKey + 1, dragId: null }))
+      })),
+      skyKey: 'sky' + s.skyKey + s.sky,
+      skyName: this.SKY_NAMES[s.sky][ar ? 'ar' : 'en'],
+      skyMeta: 'SKY-0' + (s.sky === 'a' ? 1 : s.sky === 'b' ? 2 : 3) + ' · ' + (ar ? this.toAr(openStars.length) : openStars.length) + ' ✦',
+      plState: s.plState,
+      skyEmpty: openStars.length === 0,
+
+      lines: this.LINKS[s.sky]
+        .filter(([p, q]) => centers[p] && centers[q] && centers[p].open && centers[q].open)
+        .map(([p, q]) => ({
+          x1: centers[p].x, y1: centers[p].y, x2: centers[q].x, y2: centers[q].y,
+          stroke: (s.dragId === p || s.dragId === q || s.plState === 'acting') ? 'rgba(212,161,58,.5)' : 'rgba(212,161,58,.24)'
+        })),
+
+      stars: stars.map(st => {
+        const dragging = s.dragId === st.id;
+        const flash = s.flashId === st.id;
+        return {
+          key: st.id + '-r' + st.reopen,
+          open: st.open || !!st.closing,
+          x: Math.round(st.x), y: Math.round(st.y), w: st.w,
+          zi: dragging ? 60 : flash ? 55 : st.z * 10,
+          name: ar ? st.nameAr : st.nameEn,
+          latin: st.latin,
+          body: ar ? st.bodyAr : st.bodyEn,
+          hasImg: !!st.img, img: st.img || '',
+          borderC: (dragging || flash) ? 'rgba(212,161,58,.65)' : 'rgba(255,255,255,.14)',
+          shadow: dragging ? 'var(--shadow-lg), 0 0 54px rgba(212,161,58,.35)' : flash ? 'var(--shadow-lg), 0 0 44px rgba(212,161,58,.45)' : 'var(--shadow-lg)',
+          trans: dragging ? 'none' : 'left 480ms cubic-bezier(.34,1.4,.4,1), top 480ms cubic-bezier(.34,1.4,.4,1), box-shadow 240ms, border-color 240ms',
+          anim: st.closing ? 'th-collapse 320ms cubic-bezier(.16,1,.3,1) both' : (st.reopen > 0 && !dragging ? 'th-streak 480ms cubic-bezier(.34,1.4,.4,1) both' : 'none'),
+          tf: dragging ? 'scale(1.04) rotate(1.5deg)' : 'none',
+          down: e => {
+            const frame = document.getElementById('th-sky-frame');
+            const r = frame.getBoundingClientRect();
+            this._off = { x: e.clientX - r.left - st.x, y: e.clientY - r.top - st.y };
+            this._last = null;
+            this.setState({ dragId: st.id });
+          },
+          stop: e => e.stopPropagation(),
+          closeFn: e => {
+            e.stopPropagation();
+            this.mutStar(st.id, x => (x.closing = true, x));
+            setTimeout(() => this.mutStar(st.id, x => (x.open = false, x.closing = false, x)), 330);
+          }
+        };
+      }),
+
+      hasClosed: stars.some(st => !st.open),
+      closedChips: stars.filter(st => !st.open).map(st => ({
+        label: ar ? st.nameAr : st.nameEn,
+        pick: () => this.mutStar(st.id, x => (x.open = true, x.reopen = x.reopen + 1, x))
+      })),
+
+      flareVis: s.flare.vis, flareX: s.flare.x, flareY: s.flare.y,
+
+      doAct: () => {
+        if (s.sky !== 'a') this.setState(p => ({ sky: 'a', skyKey: p.skyKey + 1 }));
+        clearTimeout(this._t1); clearTimeout(this._t2); clearTimeout(this._t3);
+        const frame = document.getElementById('th-sky-frame');
+        const fw = frame ? frame.getBoundingClientRect().width : 1100;
+        const startX = document.dir === 'rtl' || this.state.lang === 'ar' ? 60 : fw - 60;
+        this.setState({ plState: 'acting', flare: { x: startX, y: 54, vis: true } });
+        this._t1 = setTimeout(() => {
+          const file = this.state.skies.a.find(x => x.id === 'file');
+          if (!file.open) this.mutStar('file', x => (x.open = true, x.reopen = x.reopen + 1, x));
+          this.setState({ flare: { x: file.x + file.w / 2, y: file.y + 40, vis: true } });
+        }, 60);
+        this._t2 = setTimeout(() => this.setState({ flashId: 'file', flare: { x: 0, y: 0, vis: false } }), 800);
+        this._t3 = setTimeout(() => this.setState({ flashId: null, plState: 'idle' }), 2000);
+      },
+
+      addNote: () => {
+        this.setState(p => {
+          const skies = { ...p.skies };
+          skies.c = [{ id: 'note' + Date.now(), nameAr: 'السماك الرامح', nameEn: 'Arcturus', latin: 'ARCTURUS · NOTE', x: 380, y: 180, w: 280, h: 130, z: 2, open: true, reopen: 1, bodyAr: 'ملاحظة جديدة — اكتب أو أملِ عليّ…', bodyEn: 'New note — type or dictate…' }, ...skies.c];
+          return { skies };
+        });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

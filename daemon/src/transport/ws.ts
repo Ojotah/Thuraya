@@ -19,6 +19,22 @@ import { ConnectionHub } from "./connections.ts";
 import type { SkyEngine } from "../session/engine.ts";
 import { DeviceStore, type DeviceClass, type FidelityMode } from "../session/devices.ts";
 import type { ConfirmationDecision } from "../permission/confirm.ts";
+import { terminalSessions } from "../tools/terminal.ts";
+
+// P14: route terminal session output to the socket that owns each session. Populated on
+// terminal-open, cleared on terminal-close / disconnect. A single onData subscription (armed
+// once) fans each chunk to the owning socket — the sessions live in the daemon and survive
+// client reconnects (the client re-opens/re-attaches; scrollback is replayed on open).
+const terminalRoutes = new Map<string, (obj: unknown) => void>();
+let terminalArmed = false;
+function armTerminalRouting(): void {
+  if (terminalArmed) return;
+  terminalArmed = true;
+  terminalSessions.onData((ev) => {
+    const route = terminalRoutes.get(ev.sessionId);
+    if (route) route({ type: "terminal-data", ...ev });
+  });
+}
 
 export interface P4TransportOptions {
   hub: ConnectionHub;
@@ -64,17 +80,26 @@ interface ClientFrame {
   // fidelity
   fidelityMode?: FidelityMode;
   fidelityTier?: FidelityMode;
+  // terminal (P14) — a first-party session the user opens in their own UI (auth'd socket)
+  command?: string;
+  cwd?: string;
+  cols?: number;
+  rows?: number;
+  sessionId?: string;
+  data?: string;
 }
 
 export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.0.0.1", p4?: P4TransportOptions): WebSocketServer {
   const wss = new WebSocketServer({ port, host });
   const requireAuth = p4?.requireAuth ?? true;
   const log = p4?.log ?? (() => {});
+  armTerminalRouting();
 
   wss.on("connection", (ws: WebSocket) => {
     let deviceId: string | null = null;
     let skyId: string | null = null;
     let authenticated = !p4; // legacy mode needs no handshake at all
+    const ownedSessions = new Set<string>(); // terminal sessions this socket opened (P14)
 
     const seqCounters = new Map<string, number>();
     const send = (obj: unknown) => {
@@ -91,6 +116,11 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
     };
 
     ws.on("close", () => {
+      // Terminal sessions live in the daemon so they survive a brief reconnect — but a socket
+      // that goes away for good shouldn't leak child processes forever. Drop the route now; the
+      // session keeps its scrollback and is re-attachable by sessionId on the next open.
+      for (const sid of ownedSessions) terminalRoutes.delete(sid);
+      ownedSessions.clear();
       if (p4 && deviceId) {
         p4.hub.unregister(deviceId);
         log(`[transport] device ${deviceId} disconnected`);
@@ -198,6 +228,34 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
           });
         }
         log(`[transport] fidelity report from ${deviceId}: mode=${msg.fidelityMode} tier=${msg.fidelityTier}`);
+        return;
+      }
+
+      // ── P14: developer terminal — a first-party session opened in the user's own (auth'd) UI.
+      // Raw passthrough frames (like webrtc-signal), matched by type, not StreamEvent-shaped.
+      if (msg.type === "terminal-open") {
+        if (!authenticated) return;
+        const id = terminalSessions.open(String(msg.command ?? ""), { cwd: msg.cwd, cols: msg.cols, rows: msg.rows });
+        ownedSessions.add(id);
+        terminalRoutes.set(id, send);
+        send({ type: "terminal-opened", sessionId: id, scrollback: terminalSessions.getScrollback(id) ?? "" });
+        log(`[transport] terminal-open ${id} by ${deviceId ?? "(legacy)"}`);
+        return;
+      }
+      if (msg.type === "terminal-input" && msg.sessionId) {
+        if (ownedSessions.has(msg.sessionId)) terminalSessions.write(msg.sessionId, String(msg.data ?? ""));
+        return;
+      }
+      if (msg.type === "terminal-resize" && msg.sessionId && msg.cols && msg.rows) {
+        if (ownedSessions.has(msg.sessionId)) terminalSessions.resize(msg.sessionId, msg.cols, msg.rows);
+        return;
+      }
+      if (msg.type === "terminal-close" && msg.sessionId) {
+        if (ownedSessions.has(msg.sessionId)) {
+          terminalSessions.close(msg.sessionId);
+          terminalRoutes.delete(msg.sessionId);
+          ownedSessions.delete(msg.sessionId);
+        }
         return;
       }
 

@@ -1,7 +1,10 @@
 "use client";
+// WebRTC panel restyled (S-76) — state line + connect/ping + log. The signaling/data-channel
+// logic (sendRaw/onFrame) is unchanged from the original P4 implementation.
 import { useEffect, useRef, useState } from "react";
 import { useWs } from "../../src/lib/ws.tsx";
 import { useI18n } from "../../src/i18n/index.tsx";
+import { GlassCard, Button, Chip } from "./ui/index.ts";
 
 type SignalPayload =
   | { kind: "offer"; sdp: RTCSessionDescriptionInit }
@@ -13,7 +16,7 @@ type SignalPayload =
 // this establishes a real data channel between two devices on the same sky. Open this page in
 // a second tab/device on the same sky to see it actually connect (the automated proof, using
 // two real peer connections through the same daemon relay, is scripts/verify-p4.ts).
-export function WebRtcPanel() {
+export function WebRtcPanel(): React.ReactElement {
   const { sendRaw, onFrame } = useWs();
   const { t } = useI18n();
   const [state, setState] = useState<"idle" | "connecting" | "connected">("idle");
@@ -87,24 +90,30 @@ export function WebRtcPanel() {
     append("> ping");
   };
 
+  const tone = state === "connected" ? "success" : state === "connecting" ? "gold" : "neutral";
+
   return (
-    <section className="panel" aria-label={t("webrtcTitle")}>
-      <h2>{t("webrtcTitle")}</h2>
-      <p className="muted">{t(`webrtcState_${state}`)}</p>
-      <div className="field-row">
-        <button className="primary" onClick={startPairing} disabled={state !== "idle"}>
-          {t("webrtcConnect")}
-        </button>
-        <button className="secondary" onClick={sendPing} disabled={state !== "connected"}>
-          {t("webrtcSendPing")}
-        </button>
+    <GlassCard as="section" deep aria-label={t("webrtcTitle")} style={{ padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      <h2 style={{ margin: 0, fontSize: "var(--text-title)" }}>{t("webrtcTitle")}</h2>
+      <div>
+        <Chip tone={tone}>{t(`webrtcState_${state}`)}</Chip>
       </div>
-      <div className="log-list">
-        {log.length === 0 && <span className="muted">{t("webrtcLogEmpty")}</span>}
+      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <Button variant="primary" onClick={startPairing} disabled={state !== "idle"}>
+          {t("webrtcConnect")}
+        </Button>
+        <Button variant="secondary" onClick={sendPing} disabled={state !== "connected"}>
+          {t("webrtcSendPing")}
+        </Button>
+      </div>
+      <div className="th-scroll" style={{ maxHeight: "180px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "4px" }}>
+        {log.length === 0 && <span style={{ fontSize: "12px", color: "var(--text-faint)" }}>{t("webrtcLogEmpty")}</span>}
         {log.map((l, i) => (
-          <div key={i}>{l}</div>
+          <div key={i} dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "11px", color: "var(--text-tertiary)", textAlign: "start" }}>
+            {l}
+          </div>
         ))}
       </div>
-    </section>
+    </GlassCard>
   );
 }

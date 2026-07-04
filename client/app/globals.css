@@ -1,6 +1,6 @@
-/* Phase 4: functional, not styled — the night-sky design system is Phase 5. Every rule uses
-   logical properties (inline-start/end, not left/right) so RTL (Arabic) and LTR (English)
-   both lay out correctly with zero per-language overrides (§15.3). */
+/* Global base styles. All color/spacing/type/motion comes from the single tokens
+   file (P5-TOKENS-1/2). Logical properties only (§15.3 RTL). */
+@import "./styles/tokens.css";
 
 * {
   box-sizing: border-box;
@@ -11,95 +11,206 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #0b0d12;
-  color: #e8e8ec;
-  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
-button,
-input,
-select,
-textarea {
+body {
+  background: var(--th-bg-page);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--th-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--th-display);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  margin: 0;
+}
+
+button, input, select, textarea {
   font: inherit;
   color: inherit;
 }
 
+::selection {
+  background: var(--th-gold-wash-3);
+  color: var(--th-gold-hi);
+}
+
+/* Gold scrollbar (opt in with .th-scroll on any internal scroller). */
+.th-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--th-scroll-thumb) transparent;
+}
+.th-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.th-scroll::-webkit-scrollbar-thumb {
+  background: var(--th-scroll-thumb);
+  border-radius: var(--radius-full);
+}
+.th-scroll::-webkit-scrollbar-thumb:hover { background: var(--th-scroll-hover); }
+.th-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Utilities. */
+.th-overline {
+  font-family: var(--th-mono);
+  font-size: var(--text-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.th-gold-text {
+  background-image: var(--gradient-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.th-glass-panel {
+  background: var(--th-glass);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--th-glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Primitive interaction states (base styles are inline in the components; :hover/:active
+   and :focus-visible must live in CSS). */
+.th-btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--th-glow-gold); }
+.th-btn[data-variant="danger"]:not(:disabled):hover { box-shadow: var(--th-glow-red); }
+.th-btn[data-variant="critical"]:not(:disabled):hover { box-shadow: var(--th-glow-crit); }
+.th-btn[data-variant="ghost"]:not(:disabled):hover,
+.th-btn[data-variant="secondary"]:not(:disabled):hover { box-shadow: none; border-color: var(--th-border-gold); }
+.th-btn:not(:disabled):active { transform: scale(.97); }
+.th-btn:focus-visible,
+.th-focusable:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.th-interactive { transition: background var(--th-fast), border-color var(--th-fast), color var(--th-fast); }
+.th-interactive:hover { background: var(--th-fill-2); }
+/* Table/list rows carry the warm gold-tinted hover the components mockup specifies. */
+.th-row { transition: background var(--th-fast); }
+.th-row:hover { background: var(--th-gold-wash-1); }
+
+/* Toast entry — meteor streak, mirrored under RTL (D13). */
+.th-toast { animation: th-streak var(--th-spring-d) var(--th-spring) both; }
+[dir="rtl"] .th-toast { animation-name: th-streak-rtl; }
+
+/* Shared motion-vocabulary helper classes. */
+.th-enter-streak { animation: th-streak var(--th-spring-d) var(--th-spring) both; }
+[dir="rtl"] .th-enter-streak { animation-name: th-streak-rtl; }
+.th-enter-settle { animation: th-settle var(--th-med) var(--th-expo) both; }
+.th-enter-skyrot { animation: th-skyrot var(--th-skyrot-d) var(--th-expo) both; }
+.th-exit-collapse { animation: th-collapse var(--th-settle) var(--th-expo) both; }
+.th-breathe { animation: th-breathe 2.4s var(--th-expo) infinite alternate; }
+
+/* Skeleton shimmer (S-19). */
+.th-skel {
+  background: linear-gradient(90deg, var(--th-fill-2) 0%, var(--th-fill-4) 50%, var(--th-fill-2) 100%);
+  background-size: 200% 100%;
+  animation: th-shimmer 1.4s ease-in-out infinite;
+}
+[data-fidelity="low"] .th-skel { animation: none; background: var(--th-fill-2); }
+
+/* Range input track/thumb (S-12 Slider). */
+.th-range { block-size: 4px; border-radius: var(--radius-full); }
+
+/* High-contrast + low-fidelity global reductions (opt-in via data attributes on <html>). */
+[data-contrast="high"] .th-btn { box-shadow: none !important; border-width: var(--th-hc-border-w); }
+[data-contrast="high"] .th-glass-panel {
+  background: var(--th-hc-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-width: var(--th-hc-border-w);
+  border-color: var(--th-hc-fg);
+  box-shadow: none;
+}
+/* Per-fidelity-tier visual variants (§15.2, P5-FIDELITY-1). The four tiers differ across the
+   glass/blur/glow axes here; the starfield DENSITY is scaled per tier in the sky engine
+   (src/lib/sky/engine.ts, tierFactor()). Low = flat/opaque; Ultra = extra bloom + glow. */
+[data-fidelity="low"] .th-glass-panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+[data-fidelity="low"] .th-glass-panel,
+[data-fidelity="low"] [data-star] { animation: none !important; }
+[data-fidelity="medium"] .th-glass-panel {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-md);
+}
+[data-fidelity="ultra"] .th-glass-panel {
+  box-shadow: var(--shadow-lg), var(--th-glow-gold);
+}
+[data-fidelity="ultra"] body { background: var(--th-bg-sky-ultra); }
+
+/* ============================================================================
+   Legacy Phase-4 layout classes — kept as thin token-based rules so the current
+   page.tsx + panels render until U7 rewrites the shell. Remove once the Sky Shell
+   lands. Logical properties only.
+   ========================================================================== */
 .app-shell {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   max-width: 100%;
+  position: relative;
+  z-index: 1;
 }
-
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-block-end: 1px solid #2a2d36;
-  gap: 0.5rem;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--th-border);
+  gap: var(--space-2);
   flex-wrap: wrap;
+  background: var(--th-scrim-2);
+  backdrop-filter: blur(var(--glass-blur));
 }
-
 .status-pill {
-  font-size: 0.8rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid #444;
+  font-size: var(--text-body-sm);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--th-border-strong);
+  color: var(--text-tertiary);
 }
-.status-pill[data-status="open"] {
-  border-color: #3ba55d;
-  color: #3ba55d;
-}
-.status-pill[data-status="connecting"] {
-  border-color: #d4a72c;
-  color: #d4a72c;
-}
+.status-pill[data-status="open"] { border-color: var(--th-success); color: var(--th-success-hi); }
+.status-pill[data-status="connecting"] { border-color: var(--th-gold); color: var(--th-gold-mid); }
 .status-pill[data-status="auth-failed"],
 .status-pill[data-status="error"],
-.status-pill[data-status="closed"] {
-  border-color: #d43a3a;
-  color: #d43a3a;
-}
+.status-pill[data-status="closed"] { border-color: var(--th-tier3); color: var(--th-tier3-text); }
 
 .main-layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  padding: 1rem;
+  gap: var(--space-4);
+  padding: var(--space-4);
   flex: 1;
 }
-
 .main-layout[data-profile="desktop-shell"],
-.main-layout[data-profile="other-desktop-shell"] {
-  grid-template-columns: 2fr 1fr;
-}
-
-/* A resized/narrow viewport still collapses to one column even on a desktop-classified device
-   (device-class drives the PROFILE, not the responsive breakpoint — the two are independent). */
+.main-layout[data-profile="other-desktop-shell"] { grid-template-columns: 2fr 1fr; }
 @media (max-width: 640px) {
   .main-layout[data-profile="desktop-shell"],
-  .main-layout[data-profile="other-desktop-shell"] {
-    grid-template-columns: 1fr;
-  }
+  .main-layout[data-profile="other-desktop-shell"] { grid-template-columns: 1fr; }
 }
-
 .panel {
-  border: 1px solid #2a2d36;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
+  border: 1px solid var(--th-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-width: 0;
+  background: var(--th-glass);
+  backdrop-filter: blur(var(--glass-blur));
 }
-
-.panel h2 {
-  margin: 0 0 0.25rem 0;
-  font-size: 0.95rem;
-  color: #b8bcc8;
-}
-
+.panel h2 { margin-block-end: var(--space-1); font-size: var(--text-body); color: var(--text-secondary); }
 .chat-log {
   flex: 1;
   min-height: 12rem;
@@ -107,103 +218,74 @@ textarea {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
-
-.chat-entry {
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.4rem;
-  max-width: 85%;
-}
-.chat-entry[data-role="user"] {
-  align-self: flex-end;
-  background: #1d2333;
-  margin-inline-start: auto;
-}
-.chat-entry[data-role="assistant"] {
-  align-self: flex-start;
-  background: #1a1d24;
-  margin-inline-end: auto;
-}
-
-.chat-input-row {
-  display: flex;
-  gap: 0.5rem;
-}
+.chat-entry { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); max-width: 85%; }
+.chat-entry[data-role="user"] { align-self: flex-end; background: var(--th-gold-wash-2); margin-inline-start: auto; }
+.chat-entry[data-role="assistant"] { align-self: flex-start; background: var(--th-fill-2); margin-inline-end: auto; }
+.chat-input-row { display: flex; gap: var(--space-2); }
 .chat-input-row input {
   flex: 1;
-  padding: 0.5rem;
-  border-radius: 0.4rem;
-  border: 1px solid #2a2d36;
-  background: #12141a;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--th-border);
+  background: var(--th-well);
+  color: var(--text-primary);
 }
-
 button.primary {
-  background: #3457d5;
-  border: 1px solid #3457d5;
-  border-radius: 0.4rem;
-  padding: 0.5rem 0.9rem;
+  background: var(--th-gold);
+  border: 1px solid var(--th-gold);
+  color: var(--text-on-gold);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
 }
 button.danger {
-  background: #7d2020;
-  border: 1px solid #a53434;
-  border-radius: 0.4rem;
-  padding: 0.5rem 0.9rem;
+  background: var(--th-tier3-soft);
+  border: 1px solid var(--th-tier3-border);
+  color: var(--th-tier3-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
 }
 button.secondary {
-  background: #1a1d24;
-  border: 1px solid #2a2d36;
-  border-radius: 0.4rem;
-  padding: 0.4rem 0.7rem;
+  background: var(--th-fill-2);
+  border: 1px solid var(--th-border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
 }
-
-.field-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
+.field-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--th-scrim-4);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: var(--space-4);
   z-index: 50;
 }
 .modal-box {
-  background: #14161c;
-  border: 1px solid #3a3d46;
-  border-radius: 0.6rem;
-  padding: 1.25rem;
+  background: var(--th-glass-deep);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--th-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
   max-width: 32rem;
   width: 100%;
 }
-.modal-box[data-tier="destructive"] {
-  border-color: #a53434;
-}
-.modal-box[data-tier="system"] {
-  border-color: #b8862c;
-}
-
+.modal-box[data-tier="destructive"] { border-color: var(--th-tier3-border); box-shadow: var(--th-glow-red); }
+.modal-box[data-tier="system"] { border-color: var(--th-tier4-border); box-shadow: var(--th-glow-crit); }
 .log-list {
-  font-size: 0.8rem;
-  font-family: ui-monospace, monospace;
+  font-size: var(--text-body-sm);
+  font-family: var(--th-mono);
   max-height: 8rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  color: #9aa0ad;
+  gap: 2px;
+  color: var(--text-tertiary);
 }
-
-.muted {
-  color: #7a7f8c;
-  font-size: 0.85rem;
-}
+.muted { color: var(--text-faint); font-size: var(--text-body-sm); }

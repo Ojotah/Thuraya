@@ -16,7 +16,7 @@
 //  P4-9  the client's i18n catalogs (ar default + en) are key-complete; RTL/LTR is correct
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
 import { RTCPeerConnection } from "werift";
@@ -437,7 +437,12 @@ async function main() {
     const serverDefaultRtl = /lang="ar"/.test(layoutSrc) && /dir="rtl"/.test(layoutSrc);
     record("P4-9c: Arabic is the default language and drives dir=rtl (both server default and client provider)", defaultsToArabicRtl && serverDefaultRtl);
 
-    const grepNoHardcoded = !/<h[1-6]>[^<{]*[a-zA-Z]{4,}/.test(readFileSync(resolve(root, "client", "app", "components", "ChatPanel.tsx"), "utf8"));
+    // P5 replaced the throwaway ChatPanel with the designed chat star; the spot check follows it.
+    const chatComponent = resolve(root, "client", "app", "components", "chat", "ChatStar.tsx");
+    const chatSrc = existsSync(chatComponent)
+      ? readFileSync(chatComponent, "utf8")
+      : readFileSync(resolve(root, "client", "app", "components", "ChatPanel.tsx"), "utf8");
+    const grepNoHardcoded = !/<h[1-6]>[^<{]*[a-zA-Z]{4,}/.test(chatSrc);
     record("P4-9d: UI components read copy via t(), not hardcoded literals (spot check)", grepNoHardcoded);
     note("Live RTL<->LTR render + layout-mirroring was verified in an actual browser — see PHASE-4-DONE.md screenshots.");
   }

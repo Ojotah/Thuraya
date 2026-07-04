@@ -1,0 +1,259 @@
+/* =====================================================================
+   BEST WIN VIP — Colors & Type
+   Luxury online-casino brand · launching in Myanmar
+   Gold + silver metallics on warm black · bilingual EN / MY
+   ---------------------------------------------------------------------
+   FONT NOTE: fonts are loaded from Google Fonts (CDN) below. No vector
+   brand font was supplied, so these are curated substitutions:
+     · Cinzel  — engraved Roman caps → display / "VIP" lockup feel
+     · Jost    — refined geometric sans → UI + body
+     · Noto Serif Myanmar / Noto Sans Myanmar → Burmese script
+   Swap the @import for self-hosted woff2 in fonts/ when available.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Jost:wght@300;400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif+Myanmar:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---------------------------------------------------------------
+     1. CORE PALETTE — metallics straight from the logo
+     --------------------------------------------------------------- */
+
+  /* Gold ramp (lightest highlight → deepest bronze shadow) */
+  --gold-50:  #FBEFB6;   /* champagne highlight */
+  --gold-100: #F6E08C;
+  --gold-200: #F0CF6A;
+  --gold-300: #E9C45A;
+  --gold-400: #E3B23C;   /* ★ primary brand gold */
+  --gold-500: #CE9C2E;
+  --gold-600: #B07E22;
+  --gold-700: #8A5A1B;
+  --gold-800: #6E4A14;
+  --gold-900: #4A310D;   /* bronze shadow */
+
+  /* Silver ramp (the "W") */
+  --silver-50:  #FBFBFB;
+  --silver-100: #ECEEF0;
+  --silver-200: #D4D8DC;
+  --silver-300: #B8BCC0;  /* ★ core silver */
+  --silver-400: #9AA0A5;
+  --silver-500: #7C8186;
+  --silver-600: #5E6266;
+
+  /* Warm black / ink — page through elevated surfaces */
+  --ink-1000: #060504;   /* pure stage black (letterbox) */
+  --ink-900:  #0B0A08;   /* ★ page background */
+  --ink-850:  #121009;
+  --ink-800:  #17150F;   /* ★ panel / card */
+  --ink-750:  #1E1B14;   /* elevated card */
+  --ink-700:  #262219;   /* raised / hover */
+  --ink-650:  #322C20;   /* pressed / active well */
+
+  /* Ivory / text neutrals (warm, never pure white) */
+  --ivory:   #F4EFE3;    /* ★ primary text */
+  --ivory-2: #C9C1AE;
+  --warm-gray-1: #B8B09C; /* ★ secondary text */
+  --warm-gray-2: #837C6B; /* tertiary / captions */
+  --warm-gray-3: #5C5648; /* disabled / placeholder */
+
+  /* ---------------------------------------------------------------
+     2. SEMANTIC ACCENTS — Myanmar royal palette
+     jade (win/success), ruby (hot/loss/alert), gold (primary)
+     --------------------------------------------------------------- */
+  --jade-400:  #34B377;   /* win / success */
+  --jade-500:  #2A9B65;
+  --jade-600:  #1F7A4F;
+  --ruby-400:  #C9404C;   /* hot / alert / live */
+  --ruby-500:  #B0303B;   /* ★ Burmese ruby */
+  --ruby-600:  #8C2530;
+  --info-400:  #5BB3D4;   /* neutral info / cool accent */
+
+  /* ---------------------------------------------------------------
+     3. METALLIC GRADIENTS — the soul of the brand
+     --------------------------------------------------------------- */
+  /* Polished gold surface (buttons, bars, chips) */
+  --grad-gold: linear-gradient(177deg, #FBEFB6 0%, #E9C45A 30%, #C9912A 63%, #8A5A1B 100%); /* @kind color */
+  /* Gold for TEXT fill (background-clip:text) — higher contrast sheen */
+  --grad-gold-text: linear-gradient(180deg, #FCEFB8 0%, #EFCF66 42%, #B98024 78%, #8A5A1B 100%);
+  /* Bright reflective gold (hover / emphasis) */
+  --grad-gold-bright: linear-gradient(177deg, #FFF6CF 0%, #F2D072 34%, #D9A436 70%, #A86E1F 100%); /* @kind color */
+  /* Silver surface (the W, secondary marks) */
+  --grad-silver: linear-gradient(180deg, #FBFBFB 0%, #D6DADE 46%, #9AA0A5 78%, #6E7276 100%); /* @kind color */
+  /* Thin gold hairline gradient for ornamental rules */
+  --grad-rule: linear-gradient(90deg, transparent 0%, var(--gold-600) 18%, var(--gold-300) 50%, var(--gold-600) 82%, transparent 100%);
+  /* Vignette behind the logo / hero (radial warm glow) */
+  --grad-vignette: radial-gradient(120% 90% at 50% 22%, rgba(227,178,60,0.16) 0%, rgba(227,178,60,0.04) 38%, rgba(11,10,8,0) 70%); /* @kind color */
+  /* Deep felt panel (subtle warm gradient on cards) */
+  --grad-panel: linear-gradient(165deg, #1E1B14 0%, #15130D 100%); /* @kind color */
+
+  /* ---------------------------------------------------------------
+     4. BORDERS — gold-tinted hairlines define the luxury edge
+     --------------------------------------------------------------- */
+  --border-hairline: rgba(227,178,60,0.16);   /* default 1px edge */
+  --border-soft:     rgba(227,178,60,0.28);   /* card edge */
+  --border-strong:   rgba(233,196,90,0.55);   /* focus / active */
+  --border-silver:   rgba(214,218,222,0.22);
+
+  /* ---------------------------------------------------------------
+     5. SHADOWS & GLOWS — deep black drop + gold halo
+     --------------------------------------------------------------- */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-2: 0 4px 14px rgba(0,0,0,0.55);
+  --shadow-3: 0 12px 34px rgba(0,0,0,0.62);
+  --shadow-4: 0 24px 64px rgba(0,0,0,0.7);
+  --glow-gold:        0 0 24px rgba(227,178,60,0.35);
+  --glow-gold-strong: 0 0 40px rgba(233,196,90,0.55), 0 0 12px rgba(255,246,207,0.4);
+  --glow-jade:        0 0 22px rgba(52,179,119,0.45);
+  --glow-ruby:        0 0 22px rgba(176,48,59,0.5);
+  /* Pressed gold button inner shading */
+  --inset-gold: inset 0 1px 0 rgba(255,246,207,0.6), inset 0 -2px 6px rgba(74,49,13,0.55);
+
+  /* ---------------------------------------------------------------
+     6. RADII — moderate, never bubbly. Pills for actions.
+     --------------------------------------------------------------- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;    /* ★ default card */
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* ---------------------------------------------------------------
+     7. SPACING — 4px base scale
+     --------------------------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+
+  /* ---------------------------------------------------------------
+     8. TYPE FAMILIES
+     --------------------------------------------------------------- */
+  --font-display: 'Cinzel', 'Noto Serif Myanmar', serif;        /* luxury caps */
+  --font-body:    'Jost', 'Noto Sans Myanmar', system-ui, sans-serif;
+  --font-my-display: 'Noto Serif Myanmar', 'Cinzel', serif;     /* Burmese display */
+  --font-my-body:    'Noto Sans Myanmar', 'Jost', sans-serif;   /* Burmese body */
+
+  /* Type scale (px) — mobile-first; scale up for marketing */
+  --fs-display: 44px;
+  --fs-h1: 34px;
+  --fs-h2: 26px;
+  --fs-h3: 20px;
+  --fs-title: 17px;
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-caption: 11px;
+  --fs-overline: 11px;
+
+  /* Easing & motion */
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);   /* smooth deceleration */ /* @kind other */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* @kind other */
+  --dur-fast: 140ms; /* @kind other */
+  --dur: 240ms; /* @kind other */
+  --dur-slow: 480ms; /* @kind other */
+}
+
+/* =====================================================================
+   SEMANTIC TYPE ROLES — apply as classes
+   ===================================================================== */
+
+.bw-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-display);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.bw-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  color: var(--ivory);
+}
+.bw-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h2);
+  line-height: 1.14;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+}
+.bw-h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+  color: var(--ivory);
+}
+.bw-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-title);
+  line-height: 1.3;
+  color: var(--ivory);
+}
+.bw-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--warm-gray-1);
+}
+.bw-small {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--warm-gray-1);
+}
+.bw-caption {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+  color: var(--warm-gray-2);
+}
+/* Overline — gold tracked label, the brand's signature small text */
+.bw-overline {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-overline);
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+/* Gold-foil text fill — for hero numerals, "VIP", emphasis */
+.bw-foil {
+  background: var(--grad-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.bw-foil-silver {
+  background: var(--grad-silver);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Ornamental gold rule (divider with center diamond optional) */
+.bw-rule {
+  height: 1px;
+  border: 0;
+  background: var(--grad-rule);
+}

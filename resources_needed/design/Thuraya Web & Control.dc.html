@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/base.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/components/components.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/styles.css">
+  <link rel="stylesheet" href="thuraya-tokens.css">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/_ds_bundle.js"></script>
+  <script src="thuraya-sky.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #020B22; font-family: var(--th-body, 'Satoshi',sans-serif); }
+    .th-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .th-scroll::-webkit-scrollbar-thumb { background: rgba(212,161,58,.35); border-radius: 999px; }
+  </style>
+</helmet>
+
+<div data-flip-dir="true" dir="rtl" style="min-height: 100vh; color: var(--text-primary); position: relative; overflow: clip;">
+  <div style="position: fixed; inset: 0; z-index: 0; background: radial-gradient(120% 80% at 50% 0%, #0A1C4E 0%, #05163A 42%, #020B22 100%);"></div>
+  <canvas data-sky="1" data-density="0.6" style="position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;"></canvas>
+
+  <header data-screen-label="Web Control Header" style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: rgba(2,11,34,.55); backdrop-filter: blur(20px); border-bottom: 1px solid var(--th-border);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span style="color: var(--th-gold); font-size: 18px;">✦</span>
+      <span style="font-family: var(--th-display); font-size: 22px; font-weight: 600; background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">الثريّا</span>
+      <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .18em; color: var(--th-text-4);">WEB &amp; CONTROL · BATCH 4</span>
+      <a href="Thuraya Terminal & Widgets.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;">الطرفية والودجات</a>
+      <a href="Thuraya Living Sky.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;">السماء الحيّة</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <a href="#web" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">الويب</a>
+      <a href="#control" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">التحكم</a>
+      <a href="#models" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">النماذج</a>
+      <a href="#checklist" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">القائمة</a>
+      <button onClick="{{ toggleDir }}" style="cursor: pointer; font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.12); color: var(--gold-300);">{{ dirLabel }}</button>
+    </div>
+  </header>
+
+  <main style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 56px 32px 120px 32px; display: flex; flex-direction: column; gap: 96px;">
+
+    <!-- ================= G5 · WEB ================= -->
+    <section id="web" data-screen-label="G5 Web and Search">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">G5 · WEB — SEARCH &amp; PAGES</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;">نجم الويب — «العذارى» <span style="color: var(--th-text-4); font-size: 22px;">/ ADHARA, the web star</span></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;">الويب يدخل السماء عبر الثريّا: بحث بمصادر واستشهادات، صفحة تُفتح كنجم يستقر، ووضع قراءة يطفئ الضجيج. بدّل بين النتائج والصفحة والقارئ.</p>
+      </div>
+
+      <!-- browser star -->
+      <div style="border-radius: 24px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+        <!-- tabs -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0 16px; border-bottom: 1px solid var(--th-border);">
+          <div style="display: flex; align-items: flex-end; gap: 3px;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 12px 12px 0 0; background: rgba(212,161,58,.1); border: 1px solid var(--th-border-gold); border-bottom: none; font-size: 12px;"><span style="color: var(--th-gold); font-size: 10px;">✦</span> بحث: واجهات عربية <span style="color: var(--th-text-4); cursor: pointer;">×</span></div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 12px 12px 0 0; border: 1px solid var(--th-border); border-bottom: none; font-size: 12px; color: var(--th-text-4);">توثيق RTL <span style="cursor: pointer;">×</span></div>
+            <button style="cursor: pointer; width: 26px; height: 26px; margin-bottom: 4px; border-radius: 8px; border: 1px dashed var(--th-border); background: transparent; color: var(--th-text-4);">+</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px; color: var(--th-text-4);">
+            <x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="bookmark" size="14" hint-size="14px,14px"></x-import>
+            <x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="history" size="14" hint-size="14px,14px"></x-import>
+          </div>
+        </div>
+        <!-- omnibox -->
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--th-border); background: rgba(2,11,34,.3);">
+          <div style="display: flex; gap: 4px; color: var(--th-text-4);">
+            <button style="cursor: pointer; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--th-border); background: transparent; color: inherit;">‹</button>
+            <button style="cursor: pointer; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--th-border); background: transparent; color: inherit; opacity: .4;">›</button>
+          </div>
+          <div style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--th-border-strong);" style-hover="border-color: var(--th-border-gold);">
+            <span style="color: var(--th-success);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="lock" size="12" hint-size="12px,12px"></x-import></span>
+            <span dir="ltr" style="font-family: var(--th-mono); font-size: 12px; color: var(--th-mist);">thuraya://search?q=واجهات+عربية</span>
+            <span style="margin-inline-start: auto; font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4); border: 1px solid var(--th-border); border-radius: 6px; padding: 2px 7px;">⌘L</span>
+          </div>
+          <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--th-border);">
+            <sc-for list="{{ webModes }}" as="wm" hint-placeholder-count="3">
+              <button onClick="{{ wm.pick }}" style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 5px 14px; border-radius: 999px; border: none; background: {{ wm.bg }}; color: {{ wm.color }}; transition: all 240ms;">{{ wm.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- SEARCH RESULTS -->
+        <sc-if value="{{ wmSearch }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 16px 18px; display: flex; gap: 14px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="width: 26px; height: 22px; display: inline-block;"><canvas data-pleiades="thinking" data-scale="1.3" style="width: 100%; height: 100%;"></canvas></span>
+                <span style="font-size: 13px; color: var(--th-mist);">جمعتُ ٦ مصادر ولخّصتها — الأوثق أولًا:</span>
+              </div>
+              <div style="border-radius: 16px; background: var(--surface-card); border: 1px solid var(--th-border-gold); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--th-glow-gold);">
+                <span style="font-size: 13.5px; line-height: 1.8;">أفضل الممارسات: ابدأ بالتصميم عربيًا لا بترجمته — الشبكة تنعكس منطقيًا بـ <span style="font-family: var(--th-mono); font-size: 11px; color: var(--gold-300); background: rgba(212,161,58,.1); padding: 1px 6px; border-radius: 5px;">inset-inline</span>، والأرقام تتبع لغة الجملة.</span>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--th-border-strong); color: var(--th-text-3); cursor: pointer;" style-hover="border-color: var(--th-border-gold); color: var(--gold-300);">[١] MDN · logical properties</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--th-border-strong); color: var(--th-text-3); cursor: pointer;" style-hover="border-color: var(--th-border-gold); color: var(--gold-300);">[٢] W3C · dbidi</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--th-border-strong); color: var(--th-text-3); cursor: pointer;">[٣] مدوّنة خطوط</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="border-radius: 14px; border: 1px solid var(--th-border); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;" style-hover="border-color: var(--th-border-strong); background: rgba(255,255,255,.02);">
+                  <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 16px; border-radius: 4px; background: #8FB8FF; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #041233; font-weight: 700;">M</span><span dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">developer.mozilla.org</span><span style="margin-inline-start: auto; font-family: var(--th-mono); font-size: 9.5px; color: var(--th-success);">ثقة عالية</span></div>
+                  <span style="font-size: 13px; font-weight: 600; color: #A8C6FF;">CSS Logical Properties and Values</span>
+                  <span style="font-size: 12px; color: var(--th-text-3); line-height: 1.7;">الخصائص المنطقية تجعل الاتجاه ينعكس تلقائيًا دون قواعد rtl خاصة…</span>
+                </div>
+                <div style="border-radius: 14px; border: 1px solid var(--th-border); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;" style-hover="border-color: var(--th-border-strong); background: rgba(255,255,255,.02);">
+                  <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 16px; border-radius: 4px; background: #6EE7A0; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #041233; font-weight: 700;">W</span><span dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">w3.org/International</span><span style="margin-inline-start: auto; font-family: var(--th-mono); font-size: 9.5px; color: var(--th-success);">ثقة عالية</span></div>
+                  <span style="font-size: 13px; font-weight: 600; color: #A8C6FF;">Structural markup and right-to-left text</span>
+                  <span style="font-size: 12px; color: var(--th-text-3); line-height: 1.7;">دليل W3C الرسمي للنص ثنائي الاتجاه في HTML…</span>
+                </div>
+              </div>
+            </div>
+            <!-- filters -->
+            <div style="width: 150px; display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--th-text-4);">تصفية</span>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300); text-align: start;">الكل · ٦</button>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3); text-align: start;">توثيق رسمي · ٢</button>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3); text-align: start;">مقالات · ٣</button>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3); text-align: start;">نقاش · ١</button>
+              <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--th-text-4); margin-top: 8px;">الزمن</span>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3); text-align: start;">آخر سنة</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- PAGE VIEW -->
+        <sc-if value="{{ wmPage }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 18px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+            <div style="border-radius: 16px; background: #FBF7EE; overflow: hidden; box-shadow: var(--shadow-md);">
+              <div style="height: 90px; background: linear-gradient(120deg, #2A4B8F, #16295C); display: flex; align-items: center; padding: 0 24px;"><span style="font-family: var(--th-display); font-size: 19px; color: #FFF;">مدوّنة الخطوط العربية</span></div>
+              <div style="padding: 18px 24px; display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 16px; font-weight: 700; color: #1A2233;">كيف تختار خطًا عربيًا لواجهتك؟</span>
+                <span style="font-size: 12.5px; line-height: 1.9; color: #445068;">الخط الكوفي الحديث يمنح العناوين حضورًا هندسيًا يجاور الخطوط اللاتينية غير المذيّلة بأناقة، بينما يبقى النسخ خيار المتن الطويل…</span>
+                <div style="display: flex; gap: 14px; margin-top: 4px;">
+                  <span style="width: 120px; height: 56px; border-radius: 8px; background: #E8E0CE;"></span>
+                  <span style="width: 120px; height: 56px; border-radius: 8px; background: #DCD2BC;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- READER MODE -->
+        <sc-if value="{{ wmReader }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px 90px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both; background: rgba(2,11,34,.4);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+              <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .18em; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--th-border-gold); color: var(--gold-300);">وضع القراءة</span>
+              <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">٤ دقائق قراءة · أزلتُ ١٢ عنصرًا مشتتًا</span>
+              <div style="margin-inline-start: auto; display: flex; gap: 6px; color: var(--th-text-4); font-family: var(--th-mono); font-size: 11px;"><button style="cursor: pointer; border: 1px solid var(--th-border); background: transparent; color: inherit; border-radius: 7px; padding: 3px 9px;">أ−</button><button style="cursor: pointer; border: 1px solid var(--th-border); background: transparent; color: inherit; border-radius: 7px; padding: 3px 9px;">أ+</button></div>
+            </div>
+            <h3 style="margin: 0 0 10px 0; font-family: var(--th-display); font-size: 24px; font-weight: 600;">كيف تختار خطًا عربيًا لواجهتك؟</h3>
+            <p style="margin: 0; font-size: 14.5px; line-height: 2.1; color: var(--th-mist);">الخط الكوفي الحديث يمنح العناوين حضورًا هندسيًا يجاور الخطوط اللاتينية غير المذيّلة بأناقة، بينما يبقى النسخ خيار المتن الطويل. القاعدة الذهبية: جرّب العنوان بكلمة فيها أسنان متكررة — «تستشير» — فإن تلاصقت فغيّر الخط.</p>
+          </div>
+        </sc-if>
+
+        <!-- footer bar: bookmarks/history -->
+        <div style="display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-top: 1px solid var(--th-border); background: rgba(2,11,34,.3); font-size: 11px; color: var(--th-text-4);">
+          <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em;">المفضلة:</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--th-border); cursor: pointer;" style-hover="border-color: var(--th-border-gold);">✦ MDN</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--th-border); cursor: pointer;">✦ خطوط عربية</span>
+          <span style="margin-inline-start: auto; font-family: var(--th-mono); font-size: 9.5px;">السجل: ١٢ صفحة اليوم · تُؤرشف في الخط الزمني</span>
+        </div>
+      </div>
+
+      <!-- url→star + degraded states -->
+      <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; margin-top: 12px;">
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+          <span style="font-size: 14px; font-weight: 600;">فتح رابط ← نجم <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">URL → STAR</span></span>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--th-text-3);">
+            <span dir="ltr" style="font-family: var(--th-mono); font-size: 10.5px; padding: 5px 10px; border-radius: 8px; background: var(--surface-sunken); border: 1px solid var(--th-border);">w3.org/…</span>
+            <span style="color: var(--th-gold); letter-spacing: 3px;">✦ ─ ─ ✦</span>
+            <span style="width: 46px; height: 34px; border-radius: 8px; background: var(--th-glass); border: 1px solid var(--th-border-gold); box-shadow: var(--th-glow-gold); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: var(--th-gold);">✦</span>
+          </div>
+          <span style="font-size: 11.5px; line-height: 1.8; color: var(--th-text-4);">الرابط يُنطق أو يُلصق ← نقطة ضوء تنشقّ من الثريّا وتخط قوسًا نحو مكان فارغ ← تتسع إلى إطار نجم خلال 480ms (spring) بينما تُحمَّل الصفحة تحت هيكل عظمي.</span>
+        </div>
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid rgba(239,68,68,.4); padding: 18px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="color: #FF8A97;"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="shield-x" size="22" hint-size="22px,22px"></x-import></span>
+          <span style="font-size: 13px; font-weight: 600; color: #FF8A97;">صفحة محجوبة</span>
+          <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.7;">حظرتها قاعدة «لا مواقع تتبّع» — تجاوزٌ لمرة واحدة يتطلب م٢</span>
+          <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: transparent; color: var(--th-text-3);">اسمح مرة · م٢</button>
+        </div>
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); padding: 18px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="width: 40px; height: 34px; display: inline-block;"><canvas data-pleiades="offline" data-scale="1.2" style="width: 100%; height: 100%;"></canvas></span>
+          <span style="font-size: 13px; font-weight: 600; color: var(--th-text-3);">بلا اتصال</span>
+          <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.7;">أعرض النسخة المحفوظة (أمس ٢١:١٤)، وأعيد المحاولة كل ٣٠ث</span>
+          <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);">افتح المحفوظة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= G6 · APP & OS CONTROL ================= -->
+    <section id="control" data-screen-label="G6 App and OS Control">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">G6 · APP &amp; OS CONTROL</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;">التحكم بالنظام <span style="color: var(--th-text-4); font-size: 22px;">/ The OS, spoken to</span></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;">مشغّل يرتّب التطبيقات ككوكبات، وتثبيت الحزم رحلة من أربع محطات، والطاقة طقس غروب. جرّب مراحل التثبيت.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <!-- LAUNCHER -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">مشغّل التطبيقات</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">LAUNCHER</span></div><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4);">⌘␣</span></div>
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+              <sc-for list="{{ apps }}" as="ap" hint-placeholder-count="8">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; cursor: pointer; border: 1px solid transparent;" style-hover="background: rgba(212,161,58,.07); border-color: var(--th-border-gold);">
+                  <span style="width: 38px; height: 38px; border-radius: 12px; background: {{ ap.bg }}; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: {{ ap.fg }}; box-shadow: var(--shadow-sm);">{{ ap.glyph }}</span>
+                  <span style="font-size: 10.5px; color: var(--th-text-3);">{{ ap.name }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="border-top: 1px solid var(--th-border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--th-text-4);">يعمل الآن — انقر للانتقال</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.08); cursor: pointer;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--th-gold); box-shadow: 0 0 6px rgba(212,161,58,.8);"></span> الطائر · محادثة</span>
+                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--th-border); cursor: pointer;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--th-success);"></span> النطاق · طرفية</span>
+                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--th-border); cursor: pointer;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--th-success);"></span> السماك · ملفات</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PACKAGE INSTALL FLOW -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); overflow: hidden; display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">تثبيت حزمة</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">INSTALL FLOW</span></div>
+            <div style="display: flex; gap: 4px;">
+              <sc-for list="{{ instSteps }}" as="is" hint-placeholder-count="4">
+                <button onClick="{{ is.pick }}" style="cursor: pointer; width: 22px; height: 22px; border-radius: 999px; border: 1px solid {{ is.border }}; background: {{ is.bg }}; color: {{ is.color }}; font-family: var(--th-mono); font-size: 10px;">{{ is.n }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="padding: 14px 16px; flex: 1;">
+            <sc-if value="{{ inst1 }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; animation: th-settle 240ms both;">
+                <span style="font-size: 12.5px; color: var(--th-mist);">«يا ثريّا، أحتاج أداة تحوّل الفيديو»</span>
+                <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 24px; height: 20px; display: inline-block;"><canvas data-pleiades="thinking" data-scale="1.3" style="width: 100%; height: 100%;"></canvas></span><span style="font-size: 12px; color: var(--th-text-3);">يبحث في المستودعات والويب…</span></div>
+                <div style="height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden;"><div style="height: 100%; background: linear-gradient(90deg, transparent, rgba(212,161,58,.6), transparent); background-size: 200% 100%; animation: th-shimmer 1.6s linear infinite;"></div></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ inst2 }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px; animation: th-settle 240ms both;">
+                <div style="border-radius: 14px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.06); padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;">
+                  <div style="display: flex; align-items: center; gap: 8px;"><span dir="ltr" style="font-family: var(--th-mono); font-size: 12px; color: var(--th-gold-hi);">ffmpeg 7.1</span><span style="font-family: var(--th-mono); font-size: 9px; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--th-success); color: var(--th-success);">مستودع رسمي ✓</span></div>
+                  <span style="font-size: 11.5px; color: var(--th-text-3); line-height: 1.7;">الأداة القياسية للتحويل — ٤٦ ألف نجمة على GitHub، آخر تحديث قبل ٩ أيام.</span>
+                  <span dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">source: apt · size: 74MB · license: LGPL</span>
+                </div>
+                <span style="font-size: 11px; color: var(--th-text-4);">وجدتُ أيضًا HandBrake (واجهة رسومية) — أعرضه؟</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ inst3 }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px; animation: th-settle 240ms both;">
+                <div dir="ltr" style="border-radius: 12px; background: #041028; border: 1px solid var(--th-border-strong); padding: 10px 14px; font-family: var(--th-mono); font-size: 11px; line-height: 1.9; text-align: left;">
+                  <div style="color: #76829E;"># requires tier-2 (reversible via apt remove)</div>
+                  <div><span style="color: #E6C26C;">sudo</span><span style="color: #DCE4F2;"> apt install ffmpeg</span></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button onClick="{{ instGo }}" style="cursor: pointer; flex: 1; font-family: inherit; font-size: 12px; font-weight: 600; padding: 9px; border-radius: 11px; border: none; background: var(--gradient-gold); color: var(--text-on-gold);">ثبّت · م٢</button>
+                  <button style="cursor: pointer; font-family: inherit; font-size: 12px; padding: 9px 14px; border-radius: 11px; border: 1px solid var(--th-border-strong); background: transparent; color: var(--th-text-3);">حرّر</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ inst4 }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; animation: th-settle 240ms both;">
+                <div style="display: flex; align-items: baseline; justify-content: space-between;"><span style="font-size: 12.5px;">يثبّت ffmpeg…</span><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ instPctText }} · ~٢٠ث</span></div>
+                <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden;"><div style="height: 100%; width: {{ instPct }}%; border-radius: 999px; background: var(--gradient-gold); box-shadow: 0 0 12px rgba(212,161,58,.7); transition: width 400ms cubic-bezier(.16,1,.3,1);"></div></div>
+                <div dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4); text-align: left;">unpacking libavcodec61… <span style="color: var(--th-success);">✓</span></div>
+                <sc-if value="{{ instDone }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 11px; background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.4); animation: th-streak 480ms cubic-bezier(.34,1.4,.4,1) both;"><span style="color: var(--th-success);">✓</span><span style="font-size: 12px;">اكتمل — أضفتُه لسجل «ما ثبّته الثريّا». تراجُع متاح.</span></div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- SERVICES + LOGS -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); overflow: hidden;">
+          <div style="display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الخدمات والسجلات</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SERVICES · LOGS</span></div>
+          <div style="padding: 10px 16px; display: flex; flex-direction: column; gap: 2px;">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--th-border); font-size: 12.5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--th-success); box-shadow: 0 0 6px rgba(34,197,94,.7);"></span><span>خادم الويب المحلي</span><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4); margin-inline-start: auto;">nginx · 3d 4h</span><button style="cursor: pointer; font-family: inherit; font-size: 10.5px; padding: 3px 10px; border-radius: 7px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3);">أعد التشغيل</button></div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--th-border); font-size: 12.5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--th-success); box-shadow: 0 0 6px rgba(34,197,94,.7);"></span><span>قاعدة البيانات</span><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4); margin-inline-start: auto;">postgres · 3d 4h</span><button style="cursor: pointer; font-family: inherit; font-size: 10.5px; padding: 3px 10px; border-radius: 7px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3);">أوقف · م٣</button></div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 12.5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #FF8A97; animation: th-breathe 1s ease-in-out infinite alternate;"></span><span style="color: #FF9DAD;">مزامنة السحابة — متعثرة</span><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4); margin-inline-start: auto;">retry ×3</span><button style="cursor: pointer; font-family: inherit; font-size: 10.5px; padding: 3px 10px; border-radius: 7px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);">شخّص ✦</button></div>
+            <div dir="ltr" class="th-scroll" style="margin-top: 8px; height: 74px; overflow-y: auto; border-radius: 10px; background: #041028; border: 1px solid var(--th-border); padding: 8px 12px; font-family: var(--th-mono); font-size: 9.5px; line-height: 1.9; text-align: left;">
+              <div style="color: #9DA8BF;">14:02:11 <span style="color: #6EE7A0;">INFO</span> sync started (1,204 items)</div>
+              <div style="color: #9DA8BF;">14:02:14 <span style="color: #E6C26C;">WARN</span> rate limited, backing off 8s</div>
+              <div style="color: #9DA8BF;">14:02:22 <span style="color: #FF8A97;">ERROR</span> token expired — refresh needed</div>
+              <div style="color: #9DA8BF;">14:02:23 <span style="color: #6EE7A0;">INFO</span> thuraya proposes: re-auth flow</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NETWORK + DISK + POWER -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); padding: 12px 16px; display: flex; align-items: center; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px;"><span style="color: var(--th-success);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="wifi" size="14" hint-size="14px,14px"></x-import></span><span style="font-size: 12.5px; font-weight: 600;">بيت-الثريّا 5G</span><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4);">-42dBm</span></div>
+              <span style="font-size: 10.5px; color: var(--th-text-4);">↓ 240Mbps · ↑ 38Mbps · ping 11ms</span>
+            </div>
+            <svg width="54" height="22" viewBox="0 0 54 22"><polyline points="0,16 9,12 18,14 27,7 36,10 45,4 54,6" fill="none" stroke="#6EE7A0" stroke-width="1.5"></polyline></svg>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;"><span style="font-size: 12.5px; font-weight: 600;">القرص</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">412GB / 1TB</span></div>
+            <div style="display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.06);">
+              <span style="width: 24%; background: var(--th-gold);"></span><span style="width: 11%; background: #8FB8FF;"></span><span style="width: 6%; background: #C792EA;"></span>
+            </div>
+            <div style="display: flex; gap: 12px; font-size: 10px; color: var(--th-text-4);"><span><span style="color: var(--th-gold);">●</span> وسائط ٢٤٪</span><span><span style="color: #8FB8FF;">●</span> نظام ١١٪</span><span><span style="color: #C792EA;">●</span> نماذج ٦٪</span><span style="margin-inline-start: auto; color: var(--gold-300); cursor: pointer;">نظّف ✦</span></div>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 12.5px; font-weight: 600;">الطاقة والجلسة <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4);">POWER</span></span>
+            <div style="display: flex; gap: 6px;">
+              <button style="cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit; font-size: 10.5px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--th-border); background: transparent; color: var(--th-mist);" style-hover="border-color: var(--th-border-gold);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="lock" size="15" hint-size="15px,15px"></x-import>اقفل</button>
+              <button style="cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit; font-size: 10.5px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--th-border); background: transparent; color: var(--th-mist);" style-hover="border-color: var(--th-border-gold);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="moon" size="15" hint-size="15px,15px"></x-import>أغفِ</button>
+              <button style="cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit; font-size: 10.5px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--th-border); background: transparent; color: var(--th-mist);" style-hover="border-color: rgba(239,68,68,.5); color: #FF9DAD;"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="rotate-ccw" size="15" hint-size="15px,15px"></x-import>أعد · م٣</button>
+              <button style="cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit; font-size: 10.5px; padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(239,68,68,.4); background: var(--th-tier3-soft); color: #FF8A97;"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="power" size="15" hint-size="15px,15px"></x-import>أطفئ · م٣</button>
+            </div>
+            <span style="font-size: 10.5px; color: var(--th-text-4); line-height: 1.7;">الإغفاء = «الغسق»: النجوم تخبو وتبقى الثريّا وحدها تسمع كلمة الاستيقاظ. الإطفاء = غروب كامل للسماء.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= G7 · MODEL & COST ================= -->
+    <section id="models" data-screen-label="G7 Model and Cost">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">G7 · MODEL &amp; COST</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;">النماذج والميزانية <span style="color: var(--th-text-4); font-size: 22px;">/ Minds &amp; money</span></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;">لكل سماء نموذج مثبّت، والموجّه يشرح اختياره ويقترح الأقوى دون فرضه. الميزانية قوس يمتلئ نحو الفجر.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.1fr .9fr; gap: 12px;">
+        <!-- MODEL PICKER -->
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 15px; font-weight: 600;">منتقي النموذج <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">MODEL PICKER</span></span>
+            <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">مثبّت على: سماء العمل</span>
+          </div>
+          <sc-for list="{{ models }}" as="md" hint-placeholder-count="3">
+            <div onClick="{{ md.pick }}" style="cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid {{ md.border }}; background: {{ md.bg }}; transition: all 240ms cubic-bezier(.16,1,.3,1);" style-hover="border-color: var(--th-border-gold);">
+              <span style="width: 34px; height: 34px; border-radius: 10px; background: {{ md.iconBg }}; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: {{ md.iconFg }};">{{ md.glyph }}</span>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+                <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 13.5px; font-weight: 600;">{{ md.name }}</span><span style="font-family: var(--th-mono); font-size: 9px; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; border: 1px solid {{ md.tagBorder }}; color: {{ md.tagColor }};">{{ md.tag }}</span></div>
+                <span style="font-size: 11px; color: var(--th-text-4);">{{ md.desc }}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+                <span style="font-family: var(--th-mono); font-size: 11px; color: {{ md.priceColor }};">{{ md.price }}</span>
+                <span style="color: var(--th-gold); font-size: 12px;">{{ md.mark }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- ROUTER EXPLAINER + suggestion -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); box-shadow: var(--shadow-card); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 14px; font-weight: 600;">لماذا هذا النموذج؟ <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ROUTER</span></span>
+            <div style="display: flex; align-items: flex-start; gap: 10px;">
+              <span style="width: 28px; height: 24px; display: inline-block; flex-shrink: 0;"><canvas data-pleiades="idle" data-scale="1.3" style="width: 100%; height: 100%;"></canvas></span>
+              <span style="font-size: 12.5px; line-height: 1.8; color: var(--th-mist);">اخترتُ <b>المحلي الصغير</b> لهذه المهمة: تلخيص ملف واحد ≤ ٤ آلاف رمز، لا يحتاج استدلالًا عميقًا، ويبقى على جهازك (خصوصية أعلى، كلفة صفر).</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--th-text-4); border-top: 1px solid var(--th-border); padding-top: 8px;">
+              <span>• حجم السياق: 3.8K ≤ 8K حد المحلي ✓</span>
+              <span>• نوع المهمة: تلخيص — دقة المحلي ٩٤٪ من السحابي</span>
+              <span>• حساسية البيانات: ملف شخصي ← يفضَّل المحلي</span>
+            </div>
+          </div>
+          <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border-gold); box-shadow: var(--shadow-card), var(--th-glow-gold); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="color: var(--th-gold);">✦</span><span style="font-size: 13px; font-weight: 600;">اقتراح — غير ملزم</span></div>
+            <span style="font-size: 12.5px; line-height: 1.8; color: var(--th-mist);">مهمة «خطة التسويق» تتضمن استدلالًا متعدد الخطوات — النموذج السحابي الكبير سيرفع الجودة ملموسًا مقابل <span style="font-family: var(--th-mono); color: var(--text-gold);">~$0.31</span>.</span>
+            <div style="display: flex; gap: 8px;">
+              <button style="cursor: pointer; flex: 1; font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px; border-radius: 11px; border: none; background: var(--gradient-gold); color: var(--text-on-gold);">بدّل لهذه المهمة</button>
+              <button style="cursor: pointer; font-family: inherit; font-size: 12px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--th-border-strong); background: transparent; color: var(--th-text-3);">أبقِ المحلي</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUDGET DASHBOARD -->
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); box-shadow: var(--shadow-card); padding: 20px; display: flex; gap: 20px; align-items: center;">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"></circle>
+            <circle cx="55" cy="55" r="44" fill="none" stroke="#D4A13A" stroke-width="9" stroke-linecap="round" stroke-dasharray="177 276" transform="rotate(-90 55 55)"></circle>
+            <text x="55" y="52" text-anchor="middle" fill="#F8ECCB" font-size="17" font-weight="700" font-family="JetBrains Mono, monospace">64%</text>
+            <text x="55" y="68" text-anchor="middle" fill="#76829E" font-size="8.5" font-family="JetBrains Mono, monospace">$6.42 / $10</text>
+          </svg>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 14px; font-weight: 600;">ميزانية اليوم — حسب السماء <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">BUDGET</span></span>
+            <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 76px; font-size: 11.5px; color: var(--th-text-3);">العمل</span><div style="flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08);"><div style="width: 68%; height: 100%; border-radius: 999px; background: var(--gradient-gold);"></div></div><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-gold-hi);">$4.38</span></div>
+            <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 76px; font-size: 11.5px; color: var(--th-text-3);">البحث</span><div style="flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08);"><div style="width: 26%; height: 100%; border-radius: 999px; background: #8FB8FF;"></div></div><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-3);">$1.66</span></div>
+            <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 76px; font-size: 11.5px; color: var(--th-text-3);">الوسائط</span><div style="flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08);"><div style="width: 6%; height: 100%; border-radius: 999px; background: #6EE7A0;"></div></div><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-3);">$0.38</span></div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; background: rgba(212,161,58,.07); border: 1px solid var(--th-border-gold); margin-top: 2px;">
+              <span style="color: var(--th-gold); font-size: 11px;">!</span>
+              <span style="font-size: 11px; color: var(--gold-300);">عند ٩٠٪: كل عملية سحابية تصبح م٣ وتطلب إذنًا صريحًا</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- API KEYS -->
+        <div style="border-radius: 20px; background: var(--surface-card); border: 1px solid var(--th-border); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <span style="font-size: 14px; font-weight: 600;">المزوّدون والمفاتيح <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">PROVIDERS</span></span>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--th-border); background: var(--surface-sunken);">
+            <span style="width: 26px; height: 26px; border-radius: 8px; background: rgba(212,161,58,.15); border: 1px solid var(--th-border-gold); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--th-gold);">✦</span>
+            <div style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 12.5px; font-weight: 600;">السحابي الرئيسي</span><span dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">sk-••••••••7Hq2 · added Jun 12</span></div>
+            <span style="font-family: var(--th-mono); font-size: 9px; letter-spacing: .12em; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--th-success); color: var(--th-success);">يعمل ✓</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--th-border); background: var(--surface-sunken);">
+            <span style="width: 26px; height: 26px; border-radius: 8px; background: rgba(143,184,255,.12); border: 1px solid rgba(143,184,255,.4); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #8FB8FF;">◈</span>
+            <div style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 12.5px; font-weight: 600;">مزوّد الصور</span><span dir="ltr" style="font-family: var(--th-mono); font-size: 10px; color: #FF8A97;">key expired — renew to enable</span></div>
+            <button style="cursor: pointer; font-family: inherit; font-size: 10.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);">جدّد</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <input placeholder="ألصق مفتاحًا جديدًا…" style="flex: 1; font-family: var(--th-mono); font-size: 11.5px; padding: 9px 14px; border-radius: 11px; border: 1px solid var(--th-border-strong); background: var(--surface-sunken); color: var(--text-primary); outline: none;" style-focus="border-color: var(--th-border-gold); box-shadow: 0 0 0 3px rgba(212,161,58,.14);">
+            <button style="cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 11px; border: none; background: var(--gradient-gold); color: var(--text-on-gold);">أضف</button>
+          </div>
+          <span style="font-size: 10.5px; color: var(--th-text-4);">المفاتيح تُخزَّن مشفّرة محليًا — لا تغادر جهازك أبدًا.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHECKLIST ================= -->
+    <section id="checklist" data-screen-label="Checklist">
+      <div style="background: var(--surface-sunken); border: 1px solid var(--th-border); border-radius: 20px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .2em; color: var(--th-success);">✓ DESIGNED (b1–b4)</span>
+          <span style="font-size: 13px; line-height: 2; color: var(--text-secondary);">الأساس · الحضور ×٧ · الأساسيات · السلّم · العارضات ×١٧ · الملفات · السماء الحيّة · الطرفية والودجات — <b>هذه الدفعة:</b> نجم الويب (تبويبات/مفضلة/سجل) · شريط العنوان ⌘L · نتائج بمصادر واستشهادات وتصفية · عرض الصفحة · وضع القراءة · رابط←نجم · محجوب/بلا اتصال · مشغّل التطبيقات + قائمة التشغيل · تثبيت الحزم ×٤ مراحل (بحث←مصدر←سكربت←تقدّم حي) · الخدمات والسجلات · الشبكة · القرص · الطاقة (غسق/غروب) · منتقي النماذج + تثبيت لكل سماء · شرح الموجّه · اقتراح الأقوى · لوحة الميزانية لكل سماء + عتبة ٩٠٪ · المفاتيح والمزوّدون</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .2em; color: var(--th-text-4);">◌ REMAINING</span>
+          <span style="font-size: 13px; line-height: 2; color: var(--th-text-4);">د٥: الذكاء (الذاكرة/القواعد/التعلّم/الجدولة/الخط الزمني) · الإدراك (صوت/إيماءات/كاميرا-AR/دمج «تقصد هذا النجم»/خصوصية الحواس) · نظام الحالة (محمّل/مدة+ETA/شريط الأفعال الدوّار) — د٦: مركز الإشعارات · لوحة الأوامر · التهيئة الأولى ×٧ خطوات · القفل (وجه+عبارة) وثيمة الفجر — د٧: رفيق الجوّال ×٦ شاشات + المراجعة الختامية</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  state = {
+    dirAr: true,
+    webMode: 'search',
+    instStep: 1, instPct: 0, instDone: false,
+    model: 'local'
+  };
+
+  toAr(s) { return String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+
+  componentDidMount() {
+    try { this._stop = window.ThurayaSky.start(); } catch (e) { console.warn('sky engine', e); }
+  }
+  componentWillUnmount() { if (this._stop) this._stop(); clearInterval(this._inst); }
+
+  startInstall() {
+    clearInterval(this._inst);
+    this.setState({ instStep: 4, instPct: 0, instDone: false });
+    this._inst = setInterval(() => {
+      const p = this.state.instPct + 7;
+      if (p >= 100) { clearInterval(this._inst); this.setState({ instPct: 100, instDone: true }); }
+      else this.setState({ instPct: p });
+    }, 350);
+  }
+
+  renderVals() {
+    const s = this.state;
+    return {
+      toggleDir: () => {
+        const ar = !this.state.dirAr;
+        this.setState({ dirAr: ar });
+        document.querySelectorAll('[data-flip-dir]').forEach(el => el.setAttribute('dir', ar ? 'rtl' : 'ltr'));
+      },
+      dirLabel: s.dirAr ? 'RTL ⇄ LTR' : 'LTR ⇄ RTL',
+
+      webModes: [
+        { label: 'نتائج', key: 'search' },
+        { label: 'صفحة', key: 'page' },
+        { label: 'قارئ', key: 'reader' }
+      ].map(m => ({
+        label: m.label,
+        bg: s.webMode === m.key ? 'var(--gradient-gold)' : 'transparent',
+        color: s.webMode === m.key ? 'var(--text-on-gold)' : 'var(--th-text-3)',
+        pick: () => this.setState({ webMode: m.key })
+      })),
+      wmSearch: s.webMode === 'search',
+      wmPage: s.webMode === 'page',
+      wmReader: s.webMode === 'reader',
+
+      apps: [
+        { name: 'محادثة', glyph: '✦', bg: 'var(--gradient-gold)', fg: 'var(--text-on-gold)' },
+        { name: 'ملفات', glyph: '▸', bg: 'rgba(143,184,255,.15)', fg: '#8FB8FF' },
+        { name: 'طرفية', glyph: '‹›', bg: 'rgba(110,231,160,.13)', fg: '#6EE7A0' },
+        { name: 'ويب', glyph: '◍', bg: 'rgba(199,146,234,.14)', fg: '#C792EA' },
+        { name: 'وسائط', glyph: '▶', bg: 'rgba(255,138,151,.13)', fg: '#FF8A97' },
+        { name: 'تقويم', glyph: '▦', bg: 'rgba(230,194,108,.13)', fg: 'var(--th-gold-mid)' },
+        { name: 'ملاحظات', glyph: '✎', bg: 'rgba(199,206,219,.12)', fg: 'var(--th-mist)' },
+        { name: 'إعدادات', glyph: '⚙', bg: 'rgba(157,168,191,.12)', fg: 'var(--th-text-3)' }
+      ],
+
+      instSteps: [1, 2, 3, 4].map(n => ({
+        n: this.toAr(n),
+        bg: s.instStep === n ? 'var(--gradient-gold)' : 'transparent',
+        border: s.instStep === n ? 'var(--th-gold)' : 'var(--th-border)',
+        color: s.instStep === n ? 'var(--text-on-gold)' : 'var(--th-text-4)',
+        pick: () => n === 4 ? this.startInstall() : this.setState({ instStep: n, instDone: false })
+      })),
+      inst1: s.instStep === 1, inst2: s.instStep === 2, inst3: s.instStep === 3, inst4: s.instStep === 4,
+      instGo: () => this.startInstall(),
+      instPct: s.instPct,
+      instPctText: this.toAr(s.instPct) + '٪',
+      instDone: s.instDone,
+
+      models: [
+        { key: 'local', name: 'المحلي الصغير', glyph: '◆', tag: 'على الجهاز', desc: 'فوري · خاص · للتلخيص والأوامر', price: 'مجاني', good: true },
+        { key: 'mid', name: 'السحابي المتوازن', glyph: '◈', tag: 'سحابي', desc: 'للبحث والكتابة اليومية', price: '$1.1 / 1M', good: false },
+        { key: 'big', name: 'السحابي الكبير', glyph: '✦', tag: 'الأقوى', desc: 'استدلال عميق · مهام مركّبة', price: '$8.4 / 1M', good: false }
+      ].map(m => {
+        const sel = s.model === m.key;
+        return {
+          name: m.name, glyph: m.glyph, tag: m.tag, desc: m.desc, price: m.price,
+          bg: sel ? 'rgba(212,161,58,.08)' : 'transparent',
+          border: sel ? 'var(--th-border-gold)' : 'var(--th-border)',
+          iconBg: sel ? 'var(--gradient-gold)' : 'rgba(255,255,255,.06)',
+          iconFg: sel ? 'var(--text-on-gold)' : 'var(--th-mist)',
+          tagBorder: m.key === 'local' ? 'var(--th-success)' : 'var(--th-border-strong)',
+          tagColor: m.key === 'local' ? 'var(--th-success)' : 'var(--th-text-3)',
+          priceColor: m.key === 'local' ? 'var(--th-success)' : 'var(--th-gold-hi)',
+          mark: sel ? '✓ مثبّت' : '',
+          pick: () => this.setState({ model: m.key })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

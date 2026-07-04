@@ -1,0 +1,20 @@
+/* Shared scaffold for Design System preview cards.
+   Each card is ~700px wide; show specimens directly, no titles. */
+@import url('../colors_and_type.css');
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  width: 700px;
+  background: var(--ink-900);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  padding: 22px 24px;
+  -webkit-font-smoothing: antialiased;
+}
+.card-grad { background: var(--grad-panel); }
+.row { display: flex; gap: 12px; align-items: stretch; }
+.col { display: flex; flex-direction: column; }
+.wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+.lbl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warm-gray-2); font-weight: 600; }
+.mono-val { font-size: 11px; color: var(--warm-gray-2); font-variant-numeric: tabular-nums; }

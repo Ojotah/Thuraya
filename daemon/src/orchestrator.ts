@@ -3,7 +3,8 @@
 // envelope (validated) -> stream events out -> final text display. It is transport- and
 // modality-agnostic: perception phases later hand it an intent that is indistinguishable
 // from a typed request (§4.3).
-import { assertStreamEvent, assertToolResult, type StreamEvent, type ToolResult } from "@thuraya/shared";
+import { assertStreamEvent, assertToolResult, type StreamEvent, type ToolResult, type Visualization } from "@thuraya/shared";
+import { visualizationFor } from "./viz/map.ts";
 import type { ImageInput, ModelAdapter, ChatMessage } from "./model/types.ts";
 import { sendReliable, type AttemptInfo } from "./model/reliability.ts";
 import type { ToolRegistry } from "./tools/registry.ts";
@@ -146,8 +147,13 @@ export async function runTurn(input: TurnInput, deps: OrchestratorDeps): Promise
         }
       }
       if (UNTRUSTED_SOURCE_TOOLS.has(call.name)) tainted = true;
+      // Deterministically derive a visualization from the tool output (§11.1) — the model never
+      // authors UI. When one exists, tag the display as "visualization" and ride the validated
+      // envelope on the same stream event so the client renders the widget live (P6-ENVELOPE-1).
+      const viz: Visualization | null = visualizationFor(call.name, envelope.content, envelope.ok);
+      if (viz) envelope = { ...envelope, display: { kind: "visualization" } };
       toolResults.push(envelope);
-      emit("update", { toolResult: envelope });
+      emit("update", viz ? { toolResult: envelope, visualization: viz } : { toolResult: envelope });
       messages.push({ role: "tool", toolCallId: call.id, toolName: call.name, result: envelope.content });
     }
   }

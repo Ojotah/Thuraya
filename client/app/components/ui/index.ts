@@ -1,0 +1,25 @@
+// UI primitives barrel (U5). Import from here in surface units.
+export { Icon, type IconName } from "./icons.tsx";
+export { GlassCard } from "./GlassCard.tsx";
+export { Button, type ButtonVariant, type ButtonSize } from "./Button.tsx";
+export { TierBadge, type Tier } from "./TierBadge.tsx";
+export { Chip } from "./Chip.tsx";
+export { ModalityTag, type Modality } from "./ModalityTag.tsx";
+export { CountdownRing } from "./CountdownRing.tsx";
+export { ToastProvider, useToast, type ToastVariant } from "./Toast.tsx";
+export { Input } from "./Input.tsx";
+export { SearchPill } from "./SearchPill.tsx";
+export { Switch } from "./Switch.tsx";
+export { Checkbox } from "./Checkbox.tsx";
+export { Radio } from "./Radio.tsx";
+export { Slider } from "./Slider.tsx";
+export { Segmented, type SegOption } from "./Segmented.tsx";
+export { Tabs, type TabItem } from "./Tabs.tsx";
+export { Select, type SelectOption } from "./Select.tsx";
+export { Table } from "./Table.tsx";
+export { ContextMenu, type MenuItem } from "./ContextMenu.tsx";
+export { Tooltip } from "./Tooltip.tsx";
+export { Avatar } from "./Avatar.tsx";
+export { ProgressBar } from "./ProgressBar.tsx";
+export { Spinner } from "./Spinner.tsx";
+export { Skeleton } from "./Skeleton.tsx";

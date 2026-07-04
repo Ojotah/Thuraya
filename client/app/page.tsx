@@ -1,48 +1,32 @@
 "use client";
-import { I18nProvider, useI18n } from "../src/i18n/index.tsx";
+import { I18nProvider } from "../src/i18n/index.tsx";
 import { WsProvider, useWs } from "../src/lib/ws.tsx";
-import { ChatPanel } from "./components/ChatPanel.tsx";
-import { ConfirmModal } from "./components/ConfirmModal.tsx";
-import { SettingsPanel } from "./components/SettingsPanel.tsx";
-import { SensorPanel } from "./components/SensorPanel.tsx";
-import { WebRtcPanel } from "./components/WebRtcPanel.tsx";
-import { PeersPanel } from "./components/PeersPanel.tsx";
+import { ToastProvider } from "./components/ui/Toast.tsx";
+import { FusionProvider } from "../src/perception/react.tsx";
+import { SkyShell } from "./components/shell/SkyShell.tsx";
+import MobileShell from "./components/mobile/MobileShell.tsx";
+import ConfirmHost from "./components/confirm/ConfirmHost.tsx";
 
 export default function Page() {
   return (
     <I18nProvider>
       <WsProvider>
-        <Shell />
+        <ToastProvider>
+          {/* Perception engines (P7-P10, §4.3) — voice/camera/gesture surfaces read from here. */}
+          <FusionProvider>
+            <Shell />
+            {/* Tier dialogs overlay whichever shell is active. */}
+            <ConfirmHost />
+          </FusionProvider>
+        </ToastProvider>
       </WsProvider>
     </I18nProvider>
   );
 }
 
 function Shell() {
-  const { t } = useI18n();
-  const { status, profile } = useWs();
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <strong>{t("appTitle")}</strong>
-        <span className="status-pill" data-status={status}>
-          {status === "open" ? t("connected") : status === "connecting" ? t("connecting") : status === "auth-failed" ? t("authFailed") : t("disconnected")}
-        </span>
-        {profile && <span className="muted">{t(`profile_${profile}`)}</span>}
-      </header>
-
-      <div className="main-layout" data-profile={profile ?? "unknown"}>
-        <ChatPanel />
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <SettingsPanel />
-          <PeersPanel />
-          <SensorPanel />
-          <WebRtcPanel />
-        </div>
-      </div>
-
-      <ConfirmModal />
-    </div>
-  );
+  const { profile } = useWs();
+  // Mobile companion is a distinct, chat-first experience — never the spatial sky (§10.1).
+  if (profile === "mobile-companion") return <MobileShell />;
+  return <SkyShell />;
 }

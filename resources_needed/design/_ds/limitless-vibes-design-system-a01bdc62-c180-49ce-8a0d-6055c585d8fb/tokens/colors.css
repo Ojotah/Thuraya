@@ -1,0 +1,93 @@
+/* Limitless Vibes — color tokens */
+:root {
+  /* ---------- Base: Gold (brand primary #D4A13A) ---------- */
+  --gold-100: #F8ECCB;
+  --gold-200: #F0DA9F;
+  --gold-300: #E6C26C;
+  --gold-400: #DDB152;
+  --gold-500: #D4A13A; /* brand primary */
+  --gold-600: #B8862B;
+  --gold-700: #94691F;
+  --gold-800: #6B4A14;
+
+  /* ---------- Base: Navy (brand ground) ---------- */
+  --navy-950: #020B22;
+  --navy-900: #05163A; /* app background */
+  --navy-875: #021B4E; /* brand secondary navy */
+  --navy-850: #081D45;
+  --navy-800: #0B224F; /* card background */
+  --navy-700: #122C61;
+  --navy-600: #1B3A78;
+  --navy-500: #27498F;
+
+  /* ---------- Base: Neutrals on navy ---------- */
+  --white: #FFFFFF;
+  --mist-300: #C7CEDB; /* brand muted text */
+  --mist-400: #9DA8BF;
+  --mist-500: #76829E;
+  --mist-600: #55617D;
+
+  /* ---------- Base: Semantic hues ---------- */
+  --green-500: #22C55E; /* success */
+  --green-900: #0A3D2A;
+  --red-500: #EF4444;   /* danger */
+  --red-900: #471A23;
+  --blue-500: #3B82F6;  /* info / normal seats */
+  --blue-900: #12275C;
+
+  /* ---------- Semantic: surfaces ---------- */
+  --bg-app: var(--navy-900);
+  --bg-deep: var(--navy-950);
+  --surface-card: var(--navy-800);
+  --surface-raised: var(--navy-700);
+  --surface-sunken: var(--navy-850);
+  --surface-overlay: rgba(2, 11, 34, 0.72);
+
+  /* ---------- Semantic: glass ---------- */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-blur: 20px;
+
+  /* ---------- Semantic: text ---------- */
+  --text-primary: var(--white);
+  --text-secondary: var(--mist-300);
+  --text-tertiary: var(--mist-400);
+  --text-faint: var(--mist-500);
+  --text-on-gold: #1A1204;
+  --text-gold: var(--gold-400);
+
+  /* ---------- Semantic: accent ---------- */
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --accent-press: var(--gold-600);
+  --accent-soft: rgba(212, 161, 58, 0.12);
+  --accent-soft-border: rgba(212, 161, 58, 0.35);
+
+  /* ---------- Semantic: status ---------- */
+  --success: var(--green-500);
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --danger: var(--red-500);
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: var(--blue-500);
+  --info-soft: rgba(59, 130, 246, 0.14);
+
+  /* ---------- Semantic: borders ---------- */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-gold: rgba(212, 161, 58, 0.45);
+
+  /* ---------- Semantic: seat map ---------- */
+  --seat-vip: var(--gold-500);
+  --seat-normal: var(--blue-500);
+  --seat-selected: var(--green-500);
+  --seat-booked: var(--red-500);
+  --seat-unavailable: #3A4663;
+
+  /* ---------- Gradients ---------- */
+  --gradient-gold: linear-gradient(135deg, #E8C673 0%, #D4A13A 48%, #A87B22 100%); /* @kind color */
+  --gradient-gold-text: linear-gradient(110deg, #F3DFA4 0%, #D4A13A 55%, #E6C26C 100%); /* @kind color */
+  --gradient-hero: radial-gradient(120% 90% at 70% 0%, #0E2B6B 0%, #021B4E 45%, #05163A 100%); /* @kind color */
+  --gradient-card-sheen: linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.0) 38%); /* @kind color */
+  --gradient-fade-bottom: linear-gradient(180deg, rgba(5,22,58,0) 0%, rgba(5,22,58,0.92) 78%, #05163A 100%); /* @kind color */
+}

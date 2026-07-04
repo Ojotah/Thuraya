@@ -21,6 +21,9 @@
     "verify:p2": "node --import tsx scripts/verify-p2.ts",
     "verify:p3": "node --import tsx scripts/verify-p3.ts",
     "verify:p4": "node --import tsx scripts/verify-p4.ts",
+    "verify:p5": "node --import tsx scripts/verify-p5.ts",
+    "verify:p6": "node --import tsx scripts/verify-p6.ts",
+    "verify:phases": "node --import tsx scripts/verify-phases.ts",
     "dev:daemon": "node --import tsx scripts/dev-p4-daemon.ts",
     "test": "npm run verify",
     "typecheck": "tsc -p shared && tsc -p daemon && tsc -p client && tsc -p scripts"

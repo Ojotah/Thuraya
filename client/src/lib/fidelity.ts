@@ -38,3 +38,14 @@ export function saveFidelityMode(mode: FidelityMode): void {
 export function resolveFidelityTier(mode: FidelityMode, deviceClass: DeviceClass): FidelityTier {
   return mode === "auto" ? detectFidelityTier(deviceClass) : mode;
 }
+
+/**
+ * Apply a resolved tier to the document so CSS can vary by `[data-fidelity="…"]` (§15.2).
+ * The single read point for every fidelity-reactive style in the client.
+ */
+export function applyFidelity(tier: FidelityTier): void {
+  if (typeof document !== "undefined") document.documentElement.dataset.fidelity = tier;
+}
+
+export const FIDELITY_TIERS: FidelityTier[] = ["low", "medium", "high", "ultra"];
+export const FIDELITY_MODES: FidelityMode[] = ["auto", "low", "medium", "high", "ultra"];

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/tokens/base.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/components/components.css">
+  <link rel="stylesheet" href="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/styles.css">
+  <link rel="stylesheet" href="thuraya-tokens.css">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="_ds/limitless-vibes-design-system-a01bdc62-c180-49ce-8a0d-6055c585d8fb/_ds_bundle.js"></script>
+  <script src="thuraya-sky.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #020B22; font-family: 'Satoshi','Noto Naskh Arabic','Geeza Pro','Segoe UI',sans-serif; }
+    .th-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .th-scroll::-webkit-scrollbar-track { background: transparent; }
+    .th-scroll::-webkit-scrollbar-thumb { background: rgba(212,161,58,.35); border-radius: 999px; }
+    .th-scroll::-webkit-scrollbar-thumb:hover { background: rgba(212,161,58,.6); }
+  </style>
+</helmet>
+
+<div data-flip-dir="true" dir="rtl" style="min-height: 100vh; color: var(--text-primary); position: relative; overflow: clip;">
+  <div style="position: fixed; inset: 0; z-index: 0; background: radial-gradient(120% 80% at 50% 0%, #0A1C4E 0%, #05163A 42%, #020B22 100%);"></div>
+  <canvas data-sky="1" data-density="0.6" style="position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;"></canvas>
+
+  <header data-screen-label="Viewers Header" style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: rgba(2,11,34,.55); backdrop-filter: blur(20px); border-bottom: 1px solid var(--th-border);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span style="color: var(--th-gold); font-size: 18px;">✦</span>
+      <span style="font-family: var(--th-display); font-size: 22px; font-weight: 600; background-image: var(--gradient-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;">الثريّا</span>
+      <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .18em; color: var(--th-text-4);">VIEWERS · BATCH 2</span>
+      <a href="Thuraya Design System.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;">الأساس</a>
+      <a href="Thuraya Components.dc.html" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; border: 1px solid var(--th-border); border-radius: 999px; padding: 5px 12px;">الأساسيات</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <a href="#viewers" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">العارضات</a>
+      <a href="#files" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">الملفات</a>
+      <a href="#checklist" style="font-size: 12px; color: var(--th-text-3); text-decoration: none; padding: 5px 8px;">القائمة</a>
+      <button onClick="{{ toggleDir }}" style="cursor: pointer; font-family: inherit; font-size: 13px; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.12); color: var(--gold-300);">{{ dirLabel }}</button>
+    </div>
+  </header>
+
+  <main style="position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 56px 32px 120px 32px; display: flex; flex-direction: column; gap: 96px;">
+
+    <!-- ================= G1 · VIEWERS ================= -->
+    <section id="viewers" data-screen-label="G1 File and Media Viewers">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">G1 · FILE &amp; MEDIA VIEWERS</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;">كل ملف نجم <span style="color: var(--th-text-4); font-size: 22px;">/ Every file is a star</span></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;">إطار نجم واحد لكل العارضات: زجاج، اسم نجم حقيقي، وثلاث نقاط تحكّم (تركيز · إخماد · إغلاق). الدخول شهاب، الحياة طفوٌ خفيف، الخروج انطواء. في المستوى المنخفض يفقد الزجاج ضبابه ويثبت الطفو.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+
+        <!-- IMAGE VIEWER -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden; animation: th-floatA 8s ease-in-out infinite alternate;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الشعرى</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SIRIUS · IMAGE</span></div>
+            <div style="display: flex; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--th-gold); box-shadow: 0 0 6px rgba(212,161,58,.8);"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mist-600);"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mist-600);"></span></div>
+          </div>
+          <div style="height: 210px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #030E2B;">
+            <img src="assets/poster-gold-night.png" alt="" style="width: 100%; height: 100%; object-fit: cover; transform: scale({{ zoomScale }}) rotate({{ rotDeg }}deg); transition: transform 240ms cubic-bezier(.16,1,.3,1); cursor: grab;">
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-top: 1px solid var(--th-border);">
+            <div style="display: flex; gap: 6px;">
+              <button onClick="{{ zoomOut }}" style="cursor: pointer; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.05); color: var(--th-mist); font-size: 15px;" style-hover="border-color: var(--th-border-gold);">−</button>
+              <button onClick="{{ zoomIn }}" style="cursor: pointer; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.05); color: var(--th-mist); font-size: 15px;" style-hover="border-color: var(--th-border-gold);">+</button>
+              <button onClick="{{ rotate }}" style="cursor: pointer; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.05); color: var(--th-mist); display: inline-flex; align-items: center; justify-content: center;" style-hover="border-color: var(--th-border-gold);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="rotate-cw" size="13" hint-size="13px,13px"></x-import></button>
+            </div>
+            <span style="font-family: var(--th-mono); font-size: 11px; color: var(--th-text-4);">{{ zoomText }} · sunset.heic · 4.2MB</span>
+          </div>
+        </div>
+
+        <!-- GALLERY / LIGHTBOX -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden; animation: th-floatB 9s ease-in-out infinite alternate;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الفرقدان</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">PHERKAD · GALLERY</span></div>
+            <span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ galleryCount }}</span>
+          </div>
+          <div style="height: 172px; overflow: hidden; background: #030E2B; position: relative;">
+            <img src="{{ gallerySrc }}" alt="" style="width: 100%; height: 100%; object-fit: cover; animation: th-settle 320ms cubic-bezier(.16,1,.3,1) both;" key="{{ galleryKey }}">
+            <button onClick="{{ galleryPrev }}" style="cursor: pointer; position: absolute; top: 50%; inset-inline-start: 8px; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--th-glass-border); background: rgba(2,11,34,.6); backdrop-filter: blur(8px); color: var(--th-mist);">‹</button>
+            <button onClick="{{ galleryNext }}" style="cursor: pointer; position: absolute; top: 50%; inset-inline-end: 8px; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--th-glass-border); background: rgba(2,11,34,.6); backdrop-filter: blur(8px); color: var(--th-mist);">›</button>
+          </div>
+          <div style="display: flex; gap: 6px; padding: 10px 14px;">
+            <sc-for list="{{ galleryThumbs }}" as="g" hint-placeholder-count="4">
+              <img src="{{ g.src }}" alt="" onClick="{{ g.pick }}" style="width: 56px; height: 38px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid {{ g.border }}; opacity: {{ g.op }}; transition: all 240ms cubic-bezier(.16,1,.3,1);">
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- VIDEO -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">قلب العقرب</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ANTARES · VIDEO</span></div>
+            <span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .12em; color: var(--th-text-4);">1080p</span>
+          </div>
+          <div style="position: relative; height: 190px; background: #000;">
+            <img src="assets/poster-violet-stage.png" alt="" style="width: 100%; height: 100%; object-fit: cover; opacity: .8;">
+            <button onClick="{{ toggleVid }}" style="cursor: pointer; position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; border-radius: 999px; border: 1px solid var(--th-glass-border); background: rgba(2,11,34,.55); backdrop-filter: blur(10px); color: var(--th-gold-hi); font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: var(--th-glow-gold);" style-hover="transform: scale(1.08);">{{ vidGlyph }}</button>
+            <span style="position: absolute; bottom: 44px; inset-inline-start: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(2,11,34,.75); font-size: 12px;">«وهنا يكتمل نسج الكوكبة…»</span>
+            <div style="position: absolute; inset-inline: 0; bottom: 0; padding: 8px 12px; background: linear-gradient(0deg, rgba(2,11,34,.85), transparent); display: flex; align-items: center; gap: 10px;">
+              <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-mist);">{{ vidTime }}</span>
+              <div style="flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.16); position: relative;">
+                <div style="position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 78%; border-radius: 999px; background: rgba(255,255,255,.22);"></div>
+                <div style="position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: {{ vidPct }}%; border-radius: 999px; background: var(--gradient-gold); box-shadow: 0 0 8px rgba(212,161,58,.7); transition: width 1s linear;"></div>
+                <span style="position: absolute; inset-inline-start: {{ vidPct }}%; top: 50%; transform: translate(-50%,-50%); width: 10px; height: 10px; border-radius: 50%; background: #F8ECCB; box-shadow: 0 0 8px rgba(248,236,203,.9); transition: inset-inline-start 1s linear;"></span>
+              </div>
+              <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">١٢:٤٠</span>
+              <span style="display: inline-flex; gap: 8px; color: var(--th-mist);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="captions" size="14" hint-size="14px,14px"></x-import><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="picture-in-picture-2" size="14" hint-size="14px,14px"></x-import><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="maximize" size="14" hint-size="14px,14px"></x-import></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUDIO -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الصدر</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SADR · AUDIO</span></div>
+            <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">FLAC · 44.1kHz</span>
+          </div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <button onClick="{{ toggleAud }}" style="cursor: pointer; width: 44px; height: 44px; border-radius: 999px; border: none; background: var(--gradient-gold); color: var(--text-on-gold); font-size: 16px; box-shadow: var(--th-glow-gold);" style-active="transform: scale(.95);">{{ audGlyph }}</button>
+              <div style="flex: 1; display: flex; align-items: flex-end; gap: 2px; height: 44px;" dir="ltr">
+                <sc-for list="{{ waveBars }}" as="b" hint-placeholder-count="36">
+                  <span style="flex: 1; border-radius: 2px; height: {{ b.h }}%; background: {{ b.c }}; transition: height 400ms cubic-bezier(.16,1,.3,1);"></span>
+                </sc-for>
+              </div>
+              <span style="font-family: var(--th-mono); font-size: 11px; color: var(--th-text-3);">{{ audTime }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; border-top: 1px solid var(--th-border);">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--th-border); background: rgba(212,161,58,.06); border-inline-start: 2px solid var(--th-gold); padding-inline-start: 10px;"><span style="font-size: 12.5px;">تأمّل تحت الثريّا</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--text-gold);">▶ ٤:١٢</span></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; padding-inline-start: 10px;"><span style="font-size: 12.5px; color: var(--th-text-3);">أنغام السديم</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">٦:٠٣</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">سهيل</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">CANOPUS · PDF</span></div>
+            <div style="display: flex; align-items: center; gap: 8px; color: var(--th-text-4);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="search" size="13" hint-size="13px,13px"></x-import><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="list-tree" size="13" hint-size="13px,13px"></x-import><span style="font-family: var(--th-mono); font-size: 10.5px;">{{ pdfPageText }}</span></div>
+          </div>
+          <div style="display: flex; height: 216px;">
+            <div class="th-scroll" style="width: 62px; border-inline-end: 1px solid var(--th-border); padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;">
+              <sc-for list="{{ pdfThumbs }}" as="p" hint-placeholder-count="4">
+                <div onClick="{{ p.pick }}" style="cursor: pointer; height: 54px; border-radius: 6px; background: #E9E4D8; border: 2px solid {{ p.border }}; opacity: {{ p.op }}; display: flex; align-items: flex-end; justify-content: center; transition: all 240ms;"><span style="font-family: var(--th-mono); font-size: 8px; color: #666;">{{ p.n }}</span></div>
+              </sc-for>
+            </div>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; background: #030E2B; padding: 12px;">
+              <div key="{{ pdfKey }}" style="width: 130px; height: 176px; border-radius: 4px; background: #F2EDE1; box-shadow: var(--shadow-md); padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; animation: th-settle 320ms cubic-bezier(.16,1,.3,1) both;">
+                <span style="height: 8px; width: 62%; border-radius: 3px; background: #B9AE93;"></span>
+                <span style="height: 4px; width: 92%; border-radius: 2px; background: #CFC7B2;"></span>
+                <span style="height: 4px; width: 86%; border-radius: 2px; background: #CFC7B2;"></span>
+                <span style="height: 4px; width: 90%; border-radius: 2px; background: #CFC7B2;"></span>
+                <span style="height: 4px; width: 55%; border-radius: 2px; background: #CFC7B2;"></span>
+                <span style="height: 26px; width: 100%; border-radius: 3px; background: #DED6C0; margin-top: 4px;"></span>
+                <span style="height: 4px; width: 88%; border-radius: 2px; background: #CFC7B2;"></span>
+                <span style="height: 4px; width: 70%; border-radius: 2px; background: #CFC7B2;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPREADSHEET -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">مركب</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">MARKAB · SHEET</span></div>
+            <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">ميزانية.xlsx</span>
+          </div>
+          <div dir="ltr" style="font-family: var(--th-mono); font-size: 10.5px;">
+            <div style="display: grid; grid-template-columns: 34px repeat(3, 1fr); background: var(--surface-sunken); border-bottom: 1px solid var(--th-border-strong); color: var(--th-text-3);">
+              <span style="padding: 7px 8px; border-inline-end: 1px solid var(--th-border);"></span><span style="padding: 7px 10px; border-inline-end: 1px solid var(--th-border);">A · البند</span><span style="padding: 7px 10px; border-inline-end: 1px solid var(--th-border);">B · الشهر</span><span style="padding: 7px 10px;">C · المبلغ</span>
+            </div>
+            <sc-for list="{{ sheetRows }}" as="r" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: 34px repeat(3, 1fr); border-bottom: 1px solid var(--th-border); background: {{ r.bg }};">
+                <span style="padding: 7px 8px; border-inline-end: 1px solid var(--th-border); color: var(--th-text-4); background: var(--surface-sunken);">{{ r.n }}</span>
+                <span style="padding: 7px 10px; border-inline-end: 1px solid var(--th-border); color: var(--th-mist);">{{ r.a }}</span>
+                <span style="padding: 7px 10px; border-inline-end: 1px solid var(--th-border); color: var(--th-text-3);">{{ r.b }}</span>
+                <span style="padding: 7px 10px; color: {{ r.cColor }}; outline: {{ r.ring }}; outline-offset: -2px;">{{ r.c }}</span>
+              </div>
+            </sc-for>
+            <div style="display: flex; gap: 2px; padding: 6px 8px; background: var(--surface-sunken);">
+              <sc-for list="{{ sheetTabs }}" as="st" hint-placeholder-count="3">
+                <button onClick="{{ st.pick }}" style="cursor: pointer; font-family: var(--th-mono); font-size: 10px; padding: 4px 12px; border-radius: 7px 7px 0 0; border: 1px solid {{ st.border }}; border-bottom: none; background: {{ st.bg }}; color: {{ st.color }};">{{ st.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <!-- CODE VIEWER -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);">
+            <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">رجل الجبار</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">RIGEL · CODE</span></div>
+            <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">sky_engine.py</span>
+          </div>
+          <div dir="ltr" style="display: flex; background: #041028; height: 200px;">
+            <div style="flex: 1; padding: 12px 0; font-family: var(--th-mono); font-size: 11.5px; line-height: 1.9; overflow: hidden;">
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">1</span><span><span style="color: #C792EA;">class</span> <span style="color: #82AAFF;">Star</span><span style="color: #DCE4F2;">:</span></span></div>
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">2</span><span style="color: #DCE4F2;">&nbsp;&nbsp;<span style="color: #C792EA;">def</span> <span style="color: #E6C26C;">__init__</span>(self, name):</span></div>
+              <div style="display: flex; background: rgba(212,161,58,.08); border-inline-start: 2px solid var(--th-gold);"><span style="width: 32px; text-align: right; padding-inline-end: 12px; color: #E6C26C;">3</span><span style="color: #DCE4F2;">&nbsp;&nbsp;&nbsp;&nbsp;self.name = name  <span style="color: #546A94;"># الدبران…</span></span></div>
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">4</span><span style="color: #DCE4F2;">&nbsp;&nbsp;&nbsp;&nbsp;self.depth = <span style="color: #F78C6C;">0.8</span></span></div>
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">5</span><span></span></div>
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">6</span><span style="color: #DCE4F2;">&nbsp;&nbsp;<span style="color: #C792EA;">def</span> <span style="color: #E6C26C;">drift</span>(self, t):</span></div>
+              <div style="display: flex;"><span style="width: 34px; text-align: right; padding-inline-end: 12px; color: #3A4A6E;">7</span><span style="color: #DCE4F2;">&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #C792EA;">return</span> sin(t) * self.depth</span></div>
+            </div>
+            <div style="width: 44px; border-inline-start: 1px solid var(--th-border); padding: 8px 6px; display: flex; flex-direction: column; gap: 2px; opacity: .6;">
+              <span style="height: 2px; width: 70%; background: #C792EA; border-radius: 1px;"></span>
+              <span style="height: 2px; width: 85%; background: #4A5E8A; border-radius: 1px;"></span>
+              <span style="height: 2px; width: 90%; background: #E6C26C; border-radius: 1px;"></span>
+              <span style="height: 2px; width: 60%; background: #4A5E8A; border-radius: 1px;"></span>
+              <span style="height: 2px; width: 0%;"></span>
+              <span style="height: 2px; width: 75%; background: #C792EA; border-radius: 1px;"></span>
+              <span style="height: 2px; width: 80%; background: #4A5E8A; border-radius: 1px;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MARKDOWN + TEXT stacked -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">جناح الغراب</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">GIENAH · MARKDOWN</span></div>
+            <div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-family: var(--th-display); font-size: 18px; font-weight: 600;">خطة إطلاق الثريّا</span>
+              <span style="font-size: 12.5px; line-height: 1.8; color: var(--th-text-3);">• تجهيز <span style="font-family: var(--th-mono); font-size: 11px; color: var(--gold-300); background: rgba(212,161,58,.1); padding: 1px 6px; border-radius: 5px;">sky_engine</span> للعرض<br>• مراجعة كوكبة «البحث»</span>
+              <span style="font-size: 12px; line-height: 1.7; color: var(--th-mist); border-inline-start: 2px solid var(--th-gold); padding-inline-start: 10px; font-style: italic;">«النجوم لا تُستعجل — تُرصد.»</span>
+            </div>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الفرد</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ALPHARD · TXT</span></div><span style="font-family: var(--th-mono); font-size: 9.5px; color: var(--th-text-4);">UTF-8 · LF</span></div>
+            <div dir="ltr" style="padding: 12px 16px; font-family: var(--th-mono); font-size: 11.5px; line-height: 1.9; color: var(--th-mist);">notes.txt — 3 lines<br>wake word threshold: 0.82<br>fallback: keyboard input</div>
+          </div>
+        </div>
+
+        <!-- JSON TREE -->
+        <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+          <div style="display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الثعبان</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">THUBAN · JSON</span></div>
+          <div dir="ltr" style="padding: 12px 16px; font-family: var(--th-mono); font-size: 11.5px; line-height: 2;">
+            <div><span style="color: #DCE4F2;">{</span></div>
+            <div onClick="{{ toggleJsonA }}" style="cursor: pointer; padding-inline-start: 14px;"><span style="color: var(--th-gold); display: inline-block; transform: rotate({{ jsonAChev }}deg); transition: transform 240ms;">▸</span> <span style="color: #8FB8FF;">"sky"</span><span style="color: #DCE4F2;">: {</span><span style="color: #546A94;">{{ jsonAHint }}</span></div>
+            <sc-if value="{{ jsonA }}" hint-placeholder-val="{{ true }}">
+              <div style="padding-inline-start: 40px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;"><span style="color: #8FB8FF;">"name"</span><span style="color: #DCE4F2;">: </span><span style="color: #6EE7A0;">"سماء العمل"</span><span style="color: #DCE4F2;">,</span></div>
+              <div style="padding-inline-start: 40px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;"><span style="color: #8FB8FF;">"stars"</span><span style="color: #DCE4F2;">: </span><span style="color: #F78C6C;">5</span></div>
+              <div style="padding-inline-start: 14px; color: #DCE4F2;">},</div>
+            </sc-if>
+            <div onClick="{{ toggleJsonB }}" style="cursor: pointer; padding-inline-start: 14px;"><span style="color: var(--th-gold); display: inline-block; transform: rotate({{ jsonBChev }}deg); transition: transform 240ms;">▸</span> <span style="color: #8FB8FF;">"pleiades"</span><span style="color: #DCE4F2;">: {</span><span style="color: #546A94;">{{ jsonBHint }}</span></div>
+            <sc-if value="{{ jsonB }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-inline-start: 40px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;"><span style="color: #8FB8FF;">"state"</span><span style="color: #DCE4F2;">: </span><span style="color: #6EE7A0;">"thinking"</span></div>
+              <div style="padding-inline-start: 14px; color: #DCE4F2;">}</div>
+            </sc-if>
+            <div><span style="color: #DCE4F2;">}</span></div>
+          </div>
+        </div>
+
+        <!-- SLIDES + DOC stacked -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">سيف الجبار</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SAIPH · SLIDES</span></div><span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ slideText }}</span></div>
+            <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+              <div key="{{ slideKey }}" style="height: 108px; border-radius: 12px; background: {{ slideBg }}; display: flex; align-items: center; justify-content: center; animation: th-skyrot 480ms cubic-bezier(.16,1,.3,1) both; border: 1px solid var(--th-border-strong);">
+                <span style="font-family: var(--th-display); font-size: 17px; font-weight: 600;">{{ slideTitle }}</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <sc-for list="{{ slideThumbs }}" as="sl" hint-placeholder-count="3">
+                  <div onClick="{{ sl.pick }}" style="cursor: pointer; flex: 1; height: 32px; border-radius: 6px; background: {{ sl.bg }}; border: 2px solid {{ sl.border }}; opacity: {{ sl.op }}; transition: all 240ms;"></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الأنف</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ENIF · DOC</span></div>
+            <div style="padding: 12px 16px; display: flex; gap: 12px; align-items: center;">
+              <div style="width: 74px; height: 96px; border-radius: 4px; background: #F2EDE1; box-shadow: var(--shadow-sm); padding: 9px 8px; display: flex; flex-direction: column; gap: 4px;"><span style="height: 6px; width: 70%; border-radius: 2px; background: #B9AE93;"></span><span style="height: 3px; width: 95%; border-radius: 2px; background: #CFC7B2;"></span><span style="height: 3px; width: 88%; border-radius: 2px; background: #CFC7B2;"></span><span style="height: 3px; width: 92%; border-radius: 2px; background: #CFC7B2;"></span><span style="height: 3px; width: 60%; border-radius: 2px; background: #CFC7B2;"></span></div>
+              <div style="display: flex; flex-direction: column; gap: 5px;">
+                <span style="font-size: 13px; font-weight: 600;">عقد-الشراكة.docx</span>
+                <span style="font-size: 11.5px; color: var(--th-text-4);">١٤ صفحة · عناوين ٣ · جداول ٢</span>
+                <div style="display: flex; gap: 6px;"><button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 6px 12px; border-radius: 9px; border: none; background: var(--gradient-gold); color: var(--text-on-gold);">افتح كاملًا</button><button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: transparent; color: var(--th-text-3);">لخّص لي</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ARCHIVE + BINARY + GIF/SVG row -->
+        <div style="grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">القائد</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ALKAID · ZIP</span></div><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">248MB</span></div>
+            <div style="padding: 10px 16px; display: flex; flex-direction: column;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--th-border); font-size: 12.5px;"><span style="display: flex; align-items: center; gap: 8px; color: var(--th-mist);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="folder" size="13" hint-size="13px,13px"></x-import> صور/</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">١٢٠</span></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--th-border); font-size: 12.5px;"><span style="display: flex; align-items: center; gap: 8px; color: var(--th-mist);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="file-text" size="13" hint-size="13px,13px"></x-import> تقرير.pdf</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">2.4MB</span></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 12.5px;"><span style="display: flex; align-items: center; gap: 8px; color: var(--th-mist);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="file-code" size="13" hint-size="13px,13px"></x-import> src/</span><span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4);">٤٨</span></div>
+              <button style="cursor: pointer; margin-top: 8px; font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px; border-radius: 10px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);" style-hover="background: rgba(212,161,58,.18);">استخرج إلى نجم جديد ✦</button>
+            </div>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+            <div style="display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid var(--th-border);"><span style="color: var(--th-mist); font-size: 13px;">✦</span><span style="font-size: 13.5px; font-weight: 600;">الغول</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">ALGOL · BINARY</span></div>
+            <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+              <span style="width: 44px; height: 44px; border-radius: 12px; border: 1px dashed var(--th-border-strong); display: inline-flex; align-items: center; justify-content: center; color: var(--th-text-4);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="file-question" size="18" hint-size="18px,18px"></x-import></span>
+              <span style="font-size: 12.5px;">firmware.bin — نوع مجهول</span>
+              <span dir="ltr" style="font-family: var(--th-mono); font-size: 9px; color: var(--th-text-4); word-break: break-all;">SHA-256: 9f2a…c41e · 18.2MB</span>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px 16px; border-radius: 9px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.05); color: var(--th-mist);">نزّل فقط — لن أفتحه</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="flex: 1; border-radius: 20px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); overflow: hidden; position: relative;">
+              <img src="assets/poster-teal-arena.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75;">
+              <span style="position: absolute; top: 10px; inset-inline-start: 12px; font-family: var(--th-mono); font-size: 9px; letter-spacing: .16em; padding: 3px 9px; border-radius: 999px; background: rgba(2,11,34,.7); border: 1px solid var(--th-border-gold); color: var(--gold-300);">GIF · يتحرك</span>
+              <span style="position: absolute; bottom: 10px; inset-inline-end: 12px; width: 26px; height: 26px; border-radius: 999px; background: rgba(2,11,34,.7); border: 1px solid var(--th-glass-border); color: var(--th-gold-hi); display: inline-flex; align-items: center; justify-content: center; font-size: 10px;">⏸</span>
+            </div>
+            <div style="flex: 1; border-radius: 20px; background: repeating-conic-gradient(rgba(255,255,255,.04) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px, var(--th-glass); border: 1px solid var(--th-glass-border); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; min-height: 84px;">
+              <span style="color: var(--th-gold); font-size: 30px; text-shadow: 0 0 18px rgba(212,161,58,.8);">✦</span>
+              <span style="position: absolute; top: 10px; inset-inline-start: 12px; font-family: var(--th-mono); font-size: 9px; letter-spacing: .16em; padding: 3px 9px; border-radius: 999px; background: rgba(2,11,34,.7); border: 1px solid var(--th-border); color: var(--th-text-3);">SVG · متجه ∞</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEGRADED STATES -->
+        <div style="grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid var(--th-border); overflow: hidden; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+            <span style="width: 40px; height: 34px; display: inline-block;"><canvas data-pleiades="thinking" data-scale="1.2" style="width: 100%; height: 100%;"></canvas></span>
+            <span style="font-size: 13px; font-weight: 600;">النجم يتشكّل…</span>
+            <div style="width: 100%; height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden;"><div style="height: 100%; background: linear-gradient(90deg, transparent, rgba(212,161,58,.6), transparent); background-size: 200% 100%; animation: th-shimmer 1.6s linear infinite;"></div></div>
+            <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4);">LOADING</span>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid var(--th-border); overflow: hidden; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+            <span style="width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--th-border-strong); display: inline-flex; align-items: center; justify-content: center; color: var(--th-text-4);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="file-x" size="17" hint-size="17px,17px"></x-import></span>
+            <span style="font-size: 13px; font-weight: 600; color: var(--th-text-3);">صيغة غير مدعومة</span>
+            <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.6;">.blend — أعرض البيانات الوصفية، أو أبحث عن أداة تفتحه؟</span>
+            <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4);">UNSUPPORTED</span>
+          </div>
+          <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid rgba(239,68,68,.4); overflow: hidden; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; box-shadow: var(--th-glow-red);">
+            <span style="width: 40px; height: 34px; display: inline-block;"><canvas data-pleiades="error" data-scale="1.2" style="width: 100%; height: 100%;"></canvas></span>
+            <span style="font-size: 13px; font-weight: 600; color: #FF8A97;">الملف تالف</span>
+            <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.6;">قُرئ ٤٠٪ فقط — أسترجع من اللقطة الأخيرة؟</span>
+            <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: #FF8A97;">CORRUPTED</span>
+          </div>
+        </div>
+      </div>
+      <p style="margin: 14px 0 0 0; font-family: var(--th-mono); font-size: 11px; color: var(--th-text-4);">ENTER: th-streak 480ms · LIVE: float 8-11s alternate · HOVER: lift −4px + border brightens · EXIT: th-collapse 320ms · LOW-TIER: no blur, no float · HC: opaque bg + 2px borders</p>
+    </section>
+
+    <!-- ================= G2 · FILE SYSTEM ================= -->
+    <section id="files" data-screen-label="G2 File System Browser">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px;">
+        <span style="font-family: var(--th-mono); font-size: 12px; letter-spacing: .22em; color: var(--text-gold);">G2 · FILE-SYSTEM BROWSER</span>
+        <h2 style="margin: 0; font-family: var(--th-display); font-size: 40px; font-weight: 600;">نجم الملفات — «السماك» <span style="color: var(--th-text-4); font-size: 22px;">/ SPICA, the file star</span></h2>
+        <p style="margin: 0; color: var(--th-text-3); font-size: 15px;">شجرة، مسار، ثلاث طرائق عرض، تحديد متعدد، وسحبٌ يترك شبح نجم. جرّب أزرار العرض.</p>
+      </div>
+
+      <div style="border-radius: 24px; background: var(--th-glass); backdrop-filter: blur(20px); border: 1px solid var(--th-glass-border); box-shadow: var(--shadow-lg); overflow: hidden;">
+        <!-- title -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--th-border);">
+          <div style="display: flex; align-items: center; gap: 9px;"><span style="color: var(--th-gold); text-shadow: 0 0 10px rgba(212,161,58,.8); font-size: 14px;">✦</span><span style="font-size: 14.5px; font-weight: 600;">السماك</span><span style="font-family: var(--th-mono); font-size: 10px; letter-spacing: .14em; color: var(--th-text-4);">SPICA · FILES</span></div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--th-border);">
+              <span style="color: var(--th-text-4);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="search" size="13" hint-size="13px,13px"></x-import></span>
+              <span style="font-size: 12px; color: var(--th-text-4);">ابحث في هذا المجلد…</span>
+            </div>
+            <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--th-border);">
+              <sc-for list="{{ viewModes }}" as="vm" hint-placeholder-count="3">
+                <button onClick="{{ vm.pick }}" style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 6px 13px; border-radius: 999px; border: none; background: {{ vm.bg }}; color: {{ vm.color }}; transition: all 240ms cubic-bezier(.16,1,.3,1);">{{ vm.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <!-- breadcrumb + ops -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 18px; border-bottom: 1px solid var(--th-border); background: rgba(2,11,34,.3);">
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 12.5px;">
+            <span style="color: var(--th-text-4);">سماء العمل</span><span style="color: var(--th-text-4);">‹</span>
+            <span style="color: var(--th-text-3);">المشاريع</span><span style="color: var(--th-text-4);">‹</span>
+            <span style="color: var(--text-gold); font-weight: 600;">الثريّا</span>
+            <span style="font-family: var(--th-mono); font-size: 10px; color: var(--th-text-4); margin-inline-start: 8px;">٨ عناصر · فرز: الاسم ▾</span>
+          </div>
+          <div style="display: flex; gap: 5px;">
+            <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.04); color: var(--th-mist);" style-hover="border-color: var(--th-border-gold);">جديد ✦</button>
+            <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.04); color: var(--th-mist);">أعد التسمية</button>
+            <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.04); color: var(--th-mist);">انسخ</button>
+            <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--th-border-strong); background: rgba(255,255,255,.04); color: var(--th-mist);">اضغط zip</button>
+            <button style="cursor: pointer; font-family: inherit; font-size: 11px; padding: 5px 11px; border-radius: 8px; border: 1px solid rgba(239,68,68,.5); background: var(--th-tier3-soft); color: #FF8A97;">احذف · م٣</button>
+          </div>
+        </div>
+        <div style="display: flex; min-height: 300px;">
+          <!-- tree -->
+          <div style="width: 190px; border-inline-end: 1px solid var(--th-border); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px;">
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; color: var(--th-text-3);"><span style="color: var(--th-gold); font-size: 9px;">▾</span> سماء العمل</div>
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; margin-inline-start: 14px; background: rgba(212,161,58,.1); border: 1px solid var(--th-border-gold); color: var(--text-primary);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="folder-open" size="13" hint-size="13px,13px"></x-import> الثريّا</div>
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; margin-inline-start: 14px; color: var(--th-text-3);" style-hover="background: rgba(255,255,255,.04);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="folder" size="13" hint-size="13px,13px"></x-import> التقارير</div>
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; margin-inline-start: 14px; color: var(--th-text-3);" style-hover="background: rgba(255,255,255,.04);"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="folder" size="13" hint-size="13px,13px"></x-import> الوسائط</div>
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; color: var(--th-text-4);"><span style="font-size: 9px;">▸</span> سماء البحث</div>
+            <div style="display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; color: var(--th-text-4);"><span style="font-size: 9px;">▸</span> الأرشيف</div>
+          </div>
+          <!-- main -->
+          <div style="flex: 1; padding: 14px 18px; position: relative;">
+            <sc-if value="{{ vmList }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+                <div style="display: grid; grid-template-columns: 1fr 90px 110px; gap: 10px; padding: 6px 12px; font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4);"><span>الاسم</span><span>الحجم</span><span>عُدّل</span></div>
+                <sc-for list="{{ fileRows }}" as="f" hint-placeholder-count="5">
+                  <div style="display: grid; grid-template-columns: 1fr 90px 110px; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; align-items: center; background: {{ f.bg }}; border: 1px solid {{ f.border }}; margin-bottom: 2px; cursor: pointer;" style-hover="background: rgba(255,255,255,.04);">
+                    <span style="display: flex; align-items: center; gap: 9px; color: var(--th-mist);"><span style="color: {{ f.iconColor }};">{{ f.glyph }}</span> {{ f.name }}</span>
+                    <span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ f.size }}</span>
+                    <span style="font-family: var(--th-mono); font-size: 10.5px; color: var(--th-text-4);">{{ f.date }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ vmGrid }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both;">
+                <sc-for list="{{ fileRows }}" as="f" hint-placeholder-count="5">
+                  <div style="border-radius: 14px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;" style-hover="transform: translateY(-3px); border-color: var(--th-border-gold);">
+                    <span style="font-size: 22px; color: {{ f.iconColor }};">{{ f.glyph }}</span>
+                    <span style="font-size: 11.5px; text-align: center; color: var(--th-mist);">{{ f.name }}</span>
+                    <span style="font-family: var(--th-mono); font-size: 9px; color: var(--th-text-4);">{{ f.size }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ vmCols }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border: 1px solid var(--th-border); border-radius: 12px; overflow: hidden; animation: th-settle 240ms cubic-bezier(.16,1,.3,1) both; font-size: 12.5px;">
+                <div style="border-inline-end: 1px solid var(--th-border); padding: 8px;">
+                  <div style="padding: 7px 10px; border-radius: 8px; color: var(--th-text-3);">التقارير ›</div>
+                  <div style="padding: 7px 10px; border-radius: 8px; background: rgba(212,161,58,.1); color: var(--text-primary);">الثريّا ›</div>
+                  <div style="padding: 7px 10px; border-radius: 8px; color: var(--th-text-3);">الوسائط ›</div>
+                </div>
+                <div style="border-inline-end: 1px solid var(--th-border); padding: 8px;">
+                  <div style="padding: 7px 10px; border-radius: 8px; background: rgba(212,161,58,.1); color: var(--text-primary);">تقرير-الربع-الثاني.pdf</div>
+                  <div style="padding: 7px 10px; border-radius: 8px; color: var(--th-text-3);">sky_engine.py</div>
+                  <div style="padding: 7px 10px; border-radius: 8px; color: var(--th-text-3);">غروب.heic</div>
+                </div>
+                <div style="padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;">
+                  <span style="width: 40px; height: 52px; border-radius: 4px; background: #F2EDE1; display: inline-block;"></span>
+                  <span style="font-size: 11.5px;">تقرير-الربع-الثاني.pdf</span>
+                  <span style="font-family: var(--th-mono); font-size: 9px; color: var(--th-text-4);">2.4MB · ١٢ صفحة</span>
+                </div>
+              </div>
+            </sc-if>
+            <!-- dnd ghost -->
+            <div style="position: absolute; bottom: 18px; inset-inline-end: 18px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(212,161,58,.14); backdrop-filter: blur(10px); border: 1px dashed var(--th-border-gold); box-shadow: var(--th-glow-gold); transform: rotate(-3deg); animation: th-floatB 3s ease-in-out infinite alternate; pointer-events: none;">
+              <span style="color: var(--th-gold);">✦</span><span style="font-size: 11.5px; color: var(--gold-300);">شبح السحب — ملفان → «التقارير»</span>
+            </div>
+          </div>
+          <!-- properties -->
+          <div style="width: 200px; border-inline-start: 1px solid var(--th-border); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--th-text-4);">الخصائص · INFO</span>
+            <div style="height: 64px; border-radius: 10px; background: #030E2B; border: 1px solid var(--th-border); display: flex; align-items: center; justify-content: center;"><span style="color: #FF8A97; font-size: 22px;">▤</span></div>
+            <span style="font-size: 12.5px; font-weight: 600;">تقرير-الربع-الثاني.pdf</span>
+            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--th-text-4);">
+              <span>الحجم: <span style="font-family: var(--th-mono); color: var(--th-text-3);">2.4MB</span></span>
+              <span>عُدّل: <span style="font-family: var(--th-mono); color: var(--th-text-3);">أمس ١٤:٠٢</span></span>
+              <span>النجم: <span style="color: var(--text-gold);">الدبران ✦</span></span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 2px;">
+              <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--th-text-4);">افتح بواسطة</span>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px; border-radius: 9px; border: 1px solid var(--th-border-gold); background: rgba(212,161,58,.1); color: var(--gold-300);">عارض PDF ✦</button>
+              <button style="cursor: pointer; font-family: inherit; font-size: 11.5px; padding: 7px; border-radius: 9px; border: 1px solid var(--th-border); background: transparent; color: var(--th-text-3);">لخّص بالثريّا</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FS states -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px;">
+        <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid var(--th-border); padding: 22px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="color: var(--th-text-4); font-size: 26px;">✧</span>
+          <span style="font-size: 13px; font-weight: 600; color: var(--th-text-3);">مجلد فارغ — سماء بلا نجوم</span>
+          <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.6;">اسحب ملفًا هنا، أو قل «يا ثريّا، أنشئ ملاحظة»</span>
+        </div>
+        <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid rgba(239,68,68,.35); padding: 22px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="color: #FF8A97;"><x-import component-from-global-scope="LimitlessVibesDesignSystem_a01bdc.Icon" name="lock" size="22" hint-size="22px,22px"></x-import></span>
+          <span style="font-size: 13px; font-weight: 600; color: #FF8A97;">صلاحية مرفوضة</span>
+          <span style="font-size: 11.5px; color: var(--th-text-4); line-height: 1.6;">مجلد النظام يتطلب المستوى ٤ — أطلبه؟</span>
+        </div>
+        <div style="border-radius: 20px; background: var(--th-glass); border: 1px solid var(--th-border); padding: 22px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="height: 12px; border-radius: 6px; width: 60%; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06)); background-size: 200% 100%; animation: th-shimmer 1.8s linear infinite;"></div>
+          <div style="height: 12px; border-radius: 6px; width: 85%; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06)); background-size: 200% 100%; animation: th-shimmer 1.8s linear infinite .2s;"></div>
+          <div style="height: 12px; border-radius: 6px; width: 72%; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06)); background-size: 200% 100%; animation: th-shimmer 1.8s linear infinite .4s;"></div>
+          <span style="font-family: var(--th-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--th-text-4); margin-top: 4px;">LOADING — يفهرس…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHECKLIST ================= -->
+    <section id="checklist" data-screen-label="Checklist">
+      <div style="background: var(--surface-sunken); border: 1px solid var(--th-border); border-radius: 20px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .2em; color: var(--th-success);">✓ DESIGNED (batches 1–2)</span>
+          <span style="font-size: 13px; line-height: 2; color: var(--text-secondary);">الأساس والرموز · الحضور ×٧ + خفيف · الأساسيات كاملة · سلّم الخطورة ×٤ · التكلفة والميزانية · معاينة السكربت · الإشعارات · الحواس — <b>هذه الدفعة:</b> عارض صور (تكبير/تدوير) · معرض ومنارة · GIF · SVG · فيديو (ترجمة/PiP) · صوت (موجة وقائمة) · PDF (صفحات مصغرة) · مستند · جدول (تبويبات وتجميد) · شرائح · Markdown · نص · كود (أرقام ومصغّر) · JSON شجري · أرشيف · ثنائي مجهول · حالات (تحميل/غير مدعوم/تالف) · متصفح الملفات (شجرة/مسار/٣ عروض/تحديد/سحب/عمليات/خصائص/افتح-بـ) · حالات المجلد ×٣</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-family: var(--th-mono); font-size: 11px; letter-spacing: .2em; color: var(--th-text-4);">◌ REMAINING</span>
+          <span style="font-size: 13px; line-height: 2; color: var(--th-text-4);">د٣: الطرفية (خام/فرق/جدول نتائج/خطة/تكلفة) + الودجات المحيطة (طقس/ساعات/تقويم/مؤقت/حاسبة/مراقبات/موسيقى/ملاحظات/مهام/أسهم/أخبار/خريطة/قالب ودجة) — د٤: الويب والبحث · تحكم النظام والتطبيقات · النماذج والتكلفة — د٥: الذاكرة والقواعد والتعلّم والجدولة والخط الزمني · الصوت والإيماءات والكاميرا/AR · نظام الحالة — د٦: مركز الإشعارات · لوحة الأوامر · التهيئة الأولى · القفل وثيمة الفجر — د٧: رفيق الجوّال</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  state = {
+    dirAr: true,
+    zoom: 100, rot: 0,
+    galleryIdx: 0,
+    vidOn: true, vidPct: 42,
+    audOn: true, audT: 92,
+    pdfPage: 3,
+    sheetTab: 0,
+    slideIdx: 0,
+    jsonA: true, jsonB: false,
+    viewMode: 'list',
+    wave: 0
+  };
+
+  GALLERY = ['assets/poster-gold-night.png', 'assets/poster-violet-stage.png', 'assets/poster-teal-arena.png', 'assets/poster-emerald-fest.png'];
+  SLIDES = [
+    { title: 'الثريّا — رؤية', bg: 'radial-gradient(120% 120% at 50% 0%, #0D2666 0%, #041233 100%)' },
+    { title: 'السماء كمساحة عمل', bg: 'radial-gradient(120% 120% at 50% 0%, #123071 0%, #05163A 100%)' },
+    { title: 'خارطة الطريق', bg: 'linear-gradient(135deg, #0B224F 0%, #020B22 100%)' }
+  ];
+
+  toAr(s) { return String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+
+  componentDidMount() {
+    try { this._stop = window.ThurayaSky.start(); } catch (e) { console.warn('sky engine', e); }
+    this._t = setInterval(() => this.setState(s => ({
+      wave: s.wave + 1,
+      vidPct: s.vidOn ? (s.vidPct >= 76 ? 20 : s.vidPct + 1) : s.vidPct,
+      audT: s.audOn ? s.audT + 1 : s.audT
+    })), 1000);
+  }
+  componentWillUnmount() { if (this._stop) this._stop(); clearInterval(this._t); }
+
+  renderVals() {
+    const s = this.state;
+    const pad = n => String(n).padStart(2, '0');
+    return {
+      toggleDir: () => {
+        const ar = !this.state.dirAr;
+        this.setState({ dirAr: ar });
+        document.querySelectorAll('[data-flip-dir]').forEach(el => el.setAttribute('dir', ar ? 'rtl' : 'ltr'));
+      },
+      dirLabel: s.dirAr ? 'RTL ⇄ LTR' : 'LTR ⇄ RTL',
+
+      zoomScale: s.zoom / 100, rotDeg: s.rot,
+      zoomText: this.toAr(s.zoom) + '٪',
+      zoomIn: () => this.setState(p => ({ zoom: Math.min(300, p.zoom + 25) })),
+      zoomOut: () => this.setState(p => ({ zoom: Math.max(50, p.zoom - 25) })),
+      rotate: () => this.setState(p => ({ rot: p.rot + 90 })),
+
+      gallerySrc: this.GALLERY[s.galleryIdx],
+      galleryKey: 'g' + s.galleryIdx,
+      galleryCount: this.toAr(s.galleryIdx + 1) + ' / ' + this.toAr(this.GALLERY.length),
+      galleryPrev: () => this.setState(p => ({ galleryIdx: (p.galleryIdx + this.GALLERY.length - 1) % this.GALLERY.length })),
+      galleryNext: () => this.setState(p => ({ galleryIdx: (p.galleryIdx + 1) % this.GALLERY.length })),
+      galleryThumbs: this.GALLERY.map((src, i) => ({
+        src,
+        border: i === s.galleryIdx ? 'var(--th-gold)' : 'transparent',
+        op: i === s.galleryIdx ? 1 : .55,
+        pick: () => this.setState({ galleryIdx: i })
+      })),
+
+      vidGlyph: s.vidOn ? '❚❚' : '▶',
+      vidPct: s.vidPct,
+      vidTime: this.toAr(Math.floor(s.vidPct * 7.6 / 60)) + ':' + this.toAr(pad(Math.floor(s.vidPct * 7.6) % 60)),
+      toggleVid: () => this.setState(p => ({ vidOn: !p.vidOn })),
+
+      audGlyph: s.audOn ? '❚❚' : '▶',
+      audTime: this.toAr(Math.floor(s.audT / 60)) + ':' + this.toAr(pad(s.audT % 60)),
+      toggleAud: () => this.setState(p => ({ audOn: !p.audOn })),
+      waveBars: Array.from({ length: 36 }, (_, i) => {
+        const played = i < 36 * .45;
+        const h = 18 + 74 * Math.abs(Math.sin(i * 1.7 + (s.audOn ? s.wave * .8 : 0)));
+        return { h: Math.round(h), c: played ? 'var(--th-gold)' : 'rgba(199,206,219,.25)' };
+      }),
+
+      pdfPageText: this.toAr(s.pdfPage) + ' / ١٢',
+      pdfKey: 'p' + s.pdfPage,
+      pdfThumbs: [1, 2, 3, 4].map(n => ({
+        n: this.toAr(n),
+        border: n === s.pdfPage ? 'var(--th-gold)' : 'transparent',
+        op: n === s.pdfPage ? 1 : .5,
+        pick: () => this.setState({ pdfPage: n })
+      })),
+
+      sheetRows: [
+        { n: '1', a: 'عرض المنتج', b: 'يونيو', c: '1,240.00', cColor: '#DCE4F2', bg: 'transparent', ring: 'none' },
+        { n: '2', a: 'اشتراك API', b: 'يونيو', c: '86.50', cColor: '#DCE4F2', bg: 'transparent', ring: 'none' },
+        { n: '3', a: 'استضافة', b: 'يونيو', c: '412.00', cColor: 'var(--th-gold-hi)', bg: 'rgba(212,161,58,.07)', ring: '2px solid var(--th-gold)' },
+        { n: '4', a: 'الإجمالي', b: '—', c: '1,738.50', cColor: 'var(--text-gold)', bg: 'transparent', ring: 'none' }
+      ],
+      sheetTabs: ['يونيو', 'مايو', 'ملخّص'].map((label, i) => ({
+        label,
+        bg: s.sheetTab === i ? 'rgba(212,161,58,.12)' : 'transparent',
+        border: s.sheetTab === i ? 'var(--th-border-gold)' : 'var(--th-border)',
+        color: s.sheetTab === i ? 'var(--gold-300)' : 'var(--th-text-4)',
+        pick: () => this.setState({ sheetTab: i })
+      })),
+
+      slideTitle: this.SLIDES[s.slideIdx].title,
+      slideBg: this.SLIDES[s.slideIdx].bg,
+      slideKey: 's' + s.slideIdx,
+      slideText: this.toAr(s.slideIdx + 1) + ' / ' + this.toAr(this.SLIDES.length),
+      slideThumbs: this.SLIDES.map((sl, i) => ({
+        bg: sl.bg,
+        border: i === s.slideIdx ? 'var(--th-gold)' : 'transparent',
+        op: i === s.slideIdx ? 1 : .5,
+        pick: () => this.setState({ slideIdx: i })
+      })),
+
+      jsonA: s.jsonA, jsonB: s.jsonB,
+      jsonAChev: s.jsonA ? 90 : 0, jsonBChev: s.jsonB ? 90 : 0,
+      jsonAHint: s.jsonA ? '' : ' … 2 keys },',
+      jsonBHint: s.jsonB ? '' : ' … 1 key }',
+      toggleJsonA: () => this.setState(p => ({ jsonA: !p.jsonA })),
+      toggleJsonB: () => this.setState(p => ({ jsonB: !p.jsonB })),
+
+      viewModes: [
+        { label: 'قائمة', key: 'list' },
+        { label: 'شبكة', key: 'grid' },
+        { label: 'أعمدة', key: 'cols' }
+      ].map(m => ({
+        label: m.label,
+        bg: s.viewMode === m.key ? 'var(--gradient-gold)' : 'transparent',
+        color: s.viewMode === m.key ? 'var(--text-on-gold)' : 'var(--th-text-3)',
+        pick: () => this.setState({ viewMode: m.key })
+      })),
+      vmList: s.viewMode === 'list',
+      vmGrid: s.viewMode === 'grid',
+      vmCols: s.viewMode === 'cols',
+      fileRows: [
+        { name: 'التقارير', glyph: '▸', iconColor: 'var(--th-gold)', size: '—', date: 'أمس', bg: 'transparent', border: 'transparent' },
+        { name: 'تقرير-الربع-الثاني.pdf', glyph: '▤', iconColor: '#FF8A97', size: '2.4MB', date: 'أمس ١٤:٠٢', bg: 'rgba(212,161,58,.08)', border: 'var(--th-border-gold)' },
+        { name: 'غروب.heic', glyph: '◨', iconColor: '#8FB8FF', size: '4.2MB', date: 'الأحد', bg: 'rgba(212,161,58,.08)', border: 'var(--th-border-gold)' },
+        { name: 'sky_engine.py', glyph: '‹›', iconColor: '#6EE7A0', size: '18KB', date: 'اليوم ٠٩:١٥', bg: 'transparent', border: 'transparent' },
+        { name: 'عرض-المنتج.pptx', glyph: '▦', iconColor: 'var(--th-gold-mid)', size: '86MB', date: 'الخميس', bg: 'transparent', border: 'transparent' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

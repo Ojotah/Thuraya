@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import ar from "./ar.json";
 import en from "./en.json";
+import { fmt } from "../lib/numerals.ts";
 
 export type Lang = "ar" | "en";
 export type Dir = "rtl" | "ltr";
@@ -21,6 +22,9 @@ interface I18nContextValue {
   dir: Dir;
   t: (key: string, vars?: Record<string, string | number>) => string;
   setLang: (l: Lang) => void;
+  /** Numeral-shape a value for the active language (NUMERAL RULE, §15.3). Pass mono:true
+      to keep it Western for technical strings (hashes, sizes, code). */
+  num: (n: number | string, mono?: boolean) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -45,13 +49,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, l);
   };
 
+  const num = (n: number | string, mono = false): string => fmt(n, { numerals: "auto", lang, mono });
+
   const t = (key: string, vars?: Record<string, string | number>): string => {
     let s = catalogs[lang][key] ?? catalogs.en[key] ?? key;
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    // Interpolate {vars}; numeric values are numeral-shaped for the active language.
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, typeof v === "number" ? num(v) : String(v));
     return s;
   };
 
-  return <I18nContext.Provider value={{ lang, dir: dirFor(lang), t, setLang }}>{children}</I18nContext.Provider>;
+  return <I18nContext.Provider value={{ lang, dir: dirFor(lang), t, setLang, num }}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n(): I18nContextValue {

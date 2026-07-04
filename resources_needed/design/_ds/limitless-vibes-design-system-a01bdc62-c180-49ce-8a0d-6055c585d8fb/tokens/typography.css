@@ -1,0 +1,35 @@
+/* Limitless Vibes — typography tokens */
+:root {
+  --font-display: "Clash Display", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Satoshi", "Avenir Next", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+
+  /* Type scale (desktop) */
+  --text-display-xl: 72px;  /* hero */
+  --text-display-lg: 56px;  /* page titles */
+  --text-display-md: 40px;  /* section titles */
+  --text-display-sm: 28px;  /* card titles / modal titles */
+  --text-title: 20px;       /* widget & item titles */
+  --text-body-lg: 18px;
+  --text-body: 16px;
+  --text-body-sm: 14px;
+  --text-caption: 12.5px;
+  --text-overline: 12px;    /* uppercase eyebrow, tracked */
+
+  /* Leading */
+  --leading-display: 1.05;
+  --leading-tight: 1.2;
+  --leading-body: 1.6;
+
+  /* Tracking */
+  --tracking-display: -0.02em;
+  --tracking-body: 0;
+  --tracking-overline: 0.18em;
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600; /* Clash Display semibold = default display weight */
+  --weight-bold: 700;
+  --weight-black: 900;    /* Satoshi black — numbers, stats */
+}

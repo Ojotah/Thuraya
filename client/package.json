@@ -7,6 +7,7 @@
   "exports": { "./cli": "./src/cli.ts" },
   "scripts": {
     "dev": "next dev -p 3000",
+    "dev:preview": "next dev",
     "build": "next build",
     "start": "next start -p 3000"
   },

@@ -1,0 +1,7 @@
+/* Limitless Vibes — webfonts
+   Display: Clash Display (Fontshare, ITF license)
+   Body:    Satoshi (Fontshare, ITF license)
+   Mono:    JetBrains Mono (Google Fonts, OFL)
+   NOTE: loaded from CDN — no local binaries in this system yet. */
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap");

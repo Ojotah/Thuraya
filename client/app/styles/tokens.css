@@ -1,0 +1,402 @@
+/* ============================================================================
+   THURAYA — single design-tokens file (P5-TOKENS-1).
+   The ONLY source of color / spacing / type / motion in the client.
+   Components must consume var(--…) only; the sole other home for raw literals is
+   the sky-engine constants module (src/lib/sky/engine.ts), kept in sync by comment.
+
+   Layout: (1) base "Limitless Vibes" token layer, (2) Thuraya --th-* layer
+   (re-states shared values by design — both namespaces exist), (3) new tokens for
+   literals the design used inline, (4) motion keyframes, (5) normative comment
+   specs (NUMERAL RULE, EARCONS), (6) reduced-motion kill-switch.
+   Fonts are wired via <link href="/fonts/fonts.css"> in layout.tsx (vendored, offline).
+   ========================================================================== */
+
+:root {
+  /* ---- base: gold ramp ---- */
+  --gold-100: #F8ECCB;
+  --gold-200: #F0DA9F;
+  --gold-300: #E6C26C;
+  --gold-400: #DDB152;
+  --gold-500: #D4A13A;
+  --gold-600: #B8862B;
+  --gold-700: #94691F;
+  --gold-800: #6B4A14;
+
+  /* ---- base: navy ramp ---- */
+  --navy-950: #020B22;
+  --navy-900: #05163A;
+  --navy-875: #021B4E;
+  --navy-850: #081D45;
+  --navy-800: #0B224F;
+  --navy-700: #122C61;
+  --navy-600: #1B3A78;
+  --navy-500: #27498F;
+
+  /* ---- base: neutrals ---- */
+  --white: #FFFFFF;
+  --mist-300: #C7CEDB;
+  --mist-400: #9DA8BF;
+  --mist-500: #76829E;
+  --mist-600: #55617D;
+
+  /* ---- base: semantic hues ---- */
+  --green-500: #22C55E;
+  --green-900: #0A3D2A;
+  --red-500: #EF4444;
+  --red-900: #471A23;
+  --blue-500: #3B82F6;
+  --blue-900: #12275C;
+
+  /* ---- base: surfaces & glass ---- */
+  --bg-app: var(--navy-900);
+  --bg-deep: var(--navy-950);
+  --surface-card: var(--navy-800);
+  --surface-raised: var(--navy-700);
+  --surface-sunken: var(--navy-850);
+  --surface-overlay: rgba(2, 11, 34, 0.72);
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-blur: 20px;
+
+  /* ---- base: text roles ---- */
+  --text-primary: var(--white);
+  --text-secondary: var(--mist-300);
+  --text-tertiary: var(--mist-400);
+  --text-faint: var(--mist-500);
+  --text-on-gold: #1A1204;
+  --text-gold: var(--gold-400);
+
+  /* ---- base: accent ---- */
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --accent-press: var(--gold-600);
+  --accent-soft: rgba(212, 161, 58, 0.12);
+  --accent-soft-border: rgba(212, 161, 58, 0.35);
+
+  /* ---- base: status ---- */
+  --success: var(--green-500);
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --danger: var(--red-500);
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: var(--blue-500);
+  --info-soft: rgba(59, 130, 246, 0.14);
+
+  /* ---- base: borders ---- */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-gold: rgba(212, 161, 58, 0.45);
+
+  /* ---- base: gradients ---- */
+  --gradient-gold: linear-gradient(135deg, #E8C673 0%, #D4A13A 48%, #A87B22 100%);
+  --gradient-gold-text: linear-gradient(110deg, #F3DFA4 0%, #D4A13A 55%, #E6C26C 100%);
+  --gradient-hero: radial-gradient(120% 90% at 70% 0%, #0E2B6B 0%, #021B4E 45%, #05163A 100%);
+  --gradient-card-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 38%);
+  --gradient-fade-bottom: linear-gradient(180deg, rgba(5, 22, 58, 0) 0%, rgba(5, 22, 58, 0.92) 78%, #05163A 100%);
+
+  /* ---- base: typography ---- */
+  --font-display: "Clash Display", "Noto Kufi Arabic", "Geeza Pro", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Satoshi", "IBM Plex Sans Arabic", "Geeza Pro", "Avenir Next", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --text-display-xl: 72px;
+  --text-display-lg: 56px;
+  --text-display-md: 40px;
+  --text-display-sm: 28px;
+  --text-title: 20px;
+  --text-body-lg: 18px;
+  --text-body: 16px;
+  --text-body-sm: 14px;
+  --text-caption: 12.5px;
+  --text-overline: 12px;
+  --leading-display: 1.05;
+  --leading-tight: 1.2;
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+  --tracking-body: 0;
+  --tracking-overline: 0.18em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 900;
+
+  /* ---- base: spacing (4px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --container-max: 1200px;
+  --container-pad: clamp(20px, 4vw, 48px);
+  --section-gap: clamp(64px, 9vw, 128px);
+
+  /* ---- base: radii ---- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* ---- base: shadows / glows / focus ---- */
+  --shadow-sm: 0 1px 2px rgba(2, 8, 26, 0.4), 0 2px 8px rgba(2, 8, 26, 0.28);
+  --shadow-md: 0 4px 12px rgba(2, 8, 26, 0.42), 0 12px 32px rgba(2, 8, 26, 0.32);
+  --shadow-lg: 0 8px 24px rgba(2, 8, 26, 0.5), 0 28px 64px rgba(2, 8, 26, 0.42);
+  --shadow-card: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glow-gold: 0 0 0 1px rgba(212, 161, 58, 0.35), 0 8px 32px rgba(212, 161, 58, 0.22);
+  --glow-gold-strong: 0 0 0 1px rgba(212, 161, 58, 0.5), 0 10px 44px rgba(212, 161, 58, 0.34);
+  --glow-success: 0 0 0 1px rgba(34, 197, 94, 0.4), 0 8px 28px rgba(34, 197, 94, 0.25);
+  --focus-ring: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--gold-500);
+
+  /* ---- base: motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+
+  /* ======================================================================
+     THURAYA LAYER (--th-*) — from design/thuraya-tokens.css, verbatim values.
+     ====================================================================== */
+
+  /* night base ramp */
+  --th-night-0: #020B22;
+  --th-night-1: #05163A;
+  --th-night-2: #081D45;
+  --th-night-3: #0B224F;
+  --th-night-4: #122C61;
+
+  /* starlight + text */
+  --th-star: #FFFFFF;
+  --th-mist: #C7CEDB;
+  --th-text-3: #9DA8BF;
+  --th-text-4: #76829E;
+
+  /* accents */
+  --th-gold: #D4A13A;
+  --th-gold-hi: #F8ECCB;
+  --th-gold-mid: #E6C26C;
+  --th-info: #3B82F6;
+  --th-success: #22C55E;
+
+  /* permission tiers (escalating danger) */
+  --th-tier1: #9DA8BF;
+  --th-tier2: #D4A13A;
+  --th-tier3: #EF4444;
+  --th-tier4: #C81E3C;
+  --th-tier3-soft: rgba(239, 68, 68, .14);
+  --th-tier4-soft: rgba(200, 30, 60, .16);
+
+  /* surfaces */
+  --th-glass: rgba(13, 28, 66, .55);
+  --th-glass-deep: rgba(13, 22, 50, .85);
+  --th-glass-border: rgba(255, 255, 255, .14);
+  --th-border: rgba(255, 255, 255, .08);
+  --th-border-subtle: rgba(255, 255, 255, .08); /* D11: used by Living Sky, was undefined */
+  --th-border-strong: rgba(255, 255, 255, .16);
+  --th-border-gold: rgba(212, 161, 58, .45);
+
+  /* glows */
+  --th-glow-gold: 0 0 28px rgba(212, 161, 58, .18);
+  --th-glow-gold-strong: 0 0 44px rgba(212, 161, 58, .3);
+  --th-glow-red: 0 0 30px rgba(239, 68, 68, .22);
+  --th-glow-crit: 0 0 42px rgba(200, 30, 60, .35);
+
+  /* motion */
+  --th-fast: 140ms;
+  --th-med: 240ms;
+  --th-settle: 320ms;
+  --th-spring-d: 480ms;
+  --th-skyrot-d: 720ms;
+  --th-expo: cubic-bezier(.16, 1, .3, 1);
+  --th-spring: cubic-bezier(.34, 1.4, .4, 1);
+
+  /* type stacks (Arabic display face vendored: Noto Kufi Arabic pairs with Clash
+     Display; IBM Plex Sans Arabic pairs with Satoshi) */
+  --th-display: "Clash Display", "Noto Kufi Arabic", "Geeza Pro", sans-serif;
+  --th-body: "Satoshi", "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", sans-serif;
+  --th-mono: "JetBrains Mono", monospace;
+
+  /* star drag physics (consumed by the Sky Shell) */
+  --th-drag-lift-scale: 1.04;   /* star scales up while held */
+  --th-drag-tilt: 1.5deg;       /* slight tilt in drag direction */
+  --th-drag-settle: 480ms;      /* spring settle on release (--th-spring) */
+  --th-drag-inertia: 6;         /* release glide = velocity × this, clamped to 90px */
+  --th-snap-radius: 48px;       /* within this of a constellation line → snap + link */
+
+  /* ======================================================================
+     NEW TOKENS — literals the design used inline (MASTER-SPEC §4.3), promoted
+     so no component carries a raw color. Grouped by role.
+     ====================================================================== */
+
+  /* backgrounds / sky gradients */
+  --th-bg-page: radial-gradient(120% 80% at 50% 0%, #0A1C4E 0%, #05163A 42%, #020B22 100%);
+  --th-bg-sky: radial-gradient(120% 85% at 50% 0%, #0B2258 0%, #05163A 45%, #020B22 100%);
+  --th-bg-sky-quiet: radial-gradient(120% 85% at 50% 0%, #081D45 0%, #030E2B 100%);
+  --th-bg-sky-ultra: radial-gradient(120% 85% at 50% 0%, #0D2666 0%, #05163A 45%, #020B22 100%);
+  --th-bg-well: radial-gradient(90% 90% at 50% 40%, #0A1E4C 0%, #041233 100%);
+  --th-bg-desktop-demo: linear-gradient(135deg, #2E3F66 0%, #23355E 50%, #1A2C55 100%);
+  --th-bg-phone: linear-gradient(180deg, #04122F 0%, #020B22 100%);
+
+  /* tier text + danger gradients + borders */
+  --th-tier3-text: #FF8A97;
+  --th-tier4-text: #FF5470;
+  --th-tier3-text-soft: #FF9B9B;
+  --th-tier4-text-soft: #FF9DAD;
+  --th-tier3-icon: #FF7B7B;
+  --th-grad-destructive: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+  --th-grad-critical: linear-gradient(180deg, #C81E3C 0%, #7F1226 100%);
+  --th-tier3-border: rgba(239, 68, 68, .4);
+  --th-tier3-border-strong: rgba(239, 68, 68, .6);
+  --th-tier4-border: rgba(200, 30, 60, .45);
+  --th-tier4-border-strong: rgba(200, 30, 60, .7);
+
+  /* success / info accents */
+  --th-success-hi: #6EE7A0;
+  --th-info-hi: #8FB8FF;
+  --th-link: #A8C6FF;
+  --th-code-keyword: #C792EA;
+  --th-success-soft: rgba(34, 197, 94, .12);
+  --th-success-border: rgba(34, 197, 94, .4);
+  --th-info-soft: rgba(59, 130, 246, .1);
+  --th-info-border: rgba(59, 130, 246, .5);
+
+  /* code / terminal palette */
+  --th-code-bg: #041028;
+  --th-term-bg: #030C24;
+  --th-code-plain: #DCE4F2;
+  --th-code-muted: #546A94;
+  --th-code-gutter: #3A4A6E;
+  --th-code-dim: #4A5E8A;
+  --th-code-number: #F78C6C;
+  --th-code-type: #82AAFF;
+
+  /* canvas star colors — MUST equal the constants in src/lib/sky/engine.ts */
+  --th-star-silver: #DCE4F2;
+  --th-star-gold: #E6C26C;
+  --th-star-grad-mid: #F0DA9F;
+  --th-flare-core: #F8ECCB;
+
+  /* scrims (navy darks) */
+  --th-scrim-1: rgba(2, 11, 34, .3);
+  --th-scrim-2: rgba(2, 11, 34, .5);
+  --th-scrim-3: rgba(2, 11, 34, .62);
+  --th-scrim-4: rgba(2, 11, 34, .75);
+  --th-scrim-5: rgba(2, 11, 34, .85);
+  --th-well: rgba(2, 11, 34, .5);
+  --th-glass-chip: rgba(13, 28, 66, .6);
+
+  /* gold washes + drag/flash glows */
+  --th-gold-wash-1: rgba(212, 161, 58, .06);
+  --th-gold-wash-2: rgba(212, 161, 58, .1);
+  --th-gold-wash-3: rgba(212, 161, 58, .14);
+  --th-gold-wash-4: rgba(212, 161, 58, .18);
+  --th-gold-border-soft: rgba(212, 161, 58, .3);
+  --th-drag-glow: rgba(212, 161, 58, .35);
+  --th-flash-glow: rgba(212, 161, 58, .65);
+  --th-drag-border: rgba(212, 161, 58, .45);
+
+  /* white fills / tracks */
+  --th-fill-1: rgba(255, 255, 255, .03);
+  --th-fill-2: rgba(255, 255, 255, .05);
+  --th-fill-3: rgba(255, 255, 255, .07);
+  --th-fill-4: rgba(255, 255, 255, .1);
+  --th-fill-5: rgba(255, 255, 255, .16);
+  --th-track: rgba(255, 255, 255, .08);
+  --th-track-hi: rgba(255, 255, 255, .22);
+
+  /* high contrast */
+  --th-hc-accent: #FFD76A;
+  --th-hc-bg: #000000;
+  --th-hc-fg: #FFFFFF;
+  --th-hc-border-w: 2px;
+
+  /* dark media stage background (image/gallery/PDF page-render stages) */
+  --th-stage-bg: #030E2B;
+
+  /* paper (PDF / doc / slide page mocks) */
+  --th-paper-1: #F2EDE1;
+  --th-paper-2: #E9E4D8;
+  --th-paper-3: #DED6C0;
+  --th-paper-4: #CFC7B2;
+  --th-paper-5: #B9AE93;
+
+  /* rendered-web-page light island (deliberately NOT theme-inverted) */
+  --th-webpage-bg: #FBF7EE;
+  --th-webpage-line: #E8E0CE;
+  --th-webpage-line2: #DCD2BC;
+  --th-webpage-ink: #1A2233;
+  --th-webpage-muted: #445068;
+  --th-webpage-link: #2A4B8F;
+  --th-webpage-accent: #16295C;
+
+  /* misc */
+  --th-error-lite: #E36775;
+  --th-offline-line: rgba(118, 130, 158, .14);
+  --th-offline-badge: rgba(118, 130, 158, .6);
+  --th-wave-unplayed: rgba(199, 206, 219, .25);
+  --th-grid-line: rgba(199, 206, 219, .05);
+  --th-scroll-thumb: rgba(212, 161, 58, .35);
+  --th-scroll-hover: rgba(212, 161, 58, .6);
+  --th-tile-info: rgba(143, 184, 255, .15);
+  --th-tile-success: rgba(34, 197, 94, .15);
+  --th-tile-purple: rgba(199, 146, 234, .15);
+  --th-tile-red: rgba(239, 68, 68, .15);
+  --th-tile-gold: rgba(212, 161, 58, .15);
+  --th-tile-mist: rgba(157, 168, 191, .15);
+  --th-tile-neutral: rgba(255, 255, 255, .06);
+}
+
+/* ============================================================================
+   MOTION VOCABULARY — every entrance/exit in Thuraya is one of these.
+   ========================================================================== */
+@keyframes th-streak { 0% { transform: translateX(-160px) scaleX(2.6); opacity: 0; filter: blur(8px); } 55% { opacity: 1; } 100% { transform: none; opacity: 1; filter: none; } }
+/* D13: RTL mirror — meteors enter from the inline-start (right) in RTL */
+@keyframes th-streak-rtl { 0% { transform: translateX(160px) scaleX(2.6); opacity: 0; filter: blur(8px); } 55% { opacity: 1; } 100% { transform: none; opacity: 1; filter: none; } }
+@keyframes th-settle { from { transform: translateY(16px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes th-skyrot { from { transform: rotate(5deg) scale(1.14); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes th-collapse { 0% { transform: none; opacity: 1; } 70% { transform: scale(.06); opacity: .9; filter: brightness(3); } 100% { transform: scale(.02); opacity: 0; } }
+@keyframes th-floatA { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+@keyframes th-floatB { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+@keyframes th-floatC { from { transform: translateY(2px); } to { transform: translateY(-14px); } }
+@keyframes th-dash { to { stroke-dashoffset: -28; } }
+@keyframes th-breathe { from { opacity: .55; } to { opacity: 1; } }
+@keyframes th-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes th-glowred { from { box-shadow: 0 0 18px rgba(200, 30, 60, .22), 0 0 0 1px rgba(200, 30, 60, .45); } to { box-shadow: 0 0 42px rgba(200, 30, 60, .5), 0 0 0 1px rgba(200, 30, 60, .7); } }
+@keyframes th-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================================
+   NUMERAL RULE (normative): Arabic-Indic digits (٠١٢٣) in Arabic UI copy; Western
+   digits ONLY inside --th-mono technical strings (hashes, code, file sizes, units).
+   Never mix within one phrase. Implemented in src/lib/numerals.ts.
+   ============================================================================
+
+   EARCONS — the sound vocabulary of a hands-free OS (single source of truth; audio
+   files live in public/assets/sfx/ when produced). Character: soft struck-glass +
+   shimmer, never beeps.
+   ┌ wake        "ya Thuraya" detected     rising two-note shimmer          320ms  -14LUFS
+   ├ confirm     tier 1–2 action done      single warm glass tap            180ms  -18LUFS
+   ├ undo-open   tier 2 undo window        gentle downward arpeggio         420ms  -18LUFS
+   ├ warn        tier 3 dialog opens       low bowed swell, minor 2nd       600ms  -12LUFS
+   ├ critical    tier 4 dialog opens       warn + sub pulse, repeats /4s    800ms  -10LUFS
+   ├ error       failure / offline         cracked-glass damp thud          260ms  -14LUFS
+   └ collapse    star closes               reverse shimmer down to a point  320ms  -20LUFS
+   Reduced-audio mode: only wake / warn / critical remain, at -6dB.
+   ============================================================================ */
+
+/* Reduced-motion kill-switch — pairs with the sky engine's single-frame freeze. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
