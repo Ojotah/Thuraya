@@ -345,8 +345,23 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
           },
           deps,
         );
-      } catch (err) {
-        sendEvent("turn", "error", { message: err instanceof Error ? err.message : String(err) });
+      } catch (err: any) {
+        let msg = err instanceof Error ? err.message : String(err);
+        if (err && typeof err === "object" && "responseBody" in err && typeof err.responseBody === "string") {
+          try {
+            const parsed = JSON.parse(err.responseBody);
+            if (Array.isArray(parsed) && parsed[0]?.error?.message) {
+              msg = parsed[0].error.message;
+            } else if (parsed.error?.message) {
+              msg = parsed.error.message;
+            } else {
+              msg = err.responseBody;
+            }
+          } catch {
+            msg = err.responseBody;
+          }
+        }
+        sendEvent("turn", "error", { message: msg });
       }
     });
   });

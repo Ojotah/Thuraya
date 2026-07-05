@@ -137,7 +137,11 @@ export default function ChatStar(): React.ReactElement {
               fontSize: "var(--text-body-sm)",
             }}
           >
-            <span style={{ flex: 1 }}>{t("chat.error")}</span>
+            <span style={{ flex: 1 }}>
+              {turnError?.includes("429") || turnError?.toLowerCase().includes("quota") || turnError?.toLowerCase().includes("too many requests")
+                ? t("chat.quotaError") 
+                : turnError || t("chat.error")}
+            </span>
             <Button variant="secondary" size="s" onClick={() => sendChat(messages.at(-1)?.role === "user" ? messages.at(-1)!.text : "")}>
               {t("chat.retry")}
             </Button>

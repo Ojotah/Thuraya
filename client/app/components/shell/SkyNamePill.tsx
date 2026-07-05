@@ -23,9 +23,9 @@ export function SkyNamePill({ skyName, skyIndex, starCount }: { skyName: string;
         zIndex: 70,
       }}
     >
-      <span style={{ color: "var(--th-gold)", fontSize: "13px" }}>✦</span>
-      <span style={{ fontSize: "var(--text-body-sm)", fontWeight: "var(--weight-semibold)" }}>{skyName}</span>
-      <span className="th-overline" style={{ fontSize: "10.5px" }}>
+      <span style={{ color: "var(--th-gold)", fontSize: "18px", animation: "th-breathe 1.5s alternate infinite ease-in-out" }}>✦</span>
+      <span style={{ fontSize: "var(--text-body)", fontWeight: "var(--weight-bold)" }}>{skyName}</span>
+      <span className="th-overline" style={{ fontSize: "12px" }}>
         {`SKY-0${skyIndex} · ${num(starCount)} ✦`}
       </span>
     </div>

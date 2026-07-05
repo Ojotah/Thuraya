@@ -75,6 +75,7 @@
   "chat.attachedFile": "Attached file",
   "chat.empty": "Start a conversation — type or speak.",
   "chat.error": "The request could not be completed.",
+  "chat.quotaError": "API Quota Exceeded (429). Please wait a moment or check your API key limits.",
   "chat.offline": "Not connected to the daemon yet — start it with npm run dev:daemon, then reconnect.",
   "chat.placeholder": "Ask Thuraya… or say: ya Thuraya",
   "chat.retry": "Retry",

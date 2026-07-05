@@ -95,6 +95,7 @@ interface WsContextValue {
   pushNotice: (text: string, tier?: string) => void;
   dismissNotice: (id: string) => void;
   dismissStarEvent: (seq: number) => void;
+  clearTurnError: () => void;
   clearMessages: () => void;
   wsUrl: string;
   setWsUrl: (u: string) => void;
@@ -360,7 +361,8 @@ export function WsProvider({ children }: { children: ReactNode }) {
       pushNotice,
       dismissNotice,
       dismissStarEvent,
-      clearMessages,
+      clearTurnError: () => setTurnError(null),
+      clearMessages: () => setMessages([]),
       wsUrl,
       setWsUrl,
       token,

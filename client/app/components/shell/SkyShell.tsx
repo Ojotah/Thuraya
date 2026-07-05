@@ -76,17 +76,29 @@ const KIND_META: Record<StarKind, { role: string; w: number; h: number; icon: Ic
 
 export function SkyShell(): React.ReactElement {
   const { t, num, setLang, lang } = useI18n();
-  const { skies, skyId, initialStars, switchSky, createSky, deleteSky, turnActive, turnError, starEvents, sendChat, status } = useWs();
+  const { 
+    status, skies, skyId, createSky, deleteSky, switchSky, turnActive, 
+    sendChat, turnError, clearTurnError, starEvents, initialStars 
+  } = useWs();
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frame, setFrame] = useState({ w: 1200, h: 800 });
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [overview, setOverview] = useState(false);
+
+  const [closingError, setClosingError] = useState(false);
+  const handleCloseError = useCallback(() => {
+    setClosingError(true);
+    setTimeout(() => {
+      clearTurnError();
+      setClosingError(false);
+    }, 200);
+  }, [clearTurnError]);
+  const [hud, setHud] = useState(false);
+  const flareRef = useRef<ActingFlareHandle | null>(null);
   const topZ = useRef(100);
 
   const [stars, setStars] = useState<StarState[]>([]);
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [overview, setOverview] = useState(false);
-  const [hud, setHud] = useState(false);
-  const flareRef = useRef<ActingFlareHandle | null>(null);
 
   // Derive overview skies from the real ws skies
   const overviewSkies: OverviewSky[] = skies.map((s) => ({
@@ -280,13 +292,13 @@ export function SkyShell(): React.ReactElement {
     <div ref={frameRef} data-parallax-frame style={{ position: "relative", minBlockSize: "100vh", inlineSize: "100%", overflow: "clip", background: "var(--th-bg-sky)", userSelect: "none" }}>
       <SkyCanvas density={1.4} bloom style={{ position: "fixed", inset: 0, zIndex: 0 }} />
 
-      <header style={{ position: "sticky", top: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)", padding: "var(--space-3) var(--space-6)", background: "var(--th-scrim-2)", backdropFilter: "blur(var(--glass-blur))", borderBlockEnd: "1px solid var(--th-border)", flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+      <header style={{ position: "fixed", top: 0, insetInline: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)", padding: "var(--space-6)", pointerEvents: "none", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", pointerEvents: "auto", padding: "0 var(--space-4)", borderRadius: "var(--radius-full)", blockSize: "64px" }}>
           <span style={{ color: "var(--th-gold)" }}>✦</span>
           <span className="th-gold-text" style={{ fontFamily: "var(--th-display)", fontSize: "var(--text-title)", fontWeight: "var(--weight-semibold)" }}>{t("shell.wordmark")}</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", pointerEvents: "auto", padding: "0 var(--space-2)", borderRadius: "var(--radius-full)", blockSize: "64px" }}>
           <SkySwitcher tabs={skies} value={skyId ?? ""} onChange={switchSky} />
           <Button variant="ghost" size="icon" title={t("shell.newSky")} aria-label={t("shell.newSky")} onClick={createSky}><Icon name="plus" size={16} /></Button>
           {skies.length > 1 && (
@@ -297,18 +309,72 @@ export function SkyShell(): React.ReactElement {
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", position: "relative" }}>
-          {/* Phase 1: the "+ create-a-star menu" is retired — the MODEL decides which star to
-              open from the request; stars arrive as validated star-lifecycle events. */}
-          <Button variant="ghost" size="s" onClick={demoAct}><Icon name="focus" size={14} />{t("shell.taskRunning")}</Button>
-          <Button variant="ghost" size="s" onClick={() => setOverview((s) => !s)}>{t("shell.overview")}</Button>
-          <Button variant={lang === "ar" ? "secondary" : "ghost"} size="s" onClick={() => setLang("ar")}>{t("shell.langAr")}</Button>
-          <Button variant={lang === "en" ? "secondary" : "ghost"} size="s" onClick={() => setLang("en")}>{t("shell.langEn")}</Button>
-          <span style={{ inlineSize: "34px", blockSize: "34px" }}><Pleiades state={turnError ? "error" : turnActive ? "thinking" : "idle"} scale={1} /></span>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", position: "relative", pointerEvents: "auto", padding: "0 var(--space-4)", borderRadius: "var(--radius-full)", blockSize: "64px" }}>
+            <Button variant="ghost" size="s" onClick={demoAct}><Icon name="focus" size={14} />{t("shell.taskRunning")}</Button>
+            <Button variant="ghost" size="s" onClick={() => setOverview((s) => !s)}>{t("shell.overview")}</Button>
+            <Button variant={lang === "ar" ? "secondary" : "ghost"} size="s" onClick={() => setLang("ar")}>{t("shell.langAr")}</Button>
+            <Button variant={lang === "en" ? "secondary" : "ghost"} size="s" onClick={() => setLang("en")}>{t("shell.langEn")}</Button>
+          </div>
+          <div style={{ pointerEvents: "auto", position: "relative" }}>
+            <div style={{ cursor: "pointer" }}>
+              <span style={{ inlineSize: "100px", blockSize: "100px", display: "block" }}>
+                <Pleiades state={turnError ? "error" : turnActive ? "thinking" : "idle"} scale={1} />
+              </span>
+            </div>
+            {turnError && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  right: 0,
+                  marginTop: "var(--space-3)",
+                  background: "var(--th-scrim-3)",
+                  backdropFilter: "blur(24px)",
+                  color: "var(--th-error)",
+                  padding: "var(--space-4)",
+                  borderRadius: "24px",
+                  boxShadow: "var(--shadow-xl), 0 0 40px rgba(255, 0, 0, 0.15)",
+                  width: "max-content",
+                  maxWidth: "400px",
+                  fontSize: "var(--text-body-sm)",
+                  zIndex: 100,
+                  lineHeight: 1.5,
+                  border: "1px solid rgba(255, 50, 50, 0.4)",
+                  transformOrigin: "calc(100% - 50px) -10px",
+                  animation: closingError 
+                    ? "th-collapse 0.2s ease-in forwards" 
+                    : "th-collapse 0.2s ease-out reverse forwards, th-breathe 1.5s 0.2s alternate infinite ease-in-out"
+                }}
+              >
+                {/* Speech bubble arrow/pin */}
+                <div style={{ 
+                  position: "absolute", 
+                  top: "-6px", 
+                  right: "44px", 
+                  width: "12px", 
+                  height: "12px", 
+                  background: "var(--th-scrim-3)", 
+                  backdropFilter: "blur(24px)",
+                  borderTop: "1px solid rgba(255, 50, 50, 0.4)", 
+                  borderLeft: "1px solid rgba(255, 50, 50, 0.4)", 
+                  transform: "rotate(45deg)", 
+                  zIndex: -1,
+                  opacity: closingError ? 0 : 1,
+                  transition: "opacity 0.2s"
+                }} />
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-4)" }}>
+                  <span style={{ whiteSpace: "pre-wrap", fontWeight: "var(--weight-medium)" }}>{turnError}</span>
+                  <button onClick={handleCloseError} style={{ background: "rgba(255, 50, 50, 0.2)", borderRadius: "var(--radius-full)", width: "24px", height: "24px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(255, 50, 50, 0.4)", color: "var(--th-error)", cursor: "pointer", flexShrink: 0, transition: "background 0.2s" }}>✕</button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      <main key={skyId} className="th-enter-skyrot" style={{ position: "relative", zIndex: 1, minBlockSize: "calc(100vh - 64px)" }}>
+      <main key={skyId} className="th-enter-skyrot" style={{ position: "relative", zIndex: 1, minBlockSize: "100vh" }}>
         <ConstellationLayer stars={starPoints} links={links} activeId={draggingId} frameW={frame.w} frameH={frame.h} style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }} />
 
         {openStars.length === 0 ? (
@@ -319,7 +385,13 @@ export function SkyShell(): React.ReactElement {
             onLightFirstStar={() => sendChat(lang === "ar" ? "أضيئي أول نجمة" : "Light the first star")}
             disabled={status !== "open"}
             busy={turnActive}
-            hint={status !== "open" ? t("chat.offline") : undefined}
+            hint={
+              status !== "open" 
+                ? t("chat.offline") 
+                : turnError 
+                  ? (turnError.includes("429") || turnError.toLowerCase().includes("quota") || turnError.toLowerCase().includes("too many requests") ? t("chat.quotaError") : turnError)
+                  : undefined
+            }
           />
         ) : (
           openStars.map((s) => (
