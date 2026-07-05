@@ -147,7 +147,7 @@ function decide(model: string, messages: OAIMessage[]) {
     return completion(model, toolCallMessage("system_info", { verbose: false }), "tool_calls");
   }
 
-  // Manual/browser-testing hook ONLY (used by scripts/dev-p4-daemon.ts + a human in the
+  // Manual/browser-testing hook ONLY (used by scripts/dev-daemon.ts + a human in the
   // client UI to exercise the real confirm round trip against a destructive tool without a
   // live reasoning model): "TRIGGER_DELETE_FILE:<path>" -> call delete_file(path).
   const deleteMatch = userText.match(/TRIGGER_DELETE_FILE:(\S+)/);

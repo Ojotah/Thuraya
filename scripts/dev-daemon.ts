@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { startMockProvider } from "./mock-provider.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-process.env.THURAYA_CONFIG = resolve(here, "..", "config", "demo.provider-a.json");
+process.env.THURAYA_CONFIG = process.env.THURAYA_CONFIG ?? resolve(here, "..", "config", "demo.provider-a.json");
 process.env.THURAYA_PORT = process.env.THURAYA_PORT ?? "8888";
 process.env.THURAYA_TRANSPORT_TOKEN = process.env.THURAYA_TRANSPORT_TOKEN ?? "dev-pairing-token";
 // A human clicking through the UI is much slower than an automated test — give confirmations

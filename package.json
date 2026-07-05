@@ -15,7 +15,7 @@
   "scripts": {
     "build:types": "node --import tsx scripts/gen-types.ts",
     "skeleton": "node --import tsx scripts/skeleton.ts",
-    "demo:gemini": ". ./.env.local 2>/dev/null; node --import tsx scripts/test-gemini.ts",
+    "demo:gemini": ". ./.env.local 2>/dev/null; node --import tsx scripts/demo-gemini.ts",
     "verify": "npm run verify:foundation && npm run verify:p1",
     "verify:p1": "node --import tsx scripts/verify-p1.ts",
     "verify:foundation": "node --import tsx scripts/verify-f0.ts && node --import tsx scripts/verify-f1.ts && node --import tsx scripts/verify-f2.ts && node --import tsx scripts/verify-f3.ts && node --import tsx scripts/verify-f4.ts && node --import tsx scripts/verify-f5.ts && node --import tsx scripts/verify-f6.ts && node --import tsx scripts/verify-phases.ts",
@@ -27,7 +27,7 @@
     "verify:f5": "node --import tsx scripts/verify-f5.ts",
     "verify:f6": "node --import tsx scripts/verify-f6.ts",
     "verify:phases": "node --import tsx scripts/verify-phases.ts",
-    "dev:daemon": "node --import tsx scripts/dev-p4-daemon.ts",
+    "dev:daemon": "node --import tsx scripts/dev-daemon.ts",
     "test": "npm run verify",
     "typecheck": "tsc -p shared && tsc -p daemon && tsc -p client && tsc -p scripts"
   },

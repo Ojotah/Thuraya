@@ -1,6 +1,6 @@
 // Real-model smoke test: run the ACTUAL daemon spine (buildRuntime -> WS -> client ask)
 // against a live model from config/real.gemini.json — no mock providers.
-//   Usage:  source .env.local && node --import tsx scripts/test-gemini.ts ["your prompt"]
+//   Usage:  source .env.local && node --import tsx scripts/demo-gemini.ts ["your prompt"]
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRuntime, startWsServer } from "../daemon/src/daemon.ts";
@@ -36,5 +36,5 @@ async function main() {
   console.log("\n\x1b[32m✓ real-model round-trip complete.\x1b[0m");
 }
 
-const guard = setTimeout(() => { console.error("test-gemini timed out after 90s."); process.exit(1); }, 90_000);
-main().then(() => { clearTimeout(guard); process.exit(0); }).catch((e) => { clearTimeout(guard); console.error("\x1b[31mtest-gemini FAILED:\x1b[0m", e); process.exit(1); });
+const guard = setTimeout(() => { console.error("demo-gemini timed out after 90s."); process.exit(1); }, 90_000);
+main().then(() => { clearTimeout(guard); process.exit(0); }).catch((e) => { clearTimeout(guard); console.error("\x1b[31mdemo-gemini FAILED:\x1b[0m", e); process.exit(1); });
