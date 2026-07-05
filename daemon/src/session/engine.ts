@@ -122,6 +122,7 @@ export class SkyEngine {
   }
 
   deleteSky(id: string): void {
+    this.db.prepare("DELETE FROM stars WHERE sky_id = ?").run(id);
     this.db.prepare("DELETE FROM messages WHERE session_id = ?").run(id);
     this.db.prepare("DELETE FROM sessions WHERE id = ?").run(id);
   }

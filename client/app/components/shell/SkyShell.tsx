@@ -17,13 +17,13 @@ import { SkyCanvas, Pleiades } from "../../../src/lib/sky/react.tsx";
 import { type StarName } from "../../../src/lib/starNames.ts";
 import { StarWindow, type StarGeometry, type StarDepth, type SnapLine } from "./StarWindow.tsx";
 import { ConstellationLayer, type StarPoint } from "./ConstellationLayer.tsx";
-import { SkySwitcher, type SkyTab } from "./SkySwitcher.tsx";
+import { SkySwitcher } from "./SkySwitcher.tsx";
 import { Overview, type OverviewSky } from "./Overview.tsx";
 import { EmptySky } from "./EmptySky.tsx";
 import { DormantChips, type DormantStar } from "./DormantChips.tsx";
 import { ActingFlare, type ActingFlareHandle } from "./ActingFlare.tsx";
 import { Hud } from "./Hud.tsx";
-import { SkyNamePill } from "./SkyNamePill.tsx";
+// Remove SkyNamePill import
 import ChatStar from "../chat/ChatStar.tsx";
 import { Gauges } from "../widgets/Gauges.tsx";
 import { VisualizationView } from "../widgets/VisualizationView.tsx";
@@ -76,25 +76,28 @@ const KIND_META: Record<StarKind, { role: string; w: number; h: number; icon: Ic
 
 export function SkyShell(): React.ReactElement {
   const { t, num, setLang, lang } = useI18n();
-  const { skyId, resumed, historyLength, turnActive, turnError, starEvents, sendChat, status } = useWs();
+  const { skies, skyId, initialStars, switchSky, createSky, deleteSky, turnActive, turnError, starEvents, sendChat, status } = useWs();
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frame, setFrame] = useState({ w: 1200, h: 800 });
-  const topZ = useRef(10);
-  const skyCounter = useRef(3);
+  const topZ = useRef(100);
 
-  const [skies, setSkies] = useState<SkyTab[]>([
-    { id: "a", label: "SKY-01" },
-    { id: "b", label: "SKY-02" },
-    { id: "c", label: "SKY-03" },
-  ]);
-  const [activeSky, setActiveSky] = useState("a");
-  // The sky STARTS EMPTY (Phase 1 pivot): stars are born only from model-driven star events.
   const [stars, setStars] = useState<StarState[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overview, setOverview] = useState(false);
   const [hud, setHud] = useState(false);
   const flareRef = useRef<ActingFlareHandle | null>(null);
+
+  // Derive overview skies from the real ws skies
+  const overviewSkies: OverviewSky[] = skies.map((s) => ({
+    id: s.id,
+    name: s.label,
+    starCount: stars.filter((st) => st.skyId === s.id && !st.hidden).length,
+    active: s.id === skyId,
+    taskRunning: false, // P2+
+  }));
+
+  const activeSkyLabel = skies.find((s) => s.id === skyId)?.label ?? "SKY";
 
   useEffect(() => {
     const el = frameRef.current;
@@ -110,6 +113,35 @@ export function SkyShell(): React.ReactElement {
     measure();
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    // When initialStars arrives from a sky switch, reset the UI state.
+    const restored: StarState[] = initialStars.map((st, i) => {
+      const rec = st as any;
+      const meta = KIND_META[rec.kind as StarKind] || KIND_META["widget"];
+      const x = Math.min(80 + i * 40, Math.max(40, frame.w - meta.w - 40));
+      const y = Math.min(90 + i * 34, Math.max(40, frame.h - 120));
+      const depth: StarDepth = ((i % 3) + 1) as StarDepth;
+      return {
+        uid: rec.id,
+        kind: rec.kind,
+        name: rec.name,
+        role: meta.role,
+        title: rec.title,
+        payload: rec.payload,
+        geometry: { x, y, w: meta.w, h: meta.h },
+        depth,
+        z: ++topZ.current,
+        skyId: rec.skyId,
+        reopenToken: 1,
+        closing: false,
+        hidden: rec.state === "closed" || rec.state === "collapsed", // Phase 1: close-for-a-while
+        flashing: false,
+      };
+    });
+    // Filter out stars that belong to other skies, though the backend shouldn't send them
+    setStars(restored.filter(s => s.skyId === skyId));
+  }, [initialStars, skyId, frame.w, frame.h]);
 
   // ── mutations ──────────────────────────────────────────────────────────────
   const raise = useCallback((uid: string) => {
@@ -144,7 +176,7 @@ export function SkyShell(): React.ReactElement {
       if (ev.action === "open") {
         setStars((xs) => {
           if (xs.some((s) => s.uid === ev.starId)) return xs;
-          const inSky = xs.filter((s) => s.skyId === activeSky && !s.hidden);
+          const inSky = xs.filter((s) => s.skyId === skyId && !s.hidden);
           const n = inSky.length;
           const meta = KIND_META[ev.kind];
           const x = Math.min(80 + n * 40, Math.max(40, frame.w - meta.w - 40));
@@ -154,7 +186,7 @@ export function SkyShell(): React.ReactElement {
             uid: ev.starId, kind: ev.kind, name: ev.name, role: meta.role,
             title: ev.title, payload: (ev.payload as Record<string, unknown> | null) ?? null,
             geometry: { x, y, w: meta.w, h: meta.h }, depth, z: ++topZ.current,
-            skyId: activeSky, reopenToken: 1, closing: false, hidden: false, flashing: true,
+            skyId: skyId ?? "a", reopenToken: 1, closing: false, hidden: false, flashing: true,
           }];
         });
         setTimeout(() => setStars((xs) => xs.map((s) => (s.uid === ev.starId ? { ...s, flashing: false } : s))), 900);
@@ -176,27 +208,10 @@ export function SkyShell(): React.ReactElement {
           : s)));
       }
     }
-  }, [starEvents, activeSky, frame.w, frame.h]);
-
-  const createSky = useCallback(() => {
-    skyCounter.current += 1;
-    const id = `sky-${skyCounter.current}`;
-    const label = `SKY-${String(skyCounter.current).padStart(2, "0")}`;
-    setSkies((s) => [...s, { id, label }]);
-    setActiveSky(id);
-  }, []);
-  const deleteSky = useCallback((id: string) => {
-    setSkies((s) => {
-      if (s.length <= 1) return s; // never delete the last sky
-      const remaining = s.filter((x) => x.id !== id);
-      setStars((xs) => xs.filter((st) => st.skyId !== id));
-      setActiveSky((cur) => (cur === id ? remaining[0].id : cur));
-      return remaining;
-    });
-  }, []);
+  }, [starEvents, skyId, frame.w, frame.h]);
 
   // ── derived, scoped to the active sky ────────────────────────────────────────
-  const skyStars = stars.filter((s) => s.skyId === activeSky);
+  const skyStars = stars.filter((s) => s.skyId === skyId);
   const openStars = skyStars.filter((s) => !s.hidden);
   const dormant: DormantStar[] = skyStars.filter((s) => s.hidden).map((s) => ({ id: s.uid, name: s.name }));
 
@@ -236,14 +251,6 @@ export function SkyShell(): React.ReactElement {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const overviewSkies: OverviewSky[] = skies.map((sk) => ({
-    id: sk.id,
-    name: sk.label,
-    starCount: stars.filter((s) => s.skyId === sk.id && !s.hidden).length,
-    active: sk.id === activeSky,
-    taskRunning: false,
-  }));
-
   function renderStarBody(s: StarState): React.ReactElement {
     switch (s.kind) {
       case "chat": return <ChatStar />;
@@ -277,14 +284,16 @@ export function SkyShell(): React.ReactElement {
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
           <span style={{ color: "var(--th-gold)" }}>✦</span>
           <span className="th-gold-text" style={{ fontFamily: "var(--th-display)", fontSize: "var(--text-title)", fontWeight: "var(--weight-semibold)" }}>{t("shell.wordmark")}</span>
-          <SkyNamePill skyName={skies.find((s) => s.id === activeSky)?.label ?? "SKY"} skyIndex={skies.findIndex((s) => s.id === activeSky) + 1} starCount={openStars.length} />
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-          <SkySwitcher tabs={skies} value={activeSky} onChange={setActiveSky} />
+          <SkySwitcher tabs={skies} value={skyId ?? ""} onChange={switchSky} />
           <Button variant="ghost" size="icon" title={t("shell.newSky")} aria-label={t("shell.newSky")} onClick={createSky}><Icon name="plus" size={16} /></Button>
           {skies.length > 1 && (
-            <Button variant="ghost" size="icon" title={t("files.delete")} aria-label={t("files.delete")} onClick={() => deleteSky(activeSky)}><Icon name="trash-2" size={15} /></Button>
+            <Button variant="ghost" size="icon" title={t("overview.title")} aria-label={t("overview.title")} onClick={() => setOverview(true)}><Icon name="grid" size={16} /></Button>
+          )}
+          {skies.length > 1 && (
+            <Button variant="ghost" size="icon" title={t("files.delete")} aria-label={t("files.delete")} onClick={() => { if (skyId) deleteSky(skyId); }}><Icon name="trash-2" size={15} /></Button>
           )}
         </div>
 
@@ -299,14 +308,8 @@ export function SkyShell(): React.ReactElement {
         </div>
       </header>
 
-      <main key={activeSky} className="th-enter-skyrot" style={{ position: "relative", zIndex: 1, minBlockSize: "calc(100vh - 64px)" }}>
+      <main key={skyId} className="th-enter-skyrot" style={{ position: "relative", zIndex: 1, minBlockSize: "calc(100vh - 64px)" }}>
         <ConstellationLayer stars={starPoints} links={links} activeId={draggingId} frameW={frame.w} frameH={frame.h} style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }} />
-
-        {resumed && historyLength > 0 && (
-          <div style={{ position: "absolute", insetInlineStart: "50%", top: "var(--space-4)", transform: "translateX(-50%)", zIndex: 40 }}>
-            <span className="th-overline" style={{ background: "var(--th-glass-chip)", padding: "var(--space-1) var(--space-3)", borderRadius: "var(--radius-full)", border: "1px solid var(--th-border)" }}>{t("historyRestored", { count: num(historyLength) })}</span>
-          </div>
-        )}
 
         {openStars.length === 0 ? (
           // The empty sky asks the ASSISTANT to light the first star (the model decides which).
@@ -334,7 +337,7 @@ export function SkyShell(): React.ReactElement {
       {overview && (
         <div style={{ position: "fixed", inset: 0, zIndex: 70, background: "var(--th-scrim-4)", backdropFilter: "blur(6px)", display: "grid", placeItems: "center", padding: "var(--space-8)" }} onClick={() => setOverview(false)}>
           <div onClick={(e) => e.stopPropagation()} style={{ inlineSize: "min(100%, 900px)" }}>
-            <Overview skies={overviewSkies} onEnter={(id) => { setActiveSky(id); setOverview(false); }} onDelete={skies.length > 1 ? deleteSky : undefined} onCreate={createSky} />
+            <Overview skies={overviewSkies} onEnter={(id) => { switchSky(id); setOverview(false); }} onDelete={skies.length > 1 ? deleteSky : undefined} onCreate={createSky} />
           </div>
         </div>
       )}

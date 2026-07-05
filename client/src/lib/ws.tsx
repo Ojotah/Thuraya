@@ -82,6 +82,8 @@ interface WsContextValue {
   resumed: boolean;
   historyLength: number;
   peers: PeerInfo[];
+  skies: { id: string; label: string }[];
+  initialStars: Record<string, unknown>[];
   messages: ChatEntry[];
   pendingConfirm: ConfirmRequest | null;
   sensorLog: SensorLogEntry[];
@@ -92,11 +94,16 @@ interface WsContextValue {
   notices: Notice[];
   pushNotice: (text: string, tier?: string) => void;
   dismissNotice: (id: string) => void;
+  dismissStarEvent: (seq: number) => void;
+  clearMessages: () => void;
   wsUrl: string;
   setWsUrl: (u: string) => void;
   token: string;
   setToken: (t: string) => void;
   sendChat: (text: string) => void;
+  switchSky: (id: string) => void;
+  createSky: () => void;
+  deleteSky: (id: string) => void;
   respondConfirm: (requestId: string, confirmed: boolean, confidence: number, passphrase?: string) => void;
   sendSensorSample: (sensor: string, sample: unknown) => void;
   reportFidelity: (mode: string, tier: string) => void;
@@ -118,6 +125,8 @@ export function WsProvider({ children }: { children: ReactNode }) {
   const [resumed, setResumed] = useState(false);
   const [historyLength, setHistoryLength] = useState(0);
   const [peers, setPeers] = useState<PeerInfo[]>([]);
+  const [skies, setSkies] = useState<{ id: string; label: string }[]>([]);
+  const [initialStars, setInitialStars] = useState<Record<string, unknown>[]>([]);
   const [messages, setMessages] = useState<ChatEntry[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmRequest | null>(null);
   const [sensorLog, setSensorLog] = useState<SensorLogEntry[]>([]);
@@ -132,8 +141,8 @@ export function WsProvider({ children }: { children: ReactNode }) {
 
   const wsRef = useRef<WebSocket | null>(null);
   const listenersRef = useRef(new Set<(frame: Record<string, unknown>) => void>());
-  const skyIdRef = useRef<string | null>(null); // avoids stale-closure skyId inside the onmessage handler
-  const intentionalCloseRef = useRef(false); // suppress auto-reconnect on unmount / url change
+  const skyIdRef = useRef<string | null>(null); 
+  const intentionalCloseRef = useRef(false); 
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backoffRef = useRef(0);
   const noticeSeqRef = useRef(0);
@@ -144,12 +153,11 @@ export function WsProvider({ children }: { children: ReactNode }) {
     setNotices((ns) => [...ns.slice(-49), { id, text, tier, ts: Date.now() }]);
   };
   const dismissNotice = (id: string) => setNotices((ns) => ns.filter((n) => n.id !== id));
+  const dismissStarEvent = (seq: number) => setStarEvents((es) => es.filter((e) => e.seq !== seq));
+  const clearMessages = () => setMessages([]);
 
   useEffect(() => {
     setWsUrlState(window.localStorage.getItem("thuraya.wsUrl") || DEFAULT_WS_URL);
-    // Token precedence: a stored/paired token → an env-provided token → on localhost, the dev
-    // pairing token so the app works out of the box against `npm run dev:daemon`. In production
-    // (non-localhost) it stays empty and the user pairs explicitly (§10.2).
     const envToken = (typeof process !== "undefined" && process.env.NEXT_PUBLIC_THURAYA_TOKEN) || "";
     const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
     setTokenState(window.localStorage.getItem("thuraya.token") || envToken || (isLocal ? "dev-pairing-token" : ""));
@@ -177,7 +185,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
     wsRef.current = ws;
 
     ws.onopen = () => {
-      backoffRef.current = 0; // reset backoff on a successful connection
+      backoffRef.current = 0; 
       ws.send(
         JSON.stringify({
           type: "hello",
@@ -210,6 +218,9 @@ export function WsProvider({ children }: { children: ReactNode }) {
         setResumed(!!payload.resumed);
         setHistoryLength((payload.historyLength as number) ?? 0);
         setPeers((payload.peers as PeerInfo[]) ?? []);
+        const backendSkies = (payload.skies as { id: string; created_at: string }[]) ?? [];
+        setSkies(backendSkies.map((s, i) => ({ id: s.id, label: `SKY-${String(i + 1).padStart(2, "0")}` })));
+        setInitialStars((payload.stars as Record<string, unknown>[]) ?? []);
         const history = (payload.history as { role: string; content: string }[]) ?? [];
         setMessages(
           history
@@ -231,7 +242,6 @@ export function WsProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (channel === "turn") {
-        // Phase 1: the model lit/evolved/closed a star — the sky shell applies it.
         if (eventKind === "star" && payload.starEvent) {
           setStarEvents((es) => [...es.slice(-99), { seq: starSeqRef.current++, event: payload.starEvent as StarEvent, ts: Date.now() }]);
           return;
@@ -240,7 +250,6 @@ export function WsProvider({ children }: { children: ReactNode }) {
           const ts = Date.now();
           if (payload.toolResult !== undefined) {
             setTurnEvents((es) => [...es, { kind: "tool", toolResult: payload.toolResult, visualization: payload.visualization, ts }]);
-            // Low-tier/read tool results surface as passive notices (§8 audit feed).
             const tr = payload.toolResult as { display?: { kind?: string }; summary?: string } | undefined;
             if (tr && (tr.display?.kind === "text" || tr.display?.kind === "none") && tr.summary) {
               pushNotice(tr.summary, "read");
@@ -266,12 +275,11 @@ export function WsProvider({ children }: { children: ReactNode }) {
 
     ws.onclose = (ev) => {
       if (ev.code === 4001) {
-        setStatus("auth-failed"); // terminal — shows the token row, no auto-reconnect
+        setStatus("auth-failed"); 
         return;
       }
       setStatus("closed");
       if (intentionalClose) return;
-      // capped exponential backoff: 0.5s → 1 → 2 → 4 → 8 → 15s (max)
       const attempt = backoffRef.current++;
       const delay = Math.min(15000, 500 * 2 ** attempt);
       reconnectTimerRef.current = setTimeout(() => setReconnectNonce((n) => n + 1), delay);
@@ -298,8 +306,25 @@ export function WsProvider({ children }: { children: ReactNode }) {
     sendRaw({ type: "chat", text, modality: "text", skyId: skyIdRef.current });
   };
 
+  const switchSky = (id: string) => {
+    setTurnEvents([]);
+    setTurnError(null);
+    setTurnActive(false);
+    sendRaw({ type: "switch-sky", skyId: id });
+  };
+
+  const createSky = () => {
+    setTurnEvents([]);
+    setTurnError(null);
+    setTurnActive(false);
+    sendRaw({ type: "create-sky" });
+  };
+
+  const deleteSky = (id: string) => {
+    sendRaw({ type: "delete-sky", skyId: id });
+  };
+
   const respondConfirm = (requestId: string, confirmed: boolean, confidence: number, passphrase?: string) => {
-    // passphrase is only sent for tier-4 (requiresPassphrase); the field already exists on the wire.
     sendRaw({ type: "confirm-response", requestId, confirmed, confidence, ...(passphrase ? { passphrase } : {}) });
     setPendingConfirm(null);
   };
@@ -322,6 +347,8 @@ export function WsProvider({ children }: { children: ReactNode }) {
       resumed,
       historyLength,
       peers,
+      skies,
+      initialStars,
       messages,
       pendingConfirm,
       sensorLog,
@@ -332,11 +359,16 @@ export function WsProvider({ children }: { children: ReactNode }) {
       notices,
       pushNotice,
       dismissNotice,
+      dismissStarEvent,
+      clearMessages,
       wsUrl,
       setWsUrl,
       token,
       setToken,
       sendChat,
+      switchSky,
+      createSky,
+      deleteSky,
       respondConfirm,
       sendSensorSample,
       reportFidelity,
@@ -344,7 +376,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       onFrame,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, messages, pendingConfirm, sensorLog, turnEvents, starEvents, turnError, turnActive, notices, wsUrl, token],
+    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, skies, initialStars, messages, pendingConfirm, sensorLog, turnEvents, starEvents, turnError, turnActive, notices, wsUrl, token],
   );
 
   return <WsContext.Provider value={value}>{children}</WsContext.Provider>;

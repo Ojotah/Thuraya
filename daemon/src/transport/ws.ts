@@ -36,9 +36,12 @@ function armTerminalRouting(): void {
   });
 }
 
+import { type StarEngine } from "../stars/engine.ts";
+
 export interface P4TransportOptions {
   hub: ConnectionHub;
   skyEngine: SkyEngine;
+  starEngine?: StarEngine;
   deviceStore: DeviceStore;
   /** Require every hello's `token` to match `authToken`. Default true. */
   requireAuth?: boolean;
@@ -161,7 +164,9 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
           .filter((d) => d.deviceId !== deviceId)
           .map((d) => ({ deviceId: d.deviceId, deviceClass: d.deviceClass }));
 
-        sendEvent("session", "update", { deviceId, skyId, resumed, historyLength: history.length, history, peers });
+        const skies = p4.skyEngine.listSkies();
+        const stars = p4.starEngine?.list(skyId) ?? [];
+        sendEvent("session", "update", { deviceId, skyId, resumed, historyLength: history.length, history, peers, skies, stars });
         sendEvent("profile", "update", { deviceId, deviceClass, sensors, profile: profileFor(deviceClass) });
         log(
           `[transport] hello: device=${deviceId} class=${deviceClass} sky=${skyId} resumed=${resumed} ` +
@@ -257,6 +262,68 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
           ownedSessions.delete(msg.sessionId);
         }
         return;
+      }
+
+      // ── P4: sky switching and management (Phase 1) ──────────────────────────────────
+      if (p4 && deviceId) {
+        if (msg.type === "switch-sky" && msg.skyId) {
+          if (msg.skyId === skyId) return; // already there
+          
+          const found = p4.skyEngine.resumeSky(msg.skyId);
+          if (found) {
+            skyId = found.id;
+            const existing = p4.hub.get(deviceId);
+            p4.hub.register({ deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], skyId, ws, connectedAt: new Date().toISOString() });
+            p4.deviceStore.upsert({ id: deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], lastSkyId: skyId });
+            
+            const history = p4.skyEngine.getContext(skyId);
+            const skies = p4.skyEngine.listSkies();
+            const stars = p4.starEngine?.list(skyId) ?? [];
+            sendEvent("session", "update", { deviceId, skyId, resumed: true, historyLength: history.length, history, peers: [], skies, stars });
+          } else {
+            // Just broadcast the new sky list to this device (so its UI can update)
+            const history = p4.skyEngine.getContext(skyId!);
+            const skies = p4.skyEngine.listSkies();
+            const stars = p4.starEngine?.list(skyId!) ?? [];
+            sendEvent("session", "update", { deviceId, skyId: skyId!, resumed: true, historyLength: history.length, history, peers: [], skies, stars });
+          }
+          return;
+        }
+
+        if (msg.type === "create-sky") {
+          const sky = p4.skyEngine.createSky({ deviceId });
+          skyId = sky.id;
+          const existing = p4.hub.get(deviceId);
+          p4.hub.register({ deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], skyId, ws, connectedAt: new Date().toISOString() });
+          p4.deviceStore.upsert({ id: deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], lastSkyId: skyId });
+
+          const history = p4.skyEngine.getContext(skyId);
+          const skies = p4.skyEngine.listSkies();
+          const stars = p4.starEngine?.list(skyId) ?? [];
+          sendEvent("session", "update", { deviceId, skyId, resumed: false, historyLength: history.length, history, peers: [], skies, stars });
+          return;
+        }
+
+        if (msg.type === "delete-sky" && msg.skyId) {
+          p4.skyEngine.deleteSky(msg.skyId);
+          if (skyId === msg.skyId) {
+            const { sky, resumed } = p4.skyEngine.resumeOrCreateSky({ deviceId });
+            skyId = sky.id;
+            const existing = p4.hub.get(deviceId);
+            p4.hub.register({ deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], skyId, ws, connectedAt: new Date().toISOString() });
+            p4.deviceStore.upsert({ id: deviceId, deviceClass: existing?.deviceClass ?? "other-desktop", sensors: existing?.sensors ?? [], lastSkyId: skyId });
+            const history = p4.skyEngine.getContext(skyId);
+            const skies = p4.skyEngine.listSkies();
+            const stars = p4.starEngine?.list(skyId) ?? [];
+            sendEvent("session", "update", { deviceId, skyId, resumed, historyLength: history.length, history, peers: [], skies, stars });
+          } else {
+            const history = p4.skyEngine.getContext(skyId!);
+            const skies = p4.skyEngine.listSkies();
+            const stars = p4.starEngine?.list(skyId!) ?? [];
+            sendEvent("session", "update", { deviceId, skyId: skyId!, resumed: true, historyLength: history.length, history, peers: [], skies, stars });
+          }
+          return;
+        }
       }
 
       // ── chat (both legacy and P4 mode) ──────────────────────────────────────────

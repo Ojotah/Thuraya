@@ -39,6 +39,7 @@ async function main() {
   const wss = startWsServer(runtime.deps, PORT, resolved.host, {
     hub,
     skyEngine: runtime.skyEngine,
+    starEngine: runtime.starEngine,
     deviceStore: runtime.deviceStore,
     requireAuth,
     authToken,
