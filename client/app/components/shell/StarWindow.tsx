@@ -5,7 +5,7 @@
 // per living-sky.md §3 + design-system.md §2.5. Physics constants come straight from tokens
 // (--th-drag-*): lift 1.04/tilt 1.5deg while held, release glide = velocity×6 clamped ±90px,
 // spring settle 480ms, clamp [4,frame-star-4]x[4,frame-60], 48px snap to a constellation line.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { StarName } from "../../../src/lib/starNames.ts";
 
 export type StarDepth = 1 | 2 | 3; // 1 = far, 2 = mid, 3 = near
@@ -23,6 +23,9 @@ const DRAG_SETTLE_MS = 480;
 const DRAG_INERTIA = 6;
 const DRAG_GLIDE_CLAMP = 90;
 const SNAP_RADIUS = 48;
+const MIN_W = 200;
+const MIN_H = 180;
+const RESIZE_HANDLE_SIZE = 16;
 
 const FLOAT_ANIM: Record<StarDepth, string> = {
   3: "th-floatA 7s ease-in-out infinite alternate",
@@ -111,6 +114,8 @@ export function StarWindow({
   onClose: (id: string) => void;
   children?: ReactNode;
 }): React.ReactElement {
+  const [resizing, setResizing] = useState(false);
+  const resizeRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ offX: number; offY: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number } | null>(null);
   const geoRef = useRef(geometry);
@@ -178,6 +183,48 @@ export function StarWindow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging, frameW, frameH, id]);
 
+  // ── resize ─────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!resizing) return;
+
+    const onPointerMove = (ev: PointerEvent) => {
+      const r = resizeRef.current;
+      if (!r) return;
+      const newW = clamp(r.startW + (ev.clientX - r.startX), MIN_W, frameW - geoRef.current.x - 4);
+      const newH = clamp(r.startH + (ev.clientY - r.startY), MIN_H, frameH - geoRef.current.y - 4);
+      onMove(id, { ...geoRef.current, w: newW, h: newH });
+    };
+
+    const onPointerUp = () => {
+      setResizing(false);
+      resizeRef.current = null;
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resizing, frameW, frameH, id]);
+
+  const startResize = useCallback((ev: React.PointerEvent) => {
+    ev.stopPropagation();
+    ev.preventDefault();
+    onRaise?.(id);
+    resizeRef.current = {
+      startX: ev.clientX,
+      startY: ev.clientY,
+      startW: geoRef.current.w,
+      startH: geoRef.current.h,
+    };
+    setResizing(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
   const startDrag = (ev: React.PointerEvent) => {
     if (ev.button !== 0 && ev.pointerType === "mouse") return;
     // Any pointerdown on the star brings it to front — including clicks on its controls.
@@ -186,7 +233,7 @@ export function StarWindow({
     // interactive control (inputs, buttons, links, role-based widgets, or opt-out nodes).
     if (bare) {
       const el = ev.target as HTMLElement;
-      if (el.closest("input,textarea,select,button,a,[role='button'],[role='switch'],[role='tab'],[role='menuitem'],[data-no-drag]")) return;
+      if (el.closest("input,textarea,select,button,a,[role='button'],[role='switch'],[role='tab'],[role='menuitem'],[data-no-drag],[data-resize-handle]")) return;
     }
     dragRef.current = {
       offX: ev.clientX - geoRef.current.x,
@@ -214,15 +261,16 @@ export function StarWindow({
   const transform = dragging ? `scale(${DRAG_LIFT_SCALE}) rotate(${DRAG_TILT_DEG}deg)` : depth === 1 ? "scale(.94)" : "none";
   // Position uses PHYSICAL left/top — the sky is a coordinate canvas, not flowed content, so a
   // star must not mirror when the UI direction flips (that was the RTL "inverted drag" bug).
-  const transition = dragging
+  const transition = dragging || resizing
     ? "none"
-    : `left ${DRAG_SETTLE_MS}ms var(--th-spring), top ${DRAG_SETTLE_MS}ms var(--th-spring), box-shadow var(--th-med) var(--th-expo), border-color var(--th-med) var(--th-expo)`;
+    : `left ${DRAG_SETTLE_MS}ms var(--th-spring), top ${DRAG_SETTLE_MS}ms var(--th-spring), inline-size ${DRAG_SETTLE_MS}ms var(--th-spring), block-size ${DRAG_SETTLE_MS}ms var(--th-spring), box-shadow var(--th-med) var(--th-expo), border-color var(--th-med) var(--th-expo)`;
 
   const style: CSSProperties = {
     position: "absolute",
     left: geometry.x,
     top: geometry.y,
     inlineSize: geometry.w,
+    blockSize: geometry.h,
     zIndex,
     borderRadius: bare ? undefined : "var(--radius-lg)",
     background: bare ? "transparent" : DEPTH_GLASS[depth],
@@ -241,7 +289,36 @@ export function StarWindow({
     userSelect: "none",
     cursor: bare ? (dragging ? "grabbing" : "grab") : undefined,
     touchAction: bare ? "none" : undefined,
+    overflow: "hidden",
   };
+
+  const resizeHandle = (
+    <div
+      data-resize-handle
+      data-no-drag
+      onPointerDown={startResize}
+      style={{
+        position: "absolute",
+        insetBlockEnd: 0,
+        insetInlineEnd: 0,
+        inlineSize: RESIZE_HANDLE_SIZE,
+        blockSize: RESIZE_HANDLE_SIZE,
+        cursor: "nwse-resize",
+        zIndex: 3,
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "flex-end",
+        padding: "2px",
+        touchAction: "none",
+      }}
+    >
+      <svg width="10" height="10" viewBox="0 0 10 10" style={{ opacity: 0.45 }}>
+        <line x1="9" y1="1" x2="1" y2="9" stroke="var(--th-gold)" strokeWidth="1.2" />
+        <line x1="9" y1="4" x2="4" y2="9" stroke="var(--th-gold)" strokeWidth="1.2" />
+        <line x1="9" y1="7" x2="7" y2="9" stroke="var(--th-gold)" strokeWidth="1.2" />
+      </svg>
+    </div>
+  );
 
   // Bare: the child is a complete star; StarWindow only positions/drags/animates it. A small
   // floating control-dots cluster keeps hide/close reachable without a second header.
@@ -253,7 +330,11 @@ export function StarWindow({
           <span title="close" data-no-drag onPointerDown={(e) => e.stopPropagation()} onClick={() => onClose(id)} className="th-star-close-dot" style={{ inlineSize: "10px", blockSize: "10px", borderRadius: "50%", background: "rgba(239,68,68,.7)", cursor: "pointer", display: "inline-block" }} />
         </div>
         {children}
-        <style>{`.th-star-close-dot:hover { box-shadow: 0 0 8px rgba(239,68,68,.9); }`}</style>
+        {resizeHandle}
+        <style>{`
+          .th-star-close-dot:hover { box-shadow: 0 0 8px rgba(239,68,68,.9); }
+          [data-resize-handle]:hover svg { opacity: 0.8 !important; }
+        `}</style>
       </div>
     );
   }
@@ -263,7 +344,7 @@ export function StarWindow({
       key={`${id}-r${reopenToken}`}
       data-depth={depth}
       data-star={id}
-      style={style}
+      style={{ ...style, display: "flex", flexDirection: "column" }}
     >
       <div
         onPointerDown={startDrag}
@@ -305,11 +386,13 @@ export function StarWindow({
       {hasImage && imageSrc ? (
         <img src={imageSrc} alt="" draggable={false} style={{ display: "block", inlineSize: "100%", blockSize: "150px", objectFit: "cover", pointerEvents: "none" }} />
       ) : null}
-      <div style={{ padding: "var(--space-3) var(--space-4)", fontSize: "var(--text-body-sm)", lineHeight: "1.8", color: "var(--th-mist)" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", padding: "var(--space-3) var(--space-4)", fontSize: "var(--text-body-sm)", lineHeight: "1.8", color: "var(--th-mist)" }}>
         {children}
       </div>
+      {resizeHandle}
       <style>{`
         .th-star-close-dot:hover { box-shadow: 0 0 8px rgba(239,68,68,.9); }
+        [data-resize-handle]:hover svg { opacity: 0.8 !important; }
         [data-fidelity="low"] [data-star] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; background: var(--surface-card) !important; opacity: 1 !important; transform: none !important; }
       `}</style>
     </div>

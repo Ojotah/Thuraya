@@ -147,6 +147,8 @@ class SkyEngine {
   };
 
   private drawAll(t: number, reduced: boolean): void {
+    // Re-read the DPR each pass: browser zoom / moving the window across monitors changes it.
+    this.dpr = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : this.dpr;
     for (const it of this.items.values()) {
       const cv = it.cv;
       if (!cv.isConnected) continue;
@@ -156,8 +158,13 @@ class SkyEngine {
       if (!visible && it._drawn) continue;
       const w = Math.round(rect.width), h = Math.round(rect.height);
       const dpr = this.dpr;
-      if (cv.width !== w * dpr || cv.height !== h * dpr) {
-        cv.width = w * dpr; cv.height = h * dpr; it.stars = null;
+      // Compare against ROUNDED backing sizes: canvas.width truncates to an integer, so with a
+      // fractional DPR (display scaling / browser zoom) `cv.width !== w * dpr` was true every
+      // frame — resizing the canvas and re-rolling the whole starfield 60+ times a second (the
+      // "stars swim fast" bug on scaled displays).
+      const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+      if (cv.width !== bw || cv.height !== bh) {
+        cv.width = bw; cv.height = bh; it.stars = null;
       }
       const density = this.readDensity(cv);
       if (density !== it.density) { it.density = density; it.stars = null; }

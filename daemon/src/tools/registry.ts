@@ -8,6 +8,17 @@ import { isRawShellTool } from "../permission/tiers.ts";
 
 export type Tier = ToolResult["tier"];
 
+/**
+ * Ambient per-call context (Phase 1, additive). The AMBIENT facts a tool may need — which sky
+ * the turn belongs to, which modality formed it — passed by the security engine alongside the
+ * model-authored args. Never model-controlled: the model cannot address another sky, because
+ * skyId comes from the turn, not from tool arguments (the sky-isolation boundary).
+ */
+export interface ToolContext {
+  skyId: string | null;
+  modality: ToolResult["modality"];
+}
+
 export interface Tool extends ToolDef {
   /** Static, declared tier by blast radius (§8). May be raised per-call by resolveTier(). */
   tier: Tier;
@@ -29,8 +40,11 @@ export interface Tool extends ToolDef {
    * so nothing is ever run `curl | bash`-blind. Falls back to a generic summary if absent.
    */
   confirmSummary?(args: unknown): string;
-  /** Returns the structured `content` object for the tool-result envelope. */
-  execute(args: unknown): Promise<Record<string, unknown>>;
+  /**
+   * Returns the structured `content` object for the tool-result envelope. `ctx` (Phase 1,
+   * additive + optional) carries ambient turn facts; tools that don't need it ignore it.
+   */
+  execute(args: unknown, ctx?: ToolContext): Promise<Record<string, unknown>>;
 }
 
 export class ToolRegistry {

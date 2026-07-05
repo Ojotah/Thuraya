@@ -95,6 +95,23 @@ function initSchema(db: DatabaseSync): void {
       updated_at  TEXT NOT NULL
     );
 
+    -- Stars (Phase 1 star-lifecycle contract). One row per star instance, scoped to its sky —
+    -- the sky is the isolation unit: no query in the turn path ever reads across skies.
+    CREATE TABLE IF NOT EXISTS stars (
+      id           TEXT PRIMARY KEY,
+      sky_id       TEXT NOT NULL REFERENCES sessions(id),
+      kind         TEXT NOT NULL,          -- frozen star-kind catalog (star-event.schema.json)
+      name_latin   TEXT NOT NULL,          -- instance name, assigned at birth, stable for life
+      name_arabic  TEXT NOT NULL,
+      title        TEXT,
+      state        TEXT NOT NULL,          -- open | closed | collapsed
+      revision     INTEGER NOT NULL,
+      payload_json TEXT,                   -- structured data, NO markup (contract invariant)
+      created_at   TEXT NOT NULL,
+      updated_at   TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_stars_sky ON stars(sky_id);
+
     -- Per-device capability + profile record (§10.1, §18.4). Upserted on every "hello".
     CREATE TABLE IF NOT EXISTS devices (
       id            TEXT PRIMARY KEY,

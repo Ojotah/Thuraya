@@ -262,11 +262,13 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
       // ── chat (both legacy and P4 mode) ──────────────────────────────────────────
       if (msg.type !== "chat" || typeof msg.text !== "string") return;
 
+      // Persistence moved into runTurn (Phase 1 context feedback): when deps carry a session
+      // engine, the orchestrator itself loads sky history into the model call and appends the
+      // user/assistant turns — every transport gets context feedback for free, exactly once.
       const turnSkyId = p4 ? (msg.skyId ?? skyId) : null;
-      if (p4 && turnSkyId) p4.skyEngine.appendMessage(turnSkyId, "user", msg.text);
 
       try {
-        const result = await runTurn(
+        await runTurn(
           {
             text: msg.text,
             modality: msg.modality ?? "text",
@@ -276,7 +278,6 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
           },
           deps,
         );
-        if (p4 && turnSkyId) p4.skyEngine.appendMessage(turnSkyId, "assistant", result.finalText);
       } catch (err) {
         sendEvent("turn", "error", { message: err instanceof Error ? err.message : String(err) });
       }

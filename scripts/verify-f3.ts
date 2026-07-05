@@ -1,3 +1,6 @@
+// FOUNDATION SUITE (renamed from verify-p3.ts). "Phase" numbers below use the SUPERSEDED
+// pre-2026-07 P0–P16 numbering; under THURAYA-PLAN.md's 7-phase plan these are foundation
+// checks that must stay green. The new plan's per-phase harnesses live in verify-p1..p7.ts.
 // Phase 3 acceptance-criteria harness (§17.1 P3 row). Exits non-zero on any failure.
 // Every criterion is demonstrated with live output; real vs. simulated is always logged.
 //

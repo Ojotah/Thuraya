@@ -3,3 +3,4 @@
 // runtime validation can never drift.
 export * from "./types.gen.ts";
 export * from "./validate.ts";
+export * from "./stars.ts";

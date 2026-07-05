@@ -1,0 +1,145 @@
+{
+  "model": {
+    "chat": "gemini/gemini-2.5-flash",
+    "vision": "same",
+    "local": "ollama/llama3.1"
+  },
+  "permissions": {
+    "confirmDestructive": true,
+    "requirePassphraseForSystem": true,
+    "systemPassphraseEnv": "THURAYA_SYSTEM_PASSPHRASE",
+    "confirmConfidenceThreshold": 0.85
+  },
+  "cost": {
+    "budgetPerSky": null,
+    "budgetPerDay": null,
+    "gateAboveTokens": 20000,
+    "autoCheapen": true
+  },
+  "sensors": {
+    "camera": "on-demand",
+    "mic": "on",
+    "cloudVision": false
+  },
+  "interaction": {
+    "wakeWord": "ya thuraya",
+    "defaultMode": "push-to-talk",
+    "tts": true
+  },
+  "fidelity": {
+    "mode": "auto",
+    "overrides": {}
+  },
+  "language": {
+    "primary": "ar",
+    "enabled": [
+      "ar",
+      "en"
+    ],
+    "numerals": "auto"
+  },
+  "transport": {
+    "bind": "tailscale0",
+    "publicPort": null
+  },
+  "models": {
+    "registry": [
+      {
+        "id": "gemini/gemini-2.5-flash",
+        "free": true,
+        "costPerToken": 0,
+        "latencyClass": "low",
+        "contextSize": 1000000,
+        "vision": true,
+        "streaming": true,
+        "toolReliability": "medium"
+      },
+      {
+        "id": "gemini/gemini-2.5-flash-lite",
+        "free": true,
+        "costPerToken": 0,
+        "latencyClass": "low",
+        "contextSize": 1000000,
+        "vision": true,
+        "streaming": true,
+        "toolReliability": "medium"
+      },
+      {
+        "id": "anthropic/claude-3-5-sonnet-latest",
+        "free": false,
+        "costPerToken": 1.5e-05,
+        "latencyClass": "medium",
+        "contextSize": 200000,
+        "vision": true,
+        "streaming": true,
+        "toolReliability": "high"
+      },
+      {
+        "id": "ollama/llama3.1",
+        "free": true,
+        "costPerToken": 0,
+        "latencyClass": "medium",
+        "contextSize": 128000,
+        "vision": false,
+        "streaming": true,
+        "toolReliability": "medium"
+      }
+    ],
+    "routing": {
+      "mode": "pinned",
+      "pinned": "gemini/gemini-2.5-flash",
+      "neverAutoEscalate": true
+    }
+  },
+  "providers": {
+    "gemini": {
+      "kind": "openai-compatible",
+      "name": "gemini",
+      "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "apiKeyEnv": "GEMINI_API_KEY"
+    },
+    "anthropic": {
+      "kind": "anthropic",
+      "apiKeyEnv": "ANTHROPIC_API_KEY"
+    },
+    "ollama": {
+      "kind": "openai-compatible",
+      "name": "ollama",
+      "baseURL": "http://127.0.0.1:11434/v1"
+    }
+  },
+  "capabilities": {
+    "gemini/gemini-2.5-flash-lite": {
+      "vision": true,
+      "streaming": true,
+      "toolReliability": "medium",
+      "costPerToken": 0,
+      "latencyClass": "low",
+      "contextSize": 1000000
+    },
+    "anthropic/claude-3-5-sonnet-latest": {
+      "vision": true,
+      "streaming": true,
+      "toolReliability": "high",
+      "costPerToken": 1.5e-05,
+      "latencyClass": "medium",
+      "contextSize": 200000
+    },
+    "ollama/llama3.1": {
+      "vision": false,
+      "streaming": true,
+      "toolReliability": "medium",
+      "costPerToken": 0,
+      "latencyClass": "medium",
+      "contextSize": 128000
+    },
+    "gemini/gemini-2.5-flash": {
+      "vision": true,
+      "streaming": true,
+      "toolReliability": "medium",
+      "costPerToken": 0,
+      "latencyClass": "low",
+      "contextSize": 1000000
+    }
+  }
+}

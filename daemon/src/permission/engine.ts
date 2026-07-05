@@ -226,7 +226,9 @@ export class SecurityEngine {
     confidence: number | null,
   ): Promise<GuardResult> {
     try {
-      const content = await tool.execute(call.args);
+      // Ambient context rides beside the model-authored args (Phase 1): skyId comes from the
+      // TURN, never from the model, so a tool can never be addressed across the sky boundary.
+      const content = await tool.execute(call.args, { skyId: ctx.skyId ?? null, modality: ctx.modality });
       this.audit.record({
         sessionId: ctx.skyId ?? null,
         tool: tool.name,

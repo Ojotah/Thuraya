@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thuraya.local/schemas/star-event.schema.json",
+  "title": "StarEvent",
+  "description": "The star-lifecycle contract (THURAYA-PLAN.md Phase 1). A validated, model-driven representation of a star's birth, evolution, close-for-a-while, and collapse-into-the-sky. The model declares INTENT AND DATA ONLY (via the star tools); the daemon's StarEngine derives these events deterministically and the client renders/animates them. The model never authors markup: `payload` is structured data rendered by the frozen widget library. Frozen contract — extend additively only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "skyId", "starId", "action", "kind", "name", "title", "state", "revision", "payload", "reason", "ts"],
+  "properties": {
+    "contract": {
+      "type": "string",
+      "const": "star-lifecycle/1",
+      "description": "Contract version tag. Bump only with a new schema version."
+    },
+    "skyId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The sky (isolated workspace) this star belongs to. Stars never cross skies."
+    },
+    "starId": {
+      "type": "string",
+      "pattern": "^st-[a-z0-9][a-z0-9-]*$",
+      "description": "Stable star identity, assigned by the StarEngine at birth (never by the model)."
+    },
+    "action": {
+      "type": "string",
+      "enum": ["open", "update", "close", "collapse", "reopen"],
+      "description": "The lifecycle transition this event represents: open (birth from the Pleiades), update (the star evolves), close (collapses to a lingering closed star), collapse (transforms back into a sky star), reopen (a closed/collapsed star re-expands)."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["status", "plan", "research", "chat", "files", "terminal", "web", "memory", "settings", "media", "note", "widget"],
+      "description": "The frozen star-kind catalog the model may open (see shared/src/stars.ts for the kind registry + the single star-name ↔ kind mapping)."
+    },
+    "name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["latin", "arabic"],
+      "description": "This star instance's astronomical name (Arabic-primary + Latin), assigned once by the StarEngine at birth and stable for the star's lifetime.",
+      "properties": {
+        "latin": { "type": "string", "minLength": 1 },
+        "arabic": { "type": "string", "minLength": 1 }
+      }
+    },
+    "title": {
+      "type": ["string", "null"],
+      "maxLength": 120,
+      "description": "Short plain-text display title from the model (data, not markup)."
+    },
+    "state": {
+      "type": "string",
+      "enum": ["open", "closed", "collapsed"],
+      "description": "The star's state AFTER this event: open (expanded glass window), closed (lingering dormant marker the user can bring back), collapsed (transformed back into a star in the sky)."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic per-star revision; bumps on every lifecycle event."
+    },
+    "payload": {
+      "type": ["object", "null"],
+      "description": "Kind-specific structured data. NO markup, ever — the client renders payloads through the frozen widget/star library, exactly like the visualization envelope (§11.5)."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "maxLength": 300,
+      "description": "The model's short plain-text rationale for the transition (display-only data)."
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -52,11 +52,83 @@ function completion(model: string, message: object, finish: string) {
   };
 }
 
+/**
+ * Read the star ids the daemon fed back in the SYSTEM message's sky-context block (Phase 1).
+ * The mock can only address a star if the daemon really fed the sky state back into the model
+ * call — which is exactly what verify:p1 uses this to prove.
+ */
+function starIdsFromContext(messages: OAIMessage[]): Array<{ id: string; kind: string; state: string }> {
+  const system = textOf(messages.find((m) => m.role === "system")?.content ?? "");
+  const out: Array<{ id: string; kind: string; state: string }> = [];
+  for (const m of system.matchAll(/- starId=(st-[a-z0-9]+) kind=(\w+) state=(\w+)/g)) {
+    out.push({ id: m[1], kind: m[2], state: m[3] });
+  }
+  return out;
+}
+
 function decide(model: string, messages: OAIMessage[]) {
   const images = countImages(messages);
   const hasToolResult = messages.some((m) => m.role === "tool");
   const sawCorrection = messages.some((m) => m.role === "user" && textOf(m.content).includes(CORRECTION_MARKER));
   const userText = textOf([...messages].reverse().find((m) => m.role === "user")?.content ?? "");
+
+  // ── Phase 1: deterministic star-lifecycle scenarios (the model lights the stars) ──
+  // Trigger phrases are specific enough that no pre-Phase-1 harness prompt matches them.
+  // Keyed on the last NON-correction user message: with sky history fed back (Phase 1),
+  // earlier requests are also user messages, and a corrective retry appends one more.
+  const lastRealUser = textOf(
+    [...messages].reverse().find((m) => m.role === "user" && !textOf(m.content).includes(CORRECTION_MARKER))?.content ?? "",
+  );
+  // The empty-sky CTA ("Light the first star" / "أضيئي أول نجمة"): the MODEL decides — it
+  // lights a chat star so the conversation has a home. Mirrors what a live model does.
+  if (/light the first star|أضيئي أول نجمة/i.test(lastRealUser)) {
+    if (hasToolResult) {
+      return completion(model, { role: "assistant", content: "The first star is lit — speak or type, and I'll open what you need. ✦" }, "stop");
+    }
+    return completion(
+      model,
+      toolCallMessage("open_star", { kind: "chat", title: "Thuraya", reason: "the user asked to light the first star — a conversation star" }),
+      "tool_calls",
+    );
+  }
+
+  const starTrigger =
+    /\b(status star|plan star|update the plan|close the plan|collapse the plan|reopen the plan|STAR_BAD_KIND)\b/i.exec(lastRealUser)?.[0];
+  if (starTrigger) {
+    if (hasToolResult) {
+      return completion(model, { role: "assistant", content: `Star action complete (${starTrigger.toLowerCase()}).` }, "stop");
+    }
+    const t = starTrigger.toLowerCase();
+    const known = starIdsFromContext(messages);
+    const plan = known.find((s) => s.kind === "plan") ?? known[0];
+    if (t === "star_bad_kind") {
+      // INVALID on purpose: "disco-ball" is not in the frozen star-kind catalog. The
+      // reliability wrapper must reject this against open_star's schema and re-prompt;
+      // after the correction turn we emit a valid call.
+      if (!sawCorrection) return completion(model, toolCallMessage("open_star", { kind: "disco-ball", title: "Nope" }), "tool_calls");
+      return completion(model, toolCallMessage("open_star", { kind: "widget", title: "Recovered widget", reason: "corrected after schema rejection" }), "tool_calls");
+    }
+    if (t === "status star") {
+      return completion(model, toolCallMessage("open_star", { kind: "status", title: "System status", payload: { widget: "vitals" }, reason: "user asked for system status" }), "tool_calls");
+    }
+    if (t === "plan star") {
+      return completion(model, toolCallMessage("open_star", { kind: "plan", title: "Weekend plan", payload: { steps: ["book tickets"], done: 0 }, reason: "user wants to plan" }), "tool_calls");
+    }
+    if (t === "update the plan" && plan) {
+      return completion(model, toolCallMessage("update_star", { starId: plan.id, payload: { steps: ["book tickets", "pack bags"], done: 1 }, reason: "plan evolved" }), "tool_calls");
+    }
+    if (t === "close the plan" && plan) {
+      return completion(model, toolCallMessage("close_star", { starId: plan.id, reason: "user finished planning" }), "tool_calls");
+    }
+    if (t === "collapse the plan" && plan) {
+      return completion(model, toolCallMessage("collapse_star", { starId: plan.id, reason: "no longer needed this session" }), "tool_calls");
+    }
+    if (t === "reopen the plan" && plan) {
+      return completion(model, toolCallMessage("reopen_star", { starId: plan.id, reason: "user wants it back" }), "tool_calls");
+    }
+    // A star was addressed but the sky context contains none — say so (proves isolation).
+    return completion(model, { role: "assistant", content: "NO_STAR_IN_CONTEXT: this sky has no such star." }, "stop");
+  }
 
   // Vision path: image present, no tools in flight -> describe it (proves send(images) works offline).
   if (images > 0 && !hasToolResult) {
@@ -84,6 +156,15 @@ function decide(model: string, messages: OAIMessage[]) {
   }
   if (deleteMatch && hasToolResult) {
     return completion(model, { role: "assistant", content: `[${model}] delete_file call completed.` }, "stop");
+  }
+
+  // Deterministic hook for the Phase 1 taint-marker check: read a file (an untrusted source).
+  const readMatch = userText.match(/TRIGGER_READ_FILE:(\S+)/);
+  if (readMatch && !hasToolResult) {
+    return completion(model, toolCallMessage("read_file", { path: readMatch[1] }), "tool_calls");
+  }
+  if (readMatch && hasToolResult) {
+    return completion(model, { role: "assistant", content: `[${model}] read_file call completed.` }, "stop");
   }
 
   // Normal models: first turn calls BOTH a Node tool (echo) and a Python MCP tool

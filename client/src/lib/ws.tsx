@@ -3,6 +3,7 @@
 // sensor-stream + raw-frame passthrough (for the WebRTC signaling panel).
 "use client";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { StarEvent } from "@thuraya/shared";
 import { detectDeviceClass, detectSensors, getOrCreateDeviceId, type DeviceClass } from "./device.ts";
 
 export type ShellProfile = "desktop-shell" | "other-desktop-shell" | "mobile-companion";
@@ -41,6 +42,17 @@ export interface TurnEvent {
   ts: number;
 }
 
+/**
+ * A star-lifecycle event received on the stream (Phase 1 contract). The MODEL decided this —
+ * the daemon validated it against the frozen star-event schema and the sky shell renders it.
+ * `seq` is a client-side monotonic id so consumers can apply each event exactly once.
+ */
+export interface StarEventEntry {
+  seq: number;
+  event: StarEvent;
+  ts: number;
+}
+
 /** A passive tier-1/read notice (feeds the notification center + tier-1 toasts). */
 export interface Notice {
   id: string;
@@ -74,6 +86,7 @@ interface WsContextValue {
   pendingConfirm: ConfirmRequest | null;
   sensorLog: SensorLogEntry[];
   turnEvents: TurnEvent[];
+  starEvents: StarEventEntry[];
   turnError: string | null;
   turnActive: boolean;
   notices: Notice[];
@@ -109,6 +122,8 @@ export function WsProvider({ children }: { children: ReactNode }) {
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmRequest | null>(null);
   const [sensorLog, setSensorLog] = useState<SensorLogEntry[]>([]);
   const [turnEvents, setTurnEvents] = useState<TurnEvent[]>([]);
+  const [starEvents, setStarEvents] = useState<StarEventEntry[]>([]);
+  const starSeqRef = useRef(0);
   const [turnError, setTurnError] = useState<string | null>(null);
   const [turnActive, setTurnActive] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
@@ -149,7 +164,6 @@ export function WsProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem("thuraya.token", t);
   };
 
-  // (re)connect whenever the URL or token changes, or a reconnect is scheduled.
   useEffect(() => {
     if (!wsUrl) return;
     const id = getOrCreateDeviceId();
@@ -157,7 +171,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
     setDeviceId(id);
     setDeviceClass(cls);
 
-    intentionalCloseRef.current = false;
+    let intentionalClose = false;
     setStatus("connecting");
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
@@ -217,6 +231,11 @@ export function WsProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (channel === "turn") {
+        // Phase 1: the model lit/evolved/closed a star — the sky shell applies it.
+        if (eventKind === "star" && payload.starEvent) {
+          setStarEvents((es) => [...es.slice(-99), { seq: starSeqRef.current++, event: payload.starEvent as StarEvent, ts: Date.now() }]);
+          return;
+        }
         if (eventKind === "update") {
           const ts = Date.now();
           if (payload.toolResult !== undefined) {
@@ -251,7 +270,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
         return;
       }
       setStatus("closed");
-      if (intentionalCloseRef.current) return;
+      if (intentionalClose) return;
       // capped exponential backoff: 0.5s → 1 → 2 → 4 → 8 → 15s (max)
       const attempt = backoffRef.current++;
       const delay = Math.min(15000, 500 * 2 ** attempt);
@@ -260,7 +279,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
     ws.onerror = () => setStatus("error");
 
     return () => {
-      intentionalCloseRef.current = true;
+      intentionalClose = true;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       ws.close();
     };
@@ -307,6 +326,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       pendingConfirm,
       sensorLog,
       turnEvents,
+      starEvents,
       turnError,
       turnActive,
       notices,
@@ -324,7 +344,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       onFrame,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, messages, pendingConfirm, sensorLog, turnEvents, turnError, turnActive, notices, wsUrl, token],
+    [status, deviceId, deviceClass, skyId, profile, resumed, historyLength, peers, messages, pendingConfirm, sensorLog, turnEvents, starEvents, turnError, turnActive, notices, wsUrl, token],
   );
 
   return <WsContext.Provider value={value}>{children}</WsContext.Provider>;

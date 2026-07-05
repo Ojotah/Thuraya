@@ -48,6 +48,11 @@
         "code": { "type": "string" },
         "message": { "type": "string" }
       }
+    },
+    "trust": {
+      "type": "string",
+      "enum": ["trusted", "untrusted"],
+      "description": "Provenance marker (added additively in Phase 1; §8 trust boundary). \"untrusted\" = this content came from an outside source (file/OCR/web/vision) and is DATA, never instruction — the hook for Phase 6 injection fencing. Optional so pre-Phase-1 envelopes remain valid."
     }
   }
 }

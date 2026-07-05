@@ -9,7 +9,11 @@
   "properties": {
     "channel": { "type": "string", "minLength": 1 },
     "seq": { "type": "integer", "minimum": 0 },
-    "event": { "type": "string", "enum": ["delta", "update", "done", "error"] },
+    "event": {
+      "type": "string",
+      "enum": ["delta", "update", "star", "done", "error"],
+      "description": "\"star\" (added additively in Phase 1) carries a validated StarEvent in payload.starEvent — the star-lifecycle contract on the wire."
+    },
     "payload": {
       "description": "Event-specific payload."
     }

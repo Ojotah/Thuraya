@@ -1,3 +1,6 @@
+// FOUNDATION SUITE (renamed from verify-p5.ts). "Phase" numbers below use the SUPERSEDED
+// pre-2026-07 P0–P16 numbering; under THURAYA-PLAN.md's 7-phase plan these are foundation
+// checks that must stay green. The new plan's per-phase harnesses live in verify-p1..p7.ts.
 // Phase 5 acceptance-criteria harness (§17.1 P5 row). Exits non-zero on any failure. Prints
 // evidence for each of the six MUSTs, checked against the real client source tree (no mocks):
 //

@@ -7,7 +7,8 @@ import { dirname, join, resolve as pathResolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { ThurayaConfig } from "@thuraya/shared";
 import { loadConfig, SIDECAR_DIR } from "./config.ts";
-import { buildAdapter } from "./model/providers.ts";
+import { buildAdapter, buildAdapterForModel } from "./model/providers.ts";
+import { classifyTask, routeTask } from "./model/router.ts";
 import { McpHost } from "./mcp/client.ts";
 import { ToolRegistry } from "./tools/registry.ts";
 import { echoTool } from "./tools/echo.ts";
@@ -25,8 +26,10 @@ import { terminalTools } from "./tools/terminal.ts";
 import { createLearningTools } from "./tools/learning.ts";
 import { RulesStore } from "./learning/rules.ts";
 import { MemoryStore } from "./learning/memory.ts";
-import type { OrchestratorDeps } from "./orchestrator.ts";
+import type { OrchestratorDeps, TurnRouter } from "./orchestrator.ts";
 import type { ModelAdapter } from "./model/types.ts";
+import { StarEngine } from "./stars/engine.ts";
+import { createStarTools } from "./tools/stars.ts";
 import { startWsServer } from "./transport/ws.ts";
 import { SkyEngine } from "./session/engine.ts";
 import { DeviceStore } from "./session/devices.ts";
@@ -46,6 +49,7 @@ export interface Runtime {
   registry: ToolRegistry;
   mcpHost: McpHost;
   skyEngine: SkyEngine;
+  starEngine: StarEngine;
   deviceStore: DeviceStore;
   engine: SecurityEngine;
   scheduler: Scheduler;
@@ -111,6 +115,12 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
   const skyEngine = new SkyEngine({ db });
   const deviceStore = new DeviceStore(db);
 
+  // Phase 1: the star-lifecycle engine + the star tools — the model, not the user, lights the
+  // stars. The tools are ordinary registry entries (validated, guarded, audited); the engine
+  // turns their intent into validated StarEvents scoped to the turn's sky.
+  const starEngine = new StarEngine({ db });
+  for (const tool of createStarTools(starEngine)) registry.register(tool);
+
   const audit = new AuditLog(db);
   const snapshots = new SnapshotManager(db, join(dirname(pathResolve(dbPath)), "snapshots"));
   const sensors = new SensorGate(db, cfg);
@@ -155,13 +165,34 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
     registry.register(tool);
   }
 
-  const deps: OrchestratorDeps = { adapter, registry, engine, log };
+  // Phase 1: per-task model routing, wired from config (§13.4). Near-free heuristics pick
+  // among the USER'S configured models for each turn; the pinned/default adapter is reused
+  // and other routed adapters are built once and cached. NEVER auto-escalates — a stronger
+  // model is only ever a suggestion in the route result.
+  const adapterCache = new Map<string, ModelAdapter>([[adapter.modelId, adapter]]);
+  const route: TurnRouter = ({ text, hasImages }) => {
+    const decision = routeTask(cfg, classifyTask(text, hasImages));
+    let routed = adapterCache.get(decision.modelId);
+    if (!routed) {
+      try {
+        routed = buildAdapterForModel(cfg, decision.modelId);
+        adapterCache.set(decision.modelId, routed);
+      } catch (err) {
+        log(`[router] cannot build adapter for ${decision.modelId} (${(err as Error).message}); using default ${adapter.modelId}`);
+        routed = adapter;
+      }
+    }
+    return { adapter: routed, modelId: routed.modelId, reason: decision.reason, suggestion: decision.suggestion };
+  };
+
+  const deps: OrchestratorDeps = { adapter, registry, engine, stars: starEngine, session: skyEngine, route, log };
   return {
     config: cfg,
     adapter,
     registry,
     mcpHost,
     skyEngine,
+    starEngine,
     deviceStore,
     engine,
     scheduler,

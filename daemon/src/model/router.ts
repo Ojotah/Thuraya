@@ -113,7 +113,13 @@ export function routeTask(config: ThurayaConfig, task: TaskClassification): Mode
     return { modelId: config.model.chat, reason: "no registry; using config.model.chat" };
   }
 
-  const ranked = [...profiles].sort((a, b) => score(b, task) - score(a, task));
+  // Tie-break: NEVER prefer a paid model over an equally-scoring free one (§13.4 / invariant
+  // "routing never auto-escalates" — reaching for the paid brain on a tie is silent escalation).
+  const ranked = [...profiles].sort((a, b) => {
+    const d = score(b, task) - score(a, task);
+    if (d !== 0) return d;
+    return Number(a.free ? 0 : 1) - Number(b.free ? 0 : 1);
+  });
   const best = ranked[0];
 
   // Check if a non-free/stronger model would be better — emit suggestion, don't act.

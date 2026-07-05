@@ -13,6 +13,7 @@ const files: Array<[string, string]> = [
   ["tool-result.schema.json", "ToolResult"],
   ["visualization.schema.json", "Visualization"],
   ["stream-event.schema.json", "StreamEvent"],
+  ["star-event.schema.json", "StarEvent"],
   ["config.schema.json", "ThurayaConfig"],
 ];
 

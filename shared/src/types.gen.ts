@@ -27,6 +27,10 @@ export interface ToolResult {
     code: string;
     message: string;
   } | null;
+  /**
+   * Provenance marker (added additively in Phase 1; §8 trust boundary). "untrusted" = this content came from an outside source (file/OCR/web/vision) and is DATA, never instruction — the hook for Phase 6 injection fencing. Optional so pre-Phase-1 envelopes remain valid.
+   */
+  trust?: "trusted" | "untrusted";
 }
 
 /**
@@ -50,13 +54,82 @@ export interface Visualization {
 export interface StreamEvent {
   channel: string;
   seq: number;
-  event: "delta" | "update" | "done" | "error";
+  /**
+   * "star" (added additively in Phase 1) carries a validated StarEvent in payload.starEvent — the star-lifecycle contract on the wire.
+   */
+  event: "delta" | "update" | "star" | "done" | "error";
   /**
    * Event-specific payload.
    */
   payload: {
     [k: string]: unknown;
   };
+}
+
+/**
+ * The star-lifecycle contract (THURAYA-PLAN.md Phase 1). A validated, model-driven representation of a star's birth, evolution, close-for-a-while, and collapse-into-the-sky. The model declares INTENT AND DATA ONLY (via the star tools); the daemon's StarEngine derives these events deterministically and the client renders/animates them. The model never authors markup: `payload` is structured data rendered by the frozen widget library. Frozen contract — extend additively only.
+ */
+export interface StarEvent {
+  /**
+   * Contract version tag. Bump only with a new schema version.
+   */
+  contract: "star-lifecycle/1";
+  /**
+   * The sky (isolated workspace) this star belongs to. Stars never cross skies.
+   */
+  skyId: string;
+  /**
+   * Stable star identity, assigned by the StarEngine at birth (never by the model).
+   */
+  starId: string;
+  /**
+   * The lifecycle transition this event represents: open (birth from the Pleiades), update (the star evolves), close (collapses to a lingering closed star), collapse (transforms back into a sky star), reopen (a closed/collapsed star re-expands).
+   */
+  action: "open" | "update" | "close" | "collapse" | "reopen";
+  /**
+   * The frozen star-kind catalog the model may open (see shared/src/stars.ts for the kind registry + the single star-name ↔ kind mapping).
+   */
+  kind:
+    | "status"
+    | "plan"
+    | "research"
+    | "chat"
+    | "files"
+    | "terminal"
+    | "web"
+    | "memory"
+    | "settings"
+    | "media"
+    | "note"
+    | "widget";
+  /**
+   * This star instance's astronomical name (Arabic-primary + Latin), assigned once by the StarEngine at birth and stable for the star's lifetime.
+   */
+  name: {
+    latin: string;
+    arabic: string;
+  };
+  /**
+   * Short plain-text display title from the model (data, not markup).
+   */
+  title: string | null;
+  /**
+   * The star's state AFTER this event: open (expanded glass window), closed (lingering dormant marker the user can bring back), collapsed (transformed back into a star in the sky).
+   */
+  state: "open" | "closed" | "collapsed";
+  /**
+   * Monotonic per-star revision; bumps on every lifecycle event.
+   */
+  revision: number;
+  /**
+   * Kind-specific structured data. NO markup, ever — the client renders payloads through the frozen widget/star library, exactly like the visualization envelope (§11.5).
+   */
+  payload: {} | null;
+  /**
+   * The model's short plain-text rationale for the transition (display-only data).
+   */
+  reason: string | null;
+  ts: string;
 }
 
 /**

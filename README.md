@@ -87,7 +87,8 @@ thuraya/
 │  └─ src/                  # Client source (perception, render, design)
 ├─ scripts/                 # Dev/demo/verification harness
 │  ├─ skeleton.ts           # Walking skeleton (end-to-end round-trip)
-│  ├─ verify-p*.ts          # Per-phase acceptance criteria verification
+│  ├─ verify-p*.ts          # Per-phase acceptance harnesses (new 7-phase plan)
+│  ├─ verify-f*.ts          # Foundation suite (pre-replan checks; must stay green)
 │  ├─ mock-provider.ts      # Local mock model provider (no API key needed)
 │  └─ install-service.sh    # systemd service installer
 └─ deploy/                  # Deployment config
@@ -172,12 +173,10 @@ Key sections:
 # Walking skeleton — full end-to-end round-trip (text → daemon → tools → envelope)
 npm run skeleton
 
-# Phase verification harness
-npm run verify         # Phase 0 acceptance criteria
-npm run verify:p1      # Phase 1
-npm run verify:p2      # Phase 2
-npm run verify:p3      # Phase 3
-npm run verify:p4      # Phase 4
+# Phase verification harness (THURAYA-PLAN.md 7-phase numbering)
+npm run verify             # foundation suite + all new-plan phase harnesses
+npm run verify:p1          # Phase 1 — the star-lifecycle contract (adds a live Gemini leg with GEMINI_API_KEY)
+npm run verify:foundation  # pre-replan foundation checks (verify-f0..f6 + verify-phases)
 
 # TypeScript type-checking across all projects
 npm run typecheck

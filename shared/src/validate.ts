@@ -20,6 +20,7 @@ export const schemas = {
   toolResult: load("tool-result.schema.json"),
   visualization: load("visualization.schema.json"),
   streamEvent: load("stream-event.schema.json"),
+  starEvent: load("star-event.schema.json"),
   config: load("config.schema.json"),
 } as const;
 
@@ -27,6 +28,7 @@ const validators: Record<keyof typeof schemas, ValidateFunction> = {
   toolResult: ajv.compile(schemas.toolResult),
   visualization: ajv.compile(schemas.visualization),
   streamEvent: ajv.compile(schemas.streamEvent),
+  starEvent: ajv.compile(schemas.starEvent),
   config: ajv.compile(schemas.config),
 };
 
@@ -66,4 +68,5 @@ export function formatErrors(errors: ErrorObject[] | null | undefined): string {
 export const assertToolResult = makeAssert("toolResult", "ToolResult");
 export const assertVisualization = makeAssert("visualization", "Visualization");
 export const assertStreamEvent = makeAssert("streamEvent", "StreamEvent");
+export const assertStarEvent = makeAssert("starEvent", "StarEvent");
 export const assertConfig = makeAssert("config", "ThurayaConfig");

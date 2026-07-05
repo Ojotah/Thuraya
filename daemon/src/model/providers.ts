@@ -61,6 +61,15 @@ function buildModel(config: ThurayaConfig, providerId: string, modelId: string):
 /** Build a ModelAdapter for the given role, entirely from config. */
 export function buildAdapter(config: ThurayaConfig, role: ModelRole = "chat"): ModelAdapter {
   const fullId = resolveModelId(config, role);
+  return buildAdapterForModel(config, fullId);
+}
+
+/**
+ * Build a ModelAdapter for a specific "provider/model" id from the config's provider registry
+ * (Phase 1 router wiring: the router picks among the USER'S configured models; this turns its
+ * choice into an adapter — still zero code branches on any model name).
+ */
+export function buildAdapterForModel(config: ThurayaConfig, fullId: string): ModelAdapter {
   const { providerId, modelId } = splitId(fullId);
   const model = buildModel(config, providerId, modelId);
   return new VercelModelAdapter(fullId, capsFor(config, fullId), model);
