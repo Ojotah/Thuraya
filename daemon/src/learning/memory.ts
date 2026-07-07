@@ -108,4 +108,34 @@ export class MemoryStore {
     if (this.items.length !== before) this.persist();
     return this.items.length !== before;
   }
+
+  /**
+   * Phase 4 — near-free keyword recall (§13.10: local heuristics, never the paid brain).
+   * Scores each item by shared word overlap with the query (Arabic + Latin tokens, length ≥ 3),
+   * with a small recency bonus. This is the SINGLE cross-sky data channel (Phase 1 boundary):
+   * a sky learns about other skies only through what was remembered here.
+   */
+  recall(query: string, limit = 5): Array<MemoryItem & { score: number }> {
+    const tokens = tokenize(query);
+    if (tokens.size === 0) return [];
+    const now = Date.now();
+    const scored = this.items
+      .map((item) => {
+        const itemTokens = tokenize(item.text);
+        let overlap = 0;
+        for (const t of tokens) if (itemTokens.has(t)) overlap++;
+        if (overlap === 0) return null;
+        const ageDays = Math.max(0, (now - Date.parse(item.updatedAt)) / 86_400_000);
+        const recency = 1 / (1 + ageDays / 30); // gentle: month-old ≈ half weight
+        return { ...item, score: overlap + 0.5 * recency };
+      })
+      .filter((x): x is MemoryItem & { score: number } => x !== null);
+    return scored.sort((a, b) => b.score - a.score).slice(0, limit);
+  }
+}
+
+/** Unicode-aware tokenizer: keeps Arabic and Latin words, drops short/stop tokens. */
+function tokenize(s: string): Set<string> {
+  const words = s.toLowerCase().match(/[\p{Script=Arabic}\p{L}\p{N}]{3,}/gu) ?? [];
+  return new Set(words);
 }

@@ -21,9 +21,21 @@ interface PendingConfirm {
   timer: ReturnType<typeof setTimeout>;
 }
 
+/** A user's answer to an in-flight elicitation (Phase 2 — the model's clarifying question). */
+export interface ElicitDecision {
+  answer: string;
+  modality?: "text" | "voice" | "tap";
+}
+
+interface PendingElicit {
+  resolve: (d: ElicitDecision | null) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
 export class ConnectionHub {
   private devices = new Map<string, ConnectedDevice>();
   private pending = new Map<string, PendingConfirm>();
+  private pendingElicits = new Map<string, PendingElicit>();
 
   register(device: ConnectedDevice): void {
     this.devices.set(device.deviceId, device);
@@ -114,6 +126,27 @@ export class ConnectionHub {
     if (!p) return false;
     clearTimeout(p.timer);
     this.pending.delete(requestId);
+    p.resolve(decision);
+    return true;
+  }
+
+  /** Await the user's answer to an elicitation (Phase 2); resolves null on timeout. */
+  waitForElicit(requestId: string, timeoutMs: number): Promise<ElicitDecision | null> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.pendingElicits.delete(requestId);
+        resolve(null);
+      }, timeoutMs);
+      this.pendingElicits.set(requestId, { resolve, timer });
+    });
+  }
+
+  /** Called by the transport when an `elicit-response` frame arrives. */
+  resolveElicit(requestId: string, decision: ElicitDecision): boolean {
+    const p = this.pendingElicits.get(requestId);
+    if (!p) return false;
+    clearTimeout(p.timer);
+    this.pendingElicits.delete(requestId);
     p.resolve(decision);
     return true;
   }

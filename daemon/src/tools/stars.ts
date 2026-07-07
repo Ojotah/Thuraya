@@ -12,7 +12,12 @@ import type { Tool, ToolContext } from "./registry.ts";
 import { STAR_KINDS, STAR_KIND_IDS, type StarKind } from "@thuraya/shared";
 import { StarEngine, StarLifecycleError } from "../stars/engine.ts";
 
-const KIND_GUIDE = STAR_KIND_IDS.map((k) => `${k} = ${STAR_KINDS[k].description}`).join(" | ");
+// The "thinking" star is APP-OWNED — the orchestrator narrates the sky's live thought stream
+// into it (user message → reasoning → answer). The model must never open or manage it, so it
+// is excluded from every model-facing kind enum and from the kind guide.
+const MODEL_STAR_KIND_IDS = STAR_KIND_IDS.filter((k) => k !== "thinking");
+
+const KIND_GUIDE = MODEL_STAR_KIND_IDS.map((k) => `${k} = ${STAR_KINDS[k].description}`).join(" | ");
 
 const PAYLOAD_SCHEMA = {
   type: "object",
@@ -54,7 +59,7 @@ export function createStarTools(stars: StarEngine): Tool[] {
       additionalProperties: false,
       required: ["kind"],
       properties: {
-        kind: { type: "string", enum: [...STAR_KIND_IDS], description: "Which star kind to open." },
+        kind: { type: "string", enum: [...MODEL_STAR_KIND_IDS], description: "Which star kind to open." },
         title: { type: "string", maxLength: 120, description: "Short plain-text title for the star." },
         payload: PAYLOAD_SCHEMA,
         reason: { type: "string", maxLength: 300, description: "One short sentence: why this star, for this request." },

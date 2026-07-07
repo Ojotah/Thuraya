@@ -16,7 +16,9 @@
   "interaction": {
     "wakeWord": "ya thuraya",
     "defaultMode": "push-to-talk",
-    "tts": true
+    "tts": true,
+    "stt": "browser",
+    "ttsEngine": "browser"
   },
   "fidelity": {
     "mode": "auto",
@@ -28,7 +30,8 @@
       "ar",
       "en"
     ],
-    "numerals": "auto"
+    "numerals": "auto",
+    "detect": true
   },
   "transport": {
     "bind": "tailscale0",

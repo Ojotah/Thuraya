@@ -160,7 +160,9 @@ export class StarEngine {
    * feedback"): what is currently in THIS sky, with the ids the model needs to evolve stars.
    */
   contextBlock(skyId: string): string | null {
-    const stars = this.list(skyId);
+    // The "thinking" star is app-owned narration (the orchestrator writes it, not the model),
+    // so it is kept out of the model's star context — the model neither sees nor manages it.
+    const stars = this.list(skyId).filter((s) => s.kind !== "thinking");
     if (stars.length === 0) return null;
     // Deliberately machine-legible (starId=… key=value): weak/local models must be able to
     // lift the id without reasoning. Never ask the user for a starId — it is always here.

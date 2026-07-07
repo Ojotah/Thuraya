@@ -24,7 +24,9 @@
   "interaction": {
     "wakeWord": "ya thuraya",
     "defaultMode": "push-to-talk",
-    "tts": true
+    "tts": true,
+    "stt": "browser",
+    "ttsEngine": "browser"
   },
   "fidelity": {
     "mode": "auto",
@@ -36,7 +38,8 @@
       "ar",
       "en"
     ],
-    "numerals": "auto"
+    "numerals": "auto",
+    "detect": true
   },
   "transport": {
     "bind": "tailscale0",
@@ -67,7 +70,7 @@
       {
         "id": "anthropic/claude-3-5-sonnet-latest",
         "free": false,
-        "costPerToken": 1.5e-05,
+        "costPerToken": 0.000015,
         "latencyClass": "medium",
         "contextSize": 200000,
         "vision": true,
@@ -121,7 +124,7 @@
       "vision": true,
       "streaming": true,
       "toolReliability": "high",
-      "costPerToken": 1.5e-05,
+      "costPerToken": 0.000015,
       "latencyClass": "medium",
       "contextSize": 200000
     },

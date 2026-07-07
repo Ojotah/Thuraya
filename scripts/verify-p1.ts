@@ -71,8 +71,11 @@ function collector() {
   const emit = (frame: StreamEvent) => {
     frames.push(frame);
     if (frame.event === "star") {
-      const payload = frame.payload as { starEvent?: unknown };
-      stars.push(assertStarEvent<StarEvent>(payload.starEvent)); // re-validated as independent evidence
+      const ev = assertStarEvent<StarEvent>((frame.payload as { starEvent?: unknown }).starEvent); // re-validated as independent evidence
+      // The "thinking" star is APP-OWNED infrastructure (opened every turn to show the user's
+      // message + reasoning + answer), not a MODEL-lit star. These acceptance checks are about
+      // what the model decides to open, so the thinking star is excluded from `stars`.
+      if (ev.kind !== "thinking") stars.push(ev);
     }
   };
   return { frames, stars, emit };
@@ -134,6 +137,10 @@ async function main() {
   }
 
   // ── live spine: mock providers + full runtime (thuraya.config.json → auto routing) ──
+  // Pin the OFFLINE brain to the mock (alpha/alpha-chat → 127.0.0.1:8801) so auto-routing's
+  // default-model preference resolves here deterministically, regardless of any ambient
+  // DEFAULT_CHAT_MODEL (e.g. a real provider set in .env.local for live runs).
+  process.env.DEFAULT_CHAT_MODEL = "alpha/alpha-chat";
   const alpha = await startMockProvider({ port: 8801 });
   const beta = await startMockProvider({ port: 8802 });
   const dbPath = join(mkdtempSync(join(tmpdir(), "thuraya-p1-")), "p1.db");
@@ -172,7 +179,7 @@ async function main() {
     planStarId = seen[0]?.starId ?? "";
     const sameStar = seen.length === 5 && seen.every((e) => e.starId === planStarId);
     const revs = seen.map((e) => e.revision).join(",");
-    const rec = starEngine.list(skyA.id)[0];
+    const rec = starEngine.list(skyA.id).find((s) => s.id === planStarId);
     const persisted = rec && rec.state === "collapsed" && rec.revision === 5;
     const noMarkup = seen.every((e) => !JSON.stringify(e.payload ?? {}).includes("<"));
     console.log(`  one star, whole lifecycle: starId=${planStarId} revisions=[${revs}] persisted state=${rec?.state} name=${rec?.name.latin}`);
@@ -225,7 +232,10 @@ async function main() {
     const r = await runTurn({ text: "update the plan", skyId: skyB.id, emit: c.emit }, runtime.deps);
     console.log(`  sky-B turn "update the plan" -> model saw NO stars: "${r.finalText}"`);
     const noLeakModel = r.finalText.includes("NO_STAR_IN_CONTEXT") && c.stars.length === 0;
-    const noStarsB = starEngine.list(skyB.id).length === 0;
+    // Exclude the app-owned thinking star (each sky gets one) — the isolation check is about
+    // MODEL-lit stars from sky A never appearing in sky B.
+    const modelStarsB = starEngine.list(skyB.id).filter((s) => s.kind !== "thinking");
+    const noStarsB = modelStarsB.length === 0;
     const noHistoryB = skyEngine.getContext(skyB.id).filter((m) => m.content?.includes("weekend")).length === 0;
     const invisible = starEngine.get(skyB.id, planStarId) === null;
     let refused = false;
@@ -235,8 +245,9 @@ async function main() {
       refused = e instanceof StarLifecycleError;
       console.log(`  engine refuses cross-sky access: ${(e as Error).message}`);
     }
-    const aIntact = starEngine.list(skyA.id).length === 1 && starEngine.list(skyA.id)[0].id === planStarId;
-    console.log(`  sky-B stars: ${starEngine.list(skyB.id).length}; sky-A star from sky-B: ${String(starEngine.get(skyB.id, planStarId))}; sky-A intact: ${aIntact}`);
+    const aModelStars = starEngine.list(skyA.id).filter((s) => s.kind !== "thinking");
+    const aIntact = aModelStars.length === 1 && aModelStars[0].id === planStarId;
+    console.log(`  sky-B model stars: ${modelStarsB.length}; sky-A star from sky-B: ${String(starEngine.get(skyB.id, planStarId))}; sky-A intact: ${aIntact}`);
     console.log("  (the ONLY reserved cross-sky path is the shared memory layer — wired in Phase 4)");
     record("P1-6: sky-B sees none of sky-A's stars/conversation; cross-sky access refused", noLeakModel && noStarsB && noHistoryB && invisible && refused && aIntact);
   }
@@ -305,7 +316,10 @@ async function main() {
       ws.on("message", (buf) => {
         const frame = JSON.parse(buf.toString());
         if (frame.channel === "session") ws.send(JSON.stringify({ type: "chat", text: "Open a status star for me.", skyId: wsSky.id }));
-        if (frame.channel === "turn" && frame.event === "star") wireStars.push(assertStarEvent<StarEvent>(frame.payload.starEvent));
+        if (frame.channel === "turn" && frame.event === "star") {
+          const wev = assertStarEvent<StarEvent>(frame.payload.starEvent);
+          if (wev.kind !== "thinking") wireStars.push(wev); // app-owned thinking star also rides the wire; exclude for model-star checks
+        }
         if (frame.channel === "turn" && frame.event === "done") { clearTimeout(to); ws.close(); res(); }
       });
       ws.on("error", rej);
@@ -329,7 +343,8 @@ async function main() {
 
   // ───────────────────────────────────────────────────────────────────────────
   h("P1-G — the same lifecycle on LIVE Gemini (config/real.gemini.json)");
-  if (!process.env.GEMINI_API_KEY) {
+  if (process.env.THURAYA_SKIP_LIVE === "1") delete process.env.GEMINI_API_KEY; // offline iteration escape hatch
+  else if (!process.env.GEMINI_API_KEY) {
     const envLocal = resolve(root, ".env.local");
     if (existsSync(envLocal)) {
       const m = readFileSync(envLocal, "utf8").match(/GEMINI_API_KEY=["']?([^"'\n]+)/);

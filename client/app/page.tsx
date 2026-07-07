@@ -6,6 +6,7 @@ import { FusionProvider } from "../src/perception/react.tsx";
 import { SkyShell } from "./components/shell/SkyShell.tsx";
 import MobileShell from "./components/mobile/MobileShell.tsx";
 import ConfirmHost from "./components/confirm/ConfirmHost.tsx";
+import { useEarcons } from "../src/lib/useEarcons.ts";
 
 export default function Page() {
   return (
@@ -14,6 +15,8 @@ export default function Page() {
         <ToastProvider>
           {/* Perception engines (P7-P10, §4.3) — voice/camera/gesture surfaces read from here. */}
           <FusionProvider>
+            {/* Phase 5: earcons bridge — plays the glass sounds on state transitions. */}
+            <EarconsBridge />
             <Shell />
             {/* Tier dialogs overlay whichever shell is active. */}
             <ConfirmHost />
@@ -22,6 +25,11 @@ export default function Page() {
       </WsProvider>
     </I18nProvider>
   );
+}
+
+function EarconsBridge(): null {
+  useEarcons();
+  return null;
 }
 
 function Shell() {

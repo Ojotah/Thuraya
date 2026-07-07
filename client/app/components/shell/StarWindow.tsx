@@ -7,6 +7,7 @@
 // spring settle 480ms, clamp [4,frame-star-4]x[4,frame-60], 48px snap to a constellation line.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { StarName } from "../../../src/lib/starNames.ts";
+import type { WorldBounds } from "./SkyViewport.tsx";
 
 export type StarDepth = 1 | 2 | 3; // 1 = far, 2 = mid, 3 = near
 
@@ -26,6 +27,15 @@ const SNAP_RADIUS = 48;
 const MIN_W = 200;
 const MIN_H = 180;
 const RESIZE_HANDLE_SIZE = 16;
+// A collapsed star ("dormant star") shrinks to a fixed point-of-light node. Its drag/snap math
+// must use THESE dims — not the star's stored full geometry.w/h — or the bounds clamp is wrong
+// (a 300px window's clamp applied to a 128px node stops it well short of the sky's edges,
+// which read as "can't drag the collapsed card across the zoomed sky").
+const COLLAPSED_W = 128;
+const COLLAPSED_H = 116;
+// Screen-px a pointer may travel before a press counts as a DRAG, not a click. Below it we let
+// the collapsed node's click-to-reopen fire; above it we suppress reopen so a drag never reopens.
+const DRAG_CLICK_SLOP = 5;
 
 const FLOAT_ANIM: Record<StarDepth, string> = {
   3: "th-floatA 7s ease-in-out infinite alternate",
@@ -69,9 +79,14 @@ export function StarWindow({
   depth,
   frameW,
   frameH,
+  viewScale = 1,
+  viewOriginX = 0,
+  viewOriginY = 0,
+  worldBounds,
   reopenToken,
   closing,
   flashing,
+  collapsed,
   snapLines,
   hasImage,
   imageSrc,
@@ -80,7 +95,7 @@ export function StarWindow({
   onMove,
   onRaise,
   onDragStateChange,
-  onHide,
+  onCollapse,
   onClose,
   children,
 }: {
@@ -91,6 +106,16 @@ export function StarWindow({
   depth: StarDepth;
   frameW: number;
   frameH: number;
+  /** Sky-viewport zoom scale — pointer deltas divide by it so a drag tracks the cursor 1:1
+      on a zoomed sky. Geometry stays in world px (SkyViewport coordinate model). */
+  viewScale?: number;
+  /** World coordinate of the viewport's top-left — read LIVE during a drag so edge auto-pan
+      can move the sky under the held star while it stays pinned to the cursor. */
+  viewOriginX?: number;
+  viewOriginY?: number;
+  /** The sky's fixed world area — drag/resize clamp to it (NOT the currently visible rect,
+      so a star can travel the whole sky without zooming out). Defaults to the frame. */
+  worldBounds?: WorldBounds;
   /** Bumped each time the star reopens — remounts the entrance animation (th-streak). */
   reopenToken: number;
   closing: boolean;
@@ -110,16 +135,34 @@ export function StarWindow({
   bare?: boolean;
   onMove: (id: string, geo: StarGeometry) => void;
   onDragStateChange?: (id: string, dragging: boolean) => void;
-  onHide?: (id: string) => void;
+  collapsed?: boolean;
+  onCollapse?: (id: string) => void;
   onClose: (id: string) => void;
   children?: ReactNode;
 }): React.ReactElement {
   const [resizing, setResizing] = useState(false);
   const resizeRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const dragRef = useRef<{ offX: number; offY: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number } | null>(null);
+  const dragRef = useRef<{ offX: number; offY: number; downX: number; downY: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number } | null>(null);
   const geoRef = useRef(geometry);
   geoRef.current = geometry;
+  // Read live inside the window-level drag handlers (their effect deps don't track these props).
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
+  // Set true once a press has travelled past DRAG_CLICK_SLOP — gates the collapsed node's
+  // click-to-reopen so a genuine drag never snaps the star back open on release.
+  const movedRef = useRef(false);
+  // Effective on-screen footprint: the fixed node when collapsed, else the stored geometry.
+  const effW = () => (collapsedRef.current ? COLLAPSED_W : geoRef.current.w);
+  const effH = () => (collapsedRef.current ? COLLAPSED_H : geoRef.current.h);
+  // Bottom clamp: an expanded star may sink most of the way off-screen while keeping its 60px
+  // header reachable; a compact collapsed node must stay fully inside the world instead.
+  const dragMaxY = (maxY: number) => (collapsedRef.current ? maxY - COLLAPSED_H - 4 : maxY - 60);
+  // Live view transform (zoomed/panned sky): world = pointer/scale + origin. Kept in a ref so
+  // the drag handlers always see the CURRENT pan/zoom (edge auto-pan changes it mid-drag).
+  const fallbackBounds: WorldBounds = { minX: 0, minY: 0, maxX: frameW, maxY: frameH };
+  const viewRef = useRef({ scale: viewScale, ox: viewOriginX, oy: viewOriginY, b: worldBounds ?? fallbackBounds });
+  viewRef.current = { scale: viewScale, ox: viewOriginX, oy: viewOriginY, b: worldBounds ?? fallbackBounds };
 
   useEffect(() => {
     if (!dragging) return;
@@ -127,12 +170,16 @@ export function StarWindow({
     const onPointerMove = (ev: PointerEvent) => {
       const d = dragRef.current;
       if (!d) return;
+      if (!movedRef.current && Math.hypot(ev.clientX - d.downX, ev.clientY - d.downY) > DRAG_CLICK_SLOP) {
+        movedRef.current = true;
+      }
       const now = performance.now();
       const dt = Math.max(1, now - d.lastT);
-      let nx = ev.clientX - d.offX;
-      let ny = ev.clientY - d.offY;
-      nx = clamp(nx, 4, frameW - geoRef.current.w - 4);
-      ny = clamp(ny, 4, frameH - 60);
+      const vw = viewRef.current;
+      let nx = ev.clientX / vw.scale + vw.ox - d.offX;
+      let ny = ev.clientY / vw.scale + vw.oy - d.offY;
+      nx = clamp(nx, vw.b.minX + 4, vw.b.maxX - effW() - 4);
+      ny = clamp(ny, vw.b.minY + 4, dragMaxY(vw.b.maxY));
       d.vx = ((nx - d.lastX) / dt) * 16;
       d.vy = ((ny - d.lastY) / dt) * 16;
       d.lastX = nx;
@@ -150,19 +197,24 @@ export function StarWindow({
         let gy = clamp(d.vy * DRAG_INERTIA, -DRAG_GLIDE_CLAMP, DRAG_GLIDE_CLAMP);
         if (Math.abs(gx) <= 4) gx = 0;
         if (Math.abs(gy) <= 4) gy = 0;
-        let destX = clamp(d.lastX + gx, 4, frameW - geoRef.current.w - 4);
-        let destY = clamp(d.lastY + gy, 4, frameH - 60);
+        const vw = viewRef.current;
+        const w = effW();
+        const h = effH();
+        const maxX = vw.b.maxX - w - 4;
+        const maxY = dragMaxY(vw.b.maxY);
+        let destX = clamp(d.lastX + gx, vw.b.minX + 4, maxX);
+        let destY = clamp(d.lastY + gy, vw.b.minY + 4, maxY);
         // 48px snap-to-constellation (D20): if the destination center lands within SNAP_RADIUS
         // of any known line, pull it onto the line's nearest point.
         if (snapLines && snapLines.length) {
-          const cx = destX + geoRef.current.w / 2;
-          const cy = destY + geoRef.current.h / 2;
+          const cx = destX + w / 2;
+          const cy = destY + h / 2;
           for (const line of snapLines) {
             const nearest = nearestPointOnSegment(cx, cy, line);
             const dist = Math.hypot(nearest.x - cx, nearest.y - cy);
             if (dist <= SNAP_RADIUS) {
-              destX = clamp(nearest.x - geoRef.current.w / 2, 4, frameW - geoRef.current.w - 4);
-              destY = clamp(nearest.y - geoRef.current.h / 2, 4, frameH - 60);
+              destX = clamp(nearest.x - w / 2, vw.b.minX + 4, maxX);
+              destY = clamp(nearest.y - h / 2, vw.b.minY + 4, maxY);
               break;
             }
           }
@@ -190,8 +242,9 @@ export function StarWindow({
     const onPointerMove = (ev: PointerEvent) => {
       const r = resizeRef.current;
       if (!r) return;
-      const newW = clamp(r.startW + (ev.clientX - r.startX), MIN_W, frameW - geoRef.current.x - 4);
-      const newH = clamp(r.startH + (ev.clientY - r.startY), MIN_H, frameH - geoRef.current.y - 4);
+      const vw = viewRef.current;
+      const newW = clamp(r.startW + (ev.clientX - r.startX) / vw.scale, MIN_W, vw.b.maxX - geoRef.current.x - 4);
+      const newH = clamp(r.startH + (ev.clientY - r.startY) / vw.scale, MIN_H, vw.b.maxY - geoRef.current.y - 4);
       onMove(id, { ...geoRef.current, w: newW, h: newH });
     };
 
@@ -235,9 +288,12 @@ export function StarWindow({
       const el = ev.target as HTMLElement;
       if (el.closest("input,textarea,select,button,a,[role='button'],[role='switch'],[role='tab'],[role='menuitem'],[data-no-drag],[data-resize-handle]")) return;
     }
+    movedRef.current = false;
     dragRef.current = {
-      offX: ev.clientX - geoRef.current.x,
-      offY: ev.clientY - geoRef.current.y,
+      offX: ev.clientX / viewRef.current.scale + viewRef.current.ox - geoRef.current.x,
+      offY: ev.clientY / viewRef.current.scale + viewRef.current.oy - geoRef.current.y,
+      downX: ev.clientX,
+      downY: ev.clientY,
       lastX: geoRef.current.x,
       lastY: geoRef.current.y,
       lastT: performance.now(),
@@ -246,6 +302,15 @@ export function StarWindow({
     };
     setDragging(true);
     onDragStateChange?.(id, true);
+  };
+
+  // Click-to-reopen a collapsed node — but only if the press was a click, not a drag (a drag
+  // ends in a synthetic click on the same node, which would otherwise reopen what we just moved).
+  const handleReopen = (e: React.MouseEvent) => {
+    if (!collapsed) return;
+    e.stopPropagation();
+    if (movedRef.current) return;
+    onCollapse?.(id);
   };
 
   // Stacking: the star's own `z` (raised on interaction) is the base; dragging floats it above
@@ -261,23 +326,31 @@ export function StarWindow({
   const transform = dragging ? `scale(${DRAG_LIFT_SCALE}) rotate(${DRAG_TILT_DEG}deg)` : depth === 1 ? "scale(.94)" : "none";
   // Position uses PHYSICAL left/top — the sky is a coordinate canvas, not flowed content, so a
   // star must not mirror when the UI direction flips (that was the RTL "inverted drag" bug).
+  const isCollapsed = collapsed;
+
+  // When collapsed the outer box is a transparent shell — CollapsedStar paints the whole
+  // point-of-light node, so there's no second frame to fight the dormant-star treatment.
+  const frameless = bare || isCollapsed;
   const transition = dragging || resizing
     ? "none"
-    : `left ${DRAG_SETTLE_MS}ms var(--th-spring), top ${DRAG_SETTLE_MS}ms var(--th-spring), inline-size ${DRAG_SETTLE_MS}ms var(--th-spring), block-size ${DRAG_SETTLE_MS}ms var(--th-spring), box-shadow var(--th-med) var(--th-expo), border-color var(--th-med) var(--th-expo)`;
+    : `left ${DRAG_SETTLE_MS}ms var(--th-spring), top ${DRAG_SETTLE_MS}ms var(--th-spring), inline-size var(--th-settle) var(--th-expo), block-size var(--th-settle) var(--th-expo), border-radius var(--th-settle) var(--th-expo), box-shadow var(--th-med) var(--th-expo), border-color var(--th-med) var(--th-expo), background-color var(--th-settle) var(--th-expo), backdrop-filter var(--th-settle) var(--th-expo)`;
 
   const style: CSSProperties = {
     position: "absolute",
+    // The world layer is pointer-events:none (so the pan layer sees the empty sky through
+    // it) — each star re-enables its own hit-testing.
+    pointerEvents: "auto",
     left: geometry.x,
     top: geometry.y,
-    inlineSize: geometry.w,
-    blockSize: geometry.h,
+    inlineSize: isCollapsed ? COLLAPSED_W : geometry.w,
+    blockSize: isCollapsed ? COLLAPSED_H : geometry.h,
     zIndex,
-    borderRadius: bare ? undefined : "var(--radius-lg)",
-    background: bare ? "transparent" : DEPTH_GLASS[depth],
-    backdropFilter: bare ? undefined : `blur(${DEPTH_BLUR[depth]})`,
-    WebkitBackdropFilter: bare ? undefined : `blur(${DEPTH_BLUR[depth]})`,
-    border: bare ? undefined : `1px solid ${border}`,
-    boxShadow: bare ? (dragging || flashing ? "var(--th-glow-gold-strong)" : undefined) : shadow,
+    borderRadius: (bare && !isCollapsed) ? undefined : "var(--radius-lg)",
+    background: frameless ? "transparent" : DEPTH_GLASS[depth],
+    backdropFilter: frameless ? undefined : `blur(${DEPTH_BLUR[depth]})`,
+    WebkitBackdropFilter: frameless ? undefined : `blur(${DEPTH_BLUR[depth]})`,
+    border: frameless ? undefined : `1px solid ${border}`,
+    boxShadow: frameless ? (!isCollapsed && (dragging || flashing) ? "var(--th-glow-gold-strong)" : undefined) : shadow,
     transition,
     transform,
     opacity: depth === 1 && !dragging ? 0.88 : 1,
@@ -325,14 +398,29 @@ export function StarWindow({
   if (bare) {
     return (
       <div key={`${id}-r${reopenToken}`} data-depth={depth} data-star={id} style={style} onPointerDown={startDrag}>
-        <div style={{ position: "absolute", insetBlockStart: "var(--space-3)", insetInlineEnd: "var(--space-3)", display: "flex", gap: "var(--space-2)", zIndex: 2 }}>
-          <span title="hide" data-no-drag onPointerDown={(e) => e.stopPropagation()} onClick={() => onHide?.(id)} style={{ inlineSize: "8px", blockSize: "8px", borderRadius: "50%", background: "var(--mist-600)", cursor: "pointer" }} />
-          <span title="close" data-no-drag onPointerDown={(e) => e.stopPropagation()} onClick={() => onClose(id)} className="th-star-close-dot" style={{ inlineSize: "10px", blockSize: "10px", borderRadius: "50%", background: "rgba(239,68,68,.7)", cursor: "pointer", display: "inline-block" }} />
+        <CollapsedStar name={name} role={role} collapsed={!!isCollapsed} onReopen={handleReopen} onClose={() => onClose(id)} />
+
+        <div style={{
+          opacity: isCollapsed ? 0 : 1,
+          pointerEvents: isCollapsed ? "none" : "auto",
+          transition: "opacity 0.3s ease",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column"
+        }}>
+          <div style={{ position: "absolute", insetBlockStart: "var(--space-3)", insetInlineEnd: "var(--space-3)", display: "flex", gap: "var(--space-2)", zIndex: 2, alignItems: "center" }}>
+            <button title="collapse" data-no-drag onPointerDown={(e) => e.stopPropagation()} onClick={() => onCollapse?.(id)} style={{ padding: "8px", margin: "-8px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", touchAction: "none" }}>
+              <span style={{ inlineSize: "8px", blockSize: "8px", borderRadius: "50%", background: "var(--mist-600)", display: "block" }} />
+            </button>
+            <button title="close" data-no-drag onPointerDown={(e) => e.stopPropagation()} onClick={() => onClose(id)} className="th-star-close-btn" style={{ padding: "8px", margin: "-8px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", touchAction: "none" }}>
+              <span style={{ inlineSize: "10px", blockSize: "10px", borderRadius: "50%", background: "rgba(239,68,68,.7)", display: "block" }} />
+            </button>
+          </div>
+          {children}
+          {resizeHandle}
         </div>
-        {children}
-        {resizeHandle}
         <style>{`
-          .th-star-close-dot:hover { box-shadow: 0 0 8px rgba(239,68,68,.9); }
+          .th-star-close-btn:hover span { box-shadow: 0 0 8px rgba(239,68,68,.9); }
           [data-resize-handle]:hover svg { opacity: 0.8 !important; }
         `}</style>
       </div>
@@ -346,55 +434,136 @@ export function StarWindow({
       data-star={id}
       style={{ ...style, display: "flex", flexDirection: "column" }}
     >
-      <div
-        onPointerDown={startDrag}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "var(--space-3) var(--space-4)",
-          borderBlockEnd: "1px solid var(--th-border-subtle)",
-          cursor: dragging ? "grabbing" : "grab",
-          touchAction: "none",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", minInlineSize: 0 }}>
-          <span style={{ color: "var(--th-gold)", textShadow: "0 0 10px rgba(212,161,58,.8)", fontSize: "13px" }}>✦</span>
-          <span style={{ fontSize: "var(--text-body-sm)", fontWeight: "var(--weight-semibold)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {name.arabic}
-          </span>
-          <span className="th-overline" style={{ fontSize: "9.5px", letterSpacing: ".14em" }}>
-            {name.latin.toUpperCase()} · {role}
-          </span>
+      <CollapsedStar name={name} role={role} collapsed={!!isCollapsed} onReopen={handleReopen} onClose={() => onClose(id)} />
+
+      <div style={{
+        opacity: isCollapsed ? 0 : 1,
+        pointerEvents: isCollapsed ? "none" : "auto",
+        transition: "opacity 0.3s ease",
+        display: "flex",
+        flexDirection: "column",
+        flex: 1,
+        minBlockSize: 0
+      }}>
+        <div
+          onPointerDown={startDrag}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "var(--space-3) var(--space-4)",
+            borderBlockEnd: "1px solid var(--th-border-subtle)",
+            cursor: dragging ? "grabbing" : "grab",
+            touchAction: "none",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", minInlineSize: 0 }}>
+            <span style={{ color: "var(--th-gold)", textShadow: "0 0 10px rgba(212,161,58,.8)", fontSize: "13px" }}>✦</span>
+            <span style={{ fontSize: "var(--text-body-sm)", fontWeight: "var(--weight-semibold)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {name.arabic}
+            </span>
+            <span className="th-overline" style={{ fontSize: "9.5px", letterSpacing: ".14em" }}>
+              {name.latin.toUpperCase()} · {role}
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+            <button
+              title="collapse"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => onCollapse?.(id)}
+              style={{ padding: "8px", margin: "-8px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", touchAction: "none" }}
+            >
+              <span style={{ inlineSize: "8px", blockSize: "8px", borderRadius: "50%", background: "var(--mist-600)", display: "block" }} />
+            </button>
+            <button
+              title="close"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => onClose(id)}
+              className="th-star-close-btn"
+              style={{ padding: "8px", margin: "-8px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", touchAction: "none" }}
+            >
+              <span style={{ inlineSize: "10px", blockSize: "10px", borderRadius: "50%", background: "rgba(239,68,68,.7)", display: "block" }} />
+            </button>
+          </div>
         </div>
-        <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-          <span
-            title="hide"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => onHide?.(id)}
-            style={{ inlineSize: "8px", blockSize: "8px", borderRadius: "50%", background: "var(--mist-600)", cursor: "pointer" }}
-          />
-          <span
-            title="close"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => onClose(id)}
-            className="th-star-close-dot"
-            style={{ inlineSize: "10px", blockSize: "10px", borderRadius: "50%", background: "rgba(239,68,68,.7)", cursor: "pointer", display: "inline-block" }}
-          />
+        {hasImage && imageSrc ? (
+          <img src={imageSrc} alt="" draggable={false} style={{ display: "block", inlineSize: "100%", blockSize: "150px", objectFit: "cover", pointerEvents: "none" }} />
+        ) : null}
+        <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", padding: "var(--space-3) var(--space-4)", fontSize: "var(--text-body-sm)", lineHeight: "1.8", color: "var(--th-mist)" }}>
+          {children}
         </div>
+        {resizeHandle}
       </div>
-      {hasImage && imageSrc ? (
-        <img src={imageSrc} alt="" draggable={false} style={{ display: "block", inlineSize: "100%", blockSize: "150px", objectFit: "cover", pointerEvents: "none" }} />
-      ) : null}
-      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", padding: "var(--space-3) var(--space-4)", fontSize: "var(--text-body-sm)", lineHeight: "1.8", color: "var(--th-mist)" }}>
-        {children}
-      </div>
-      {resizeHandle}
       <style>{`
-        .th-star-close-dot:hover { box-shadow: 0 0 8px rgba(239,68,68,.9); }
+        .th-star-close-btn:hover span { box-shadow: 0 0 8px rgba(239,68,68,.9); }
         [data-resize-handle]:hover svg { opacity: 0.8 !important; }
         [data-fidelity="low"] [data-star] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; background: var(--surface-card) !important; opacity: 1 !important; transform: none !important; }
       `}</style>
+    </div>
+  );
+}
+
+// The "dormant star" — a collapsed star's point-of-light node (living-sky.md: close/collapse
+// leaves a star lingering as a bright point you can drag and reopen). It fills the collapsed
+// outer box (COLLAPSED_W×COLLAPSED_H); the outer box is transparent while collapsed so this is
+// the sole visual. Cross-fades to opacity 0 when expanded so the size morph reads as one motion.
+// Drag is owned by the parent (pointerdown bubbles up to StarWindow.startDrag); a click reopens,
+// but only when it wasn't a drag — the parent's handleReopen enforces that.
+function CollapsedStar({
+  name,
+  role,
+  collapsed,
+  onReopen,
+  onClose,
+}: {
+  name: StarName;
+  role: string;
+  collapsed: boolean;
+  onReopen: (e: React.MouseEvent) => void;
+  onClose: () => void;
+}): React.ReactElement {
+  return (
+    <div
+      className="th-dormant"
+      data-collapsed={collapsed ? "true" : "false"}
+      // NOT role="button": the node must remain a draggable star surface. StarWindow's bare-mode
+      // drag guard refuses to start a drag on any [role='button'] (so clicks on real controls
+      // don't drag) — marking the whole node a button would make it un-draggable. Reopen is a
+      // click on this surface; the dedicated × button below is the only real control here.
+      aria-label={`${name.arabic} — ${name.latin} · ${role}`}
+      title={`${name.latin} · ${role}`}
+      onClick={onReopen}
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "var(--space-1)",
+        opacity: collapsed ? 1 : 0,
+        pointerEvents: collapsed ? "auto" : "none",
+        transition: "opacity var(--th-med) var(--th-expo), transform var(--th-med) var(--th-expo), box-shadow var(--th-med) var(--th-expo), border-color var(--th-med) var(--th-expo)",
+        zIndex: 10,
+      }}
+    >
+      <span aria-hidden className="th-dormant-halo" />
+      <span aria-hidden className="th-dormant-mark">✦</span>
+      <span className="th-dormant-name">{name.arabic}</span>
+      <span className="th-dormant-latin">{name.latin}</span>
+      <button
+        type="button"
+        title="close"
+        data-no-drag
+        className="th-dormant-close"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+      >
+        <span aria-hidden>×</span>
+      </button>
     </div>
   );
 }

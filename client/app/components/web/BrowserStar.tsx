@@ -1,369 +1,203 @@
 "use client";
-// Browser star العذارى ADHARA (S-66, web-control.md §2.2). Glass shell: tabs, omnibox
-// (thuraya:// LTR), a 3-mode switcher (cited AI search / light page-view island / reader
-// mode), and a bookmarks/history footer. All sample data is static per spec.
-import { useState } from "react";
+// Browser star العذارى ADHARA (web-control.md §2.2), Phase 4: REAL.
+// Payload-driven (the model opens/updates it) AND self-driving from the omnibox: typing a URL →
+// read_page (reader mode); typing words → web_search (cited results). Clicking a result reads it.
+// All page/result content is UNTRUSTED web data (invariant #9) — surfaced with a persistent
+// marker and rendered as plain text, never as instructions or markup.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../../src/i18n/index.tsx";
+import { useWs } from "../../../src/lib/ws.tsx";
 import { Icon, Segmented } from "../ui/index.ts";
 
-type WebMode = "search" | "page" | "reader";
+type WebMode = "search" | "reader";
+interface SearchResult { title: string; url: string; snippet: string; source?: string }
+interface PageContent { url: string; title: string | null; byline: string | null; text: string; links: { text: string; href: string }[]; truncated?: boolean }
+interface Tab { url: string; title: string }
 
-export function BrowserStar(): React.ReactElement {
+export interface BrowserPayload {
+  mode?: WebMode;
+  query?: string;
+  url?: string;
+  results?: SearchResult[];
+  page?: PageContent;
+}
+
+function looksLikeUrl(s: string): boolean {
+  const t = s.trim();
+  return /^https?:\/\//i.test(t) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t);
+}
+function normalizeUrl(s: string): string {
+  const t = s.trim();
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+}
+
+export function BrowserStar({ payload }: { payload?: Record<string, unknown> | null }): React.ReactElement {
   const { t } = useI18n();
-  const [mode, setMode] = useState<WebMode>("search");
-  const [activeTab, setActiveTab] = useState<"search" | "docs">("search");
+  const { callTool } = useWs();
+  const p = (payload ?? {}) as BrowserPayload;
+
+  const [mode, setMode] = useState<WebMode>(p.mode ?? "search");
+  const [omni, setOmni] = useState(p.url ?? p.query ?? "");
+  const [results, setResults] = useState<SearchResult[] | null>(p.results ?? null);
+  const [page, setPage] = useState<PageContent | null>(p.page ?? null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [tabs, setTabs] = useState<Tab[]>([]);
   const [readerScale, setReaderScale] = useState(0);
+  const lastPayloadRef = useRef<string>("");
+
+  const doSearch = useCallback(async (q: string) => {
+    setMode("search"); setLoading(true); setError(null); setPage(null);
+    const res = (await callTool("web_search", { query: q, limit: 10 })).content as { ok?: boolean; results?: SearchResult[]; error?: string } | undefined;
+    setLoading(false);
+    if (!res || res.ok === false) { setError(res?.error ?? t("web.errSearch")); setResults([]); return; }
+    setResults(res.results ?? []);
+  }, [callTool, t]);
+
+  const doRead = useCallback(async (url: string) => {
+    setMode("reader"); setLoading(true); setError(null);
+    const res = (await callTool("read_page", { url })).content as (PageContent & { ok?: boolean; error?: string }) | undefined;
+    setLoading(false);
+    if (!res || res.ok === false) { setError(res?.error ?? t("web.errRead")); return; }
+    const pc: PageContent = { url: res.url, title: res.title, byline: res.byline, text: res.text, links: res.links ?? [], truncated: res.truncated };
+    setPage(pc);
+    setOmni(res.url);
+    setTabs((ts) => (ts.some((x) => x.url === res.url) ? ts : [...ts.slice(-7), { url: res.url, title: res.title ?? res.url }]));
+  }, [callTool, t]);
+
+  // React to payload the model sets/updates (open_star / update_star).
+  useEffect(() => {
+    const sig = JSON.stringify({ m: p.mode, q: p.query, u: p.url, r: !!p.results, pg: !!p.page });
+    if (sig === lastPayloadRef.current) return;
+    lastPayloadRef.current = sig;
+    if (p.page) { setPage(p.page); setMode("reader"); setOmni(p.page.url); return; }
+    if (p.results) { setResults(p.results); setMode("search"); if (p.query) setOmni(p.query); return; }
+    if (p.url) { void doRead(p.url); return; }
+    if (p.query) { void doSearch(p.query); return; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload]);
+
+  const submitOmni = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const v = omni.trim();
+    if (!v) return;
+    if (looksLikeUrl(v)) void doRead(normalizeUrl(v));
+    else void doSearch(v);
+  };
 
   return (
-    <div
-      className="th-enter-streak"
-      style={{
-        borderRadius: "var(--radius-xl)",
-        background: "var(--th-glass)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid var(--th-glass-border)",
-        boxShadow: "var(--shadow-lg)",
-        overflow: "hidden",
-      }}
-    >
-      {/* Tab strip */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          padding: "10px var(--space-4) 0 var(--space-4)",
-          borderBlockEnd: "1px solid var(--th-border)",
-        }}
-      >
-        <div dir="ltr" style={{ display: "flex", alignItems: "flex-end", gap: "3px" }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab("search")}
-            style={tabStyle(activeTab === "search")}
-          >
-            <span aria-hidden style={{ color: "var(--th-gold)", fontSize: "10px" }}>✦</span>
-            {t("web.tabActive")}
-            <span aria-hidden style={{ color: "var(--th-text-4)" }}>×</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("docs")}
-            style={tabStyle(activeTab === "docs")}
-          >
-            {t("web.tabInactive")}
-            <span aria-hidden style={{ color: "var(--th-text-4)" }}>×</span>
-          </button>
-          <button
-            type="button"
-            title={t("web.newTab")}
-            aria-label={t("web.newTab")}
-            style={{
-              width: "26px",
-              height: "26px",
-              marginBlockEnd: "4px",
-              borderRadius: "var(--radius-sm)",
-              border: "1px dashed var(--th-border)",
-              background: "transparent",
-              color: "var(--th-text-4)",
-              cursor: "pointer",
-            }}
-          >
-            +
-          </button>
+    <div className="th-enter-streak" style={{ borderRadius: "var(--radius-xl)", background: "var(--th-glass)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", border: "1px solid var(--th-glass-border)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
+      {/* Tab strip (real, this session) */}
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: "10px var(--space-4) 0 var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
+        <div dir="ltr" style={{ display: "flex", alignItems: "flex-end", gap: "3px", overflowX: "auto", maxWidth: "80%" }}>
+          {tabs.length === 0 && <span style={{ ...tabStyle(true), whiteSpace: "nowrap" }}><span aria-hidden style={{ color: "var(--th-gold)", fontSize: "10px" }}>✦</span>{t("web.newTab")}</span>}
+          {tabs.map((tab) => (
+            <button key={tab.url} type="button" onClick={() => void doRead(tab.url)} style={{ ...tabStyle(page?.url === tab.url), whiteSpace: "nowrap", maxWidth: "180px", overflow: "hidden", textOverflow: "ellipsis" }} title={tab.url}>
+              {tab.title}
+            </button>
+          ))}
         </div>
         <div style={{ display: "flex", gap: "var(--space-2)", paddingBlockEnd: "var(--space-2)", color: "var(--th-text-4)" }}>
-          <Icon name="bookmark" size={14} aria-label={t("web.bookmarksIcon")} />
           <Icon name="history" size={14} aria-label={t("web.historyIcon")} />
         </div>
       </div>
 
-      {/* Omnibox */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-3)",
-          padding: "var(--space-3) var(--space-4)",
-          borderBlockEnd: "1px solid var(--th-border)",
-          background: "var(--th-scrim-1)",
-        }}
-      >
-        <button type="button" aria-label={t("web.back")} style={navBtnStyle(false)}>‹</button>
-        <button type="button" aria-label={t("web.forward")} disabled style={navBtnStyle(true)}>›</button>
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-3)",
-            padding: "var(--space-2) var(--space-4)",
-            borderRadius: "var(--radius-full)",
-            background: "var(--th-fill-2)",
-            border: "1px solid var(--th-border-strong)",
-            minWidth: 0,
-          }}
-        >
-          <Icon name="lock" size={12} style={{ color: "var(--th-success)", flexShrink: 0 }} />
-          <span dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "12px", color: "var(--th-mist)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {t("web.omniboxUrl")}
-          </span>
-          <span
-            style={{
-              marginInlineStart: "auto",
-              fontFamily: "var(--th-mono)",
-              fontSize: "9.5px",
-              color: "var(--th-text-4)",
-              border: "1px solid var(--th-border)",
-              borderRadius: "6px",
-              padding: "2px 7px",
-              flexShrink: 0,
-            }}
-          >
-            {t("web.shortcut")}
-          </span>
+      {/* Omnibox (live) */}
+      <form onSubmit={submitOmni} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) var(--space-4)", borderBlockEnd: "1px solid var(--th-border)", background: "var(--th-scrim-1)" }}>
+        <button type="button" aria-label={t("web.back")} onClick={() => { if (results) setMode("search"); }} style={navBtnStyle(!results)}>‹</button>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-2) var(--space-4)", borderRadius: "var(--radius-full)", background: "var(--th-fill-2)", border: "1px solid var(--th-border-strong)", minWidth: 0 }}>
+          <Icon name="lock" size={12} style={{ color: page ? "var(--th-success)" : "var(--th-text-4)", flexShrink: 0 }} />
+          <input dir="ltr" value={omni} onChange={(e) => setOmni(e.target.value)} placeholder={t("web.omniboxPlaceholder")}
+            style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", fontFamily: "var(--th-mono)", fontSize: "12px", color: "var(--th-mist)" }} />
         </div>
-        <Segmented
-          size="s"
-          value={mode}
-          onChange={(v) => setMode(v as WebMode)}
-          options={[
-            { value: "search", label: t("web.modeSearch") },
-            { value: "page", label: t("web.modePage") },
-            { value: "reader", label: t("web.modeReader") },
-          ]}
-        />
+        <Segmented size="s" value={mode} onChange={(v) => setMode(v as WebMode)} options={[{ value: "search", label: t("web.modeSearch") }, { value: "reader", label: t("web.modeReader") }]} />
+      </form>
+
+      {/* Untrusted-content marker (invariant #9) */}
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px var(--space-4)", background: "var(--th-tier3-wash, var(--th-scrim-1))", borderBlockEnd: "1px solid var(--th-border)", fontSize: "10px", color: "var(--th-text-4)" }}>
+        <span aria-hidden>⚠</span><span>{t("web.untrusted")}</span>
       </div>
 
-      {/* Mode body */}
-      {mode === "search" && <SearchMode key="search" />}
-      {mode === "page" && <PageMode key="page" />}
-      {mode === "reader" && <ReaderMode key="reader" scale={readerScale} onScale={setReaderScale} />}
-
-      {/* Footer */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-2)",
-          padding: "9px var(--space-4)",
-          borderBlockStart: "1px solid var(--th-border)",
-          background: "var(--th-scrim-1)",
-          fontSize: "11px",
-          color: "var(--th-text-4)",
-        }}
-      >
-        <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: ".14em" }}>{t("web.bookmarksLabel")}</span>
-        <span style={bookmarkChipStyle()}>{t("web.bookmark1")}</span>
-        <span style={bookmarkChipStyle()}>{t("web.bookmark2")}</span>
-        <span style={{ marginInlineStart: "auto", fontFamily: "var(--th-mono)", fontSize: "9.5px" }}>{t("web.historyNote")}</span>
+      {/* Body */}
+      <div style={{ minHeight: "160px" }}>
+        {loading && <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.loading")}…</div>}
+        {!loading && error && <div style={{ padding: "var(--space-5)", color: "var(--th-error-hi)", fontSize: "12.5px" }} dir="ltr">{error}</div>}
+        {!loading && !error && mode === "search" && (
+          results === null
+            ? <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.startHint")}</div>
+            : <SearchResults results={results} onOpen={(u) => void doRead(u)} />
+        )}
+        {!loading && !error && mode === "reader" && (
+          page ? <Reader page={page} scale={readerScale} onScale={setReaderScale} onOpenLink={(u) => void doRead(u)} /> : <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.readerEmpty")}</div>
+        )}
       </div>
     </div>
   );
 }
 
-function SearchMode(): React.ReactElement {
+function SearchResults({ results, onOpen }: { results: SearchResult[]; onOpen: (url: string) => void }): React.ReactElement {
   const { t, num } = useI18n();
+  if (results.length === 0) return <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.noResults")}</div>;
   return (
-    <div className="th-enter-streak" style={{ padding: "var(--space-4) 18px", display: "flex", gap: "14px" }}>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-          <span aria-hidden style={{ fontSize: "13px", color: "var(--th-gold)" }}>✦</span>
-          <span style={{ fontSize: "13px", color: "var(--th-mist)" }}>{t("web.searchStatus")}</span>
-        </div>
-        <div
-          style={{
-            borderRadius: "var(--radius-lg)",
-            background: "var(--surface-card)",
-            border: "1px solid var(--th-border-gold)",
-            padding: "14px var(--space-4)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-2)",
-            boxShadow: "var(--th-glow-gold)",
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.8, color: "var(--text-primary)" }}>
-            {t("web.answerText", { code: "" })}
-            <code style={{ fontFamily: "var(--th-mono)", fontSize: "11px", color: "var(--gold-300)", background: "var(--th-gold-wash-2)", padding: "1px 6px", borderRadius: "5px" }}>
-              {t("web.answerCode")}
-            </code>
-          </p>
-          <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-            <span style={citationStyle(true)}>{t("web.citation1")}</span>
-            <span style={citationStyle(true)}>{t("web.citation2")}</span>
-            <span style={citationStyle(false)}>{t("web.citation3")}</span>
+    <div className="th-enter-streak" style={{ padding: "var(--space-4) 18px", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+      <span style={{ fontSize: "11px", color: "var(--th-text-4)" }}>{num(results.length)} {t("web.results")}</span>
+      {results.map((r, i) => {
+        let host = r.url;
+        try { host = new URL(r.url).hostname; } catch { /* keep */ }
+        return (
+          <div key={i} role="link" tabIndex={0} onClick={() => onOpen(r.url)} className="th-interactive"
+            style={{ borderRadius: "14px", border: "1px solid var(--th-border)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "4px", cursor: "pointer" }}>
+            <span dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "10px", color: "var(--th-text-4)" }}>{host}</span>
+            <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--th-link)" }}>{r.title}</span>
+            {r.snippet && <span style={{ fontSize: "12px", color: "var(--th-text-3)", lineHeight: 1.7 }}>{r.snippet}</span>}
           </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-          <ResultCard bg="var(--th-info-hi)" fg="var(--th-night-0)" letter="M" domain={t("web.result1Domain")} trust={t("web.result1Trust")} title={t("web.result1Title")} snippet={t("web.result1Snippet")} />
-          <ResultCard bg="var(--th-success-hi)" fg="var(--th-night-0)" letter="W" domain={t("web.result2Domain")} trust={t("web.result2Trust")} title={t("web.result2Title")} snippet={t("web.result2Snippet")} />
-        </div>
-      </div>
-      <div style={{ width: "150px", flexShrink: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-        <span style={filterLabelStyle()}>{t("web.filterLabel")}</span>
-        <FilterButton active>{t("web.filterAll")}</FilterButton>
-        <FilterButton>{t("web.filterDocs")}</FilterButton>
-        <FilterButton>{t("web.filterArticles")}</FilterButton>
-        <FilterButton>{t("web.filterDiscussion")}</FilterButton>
-        <span style={{ ...filterLabelStyle(), marginTop: "var(--space-2)" }}>{t("web.timeLabel")}</span>
-        <FilterButton>{t("web.timePastYear")}</FilterButton>
-      </div>
+        );
+      })}
     </div>
   );
 }
 
-function ResultCard({ bg, fg, letter, domain, trust, title, snippet }: { bg: string; fg: string; letter: string; domain: string; trust: string; title: string; snippet: string }): React.ReactElement {
-  return (
-    <div style={{ borderRadius: "14px", border: "1px solid var(--th-border)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "4px", cursor: "pointer" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-        <span aria-hidden style={{ width: "16px", height: "16px", borderRadius: "4px", background: bg, color: fg, fontSize: "9px", fontWeight: 700, display: "grid", placeItems: "center" }}>{letter}</span>
-        <span dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "10px", color: "var(--th-text-4)" }}>{domain}</span>
-        <span style={{ marginInlineStart: "auto", fontFamily: "var(--th-mono)", fontSize: "9.5px", color: "var(--th-success)" }}>{trust}</span>
-      </div>
-      <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--th-link)" }}>{title}</span>
-      <span style={{ fontSize: "12px", color: "var(--th-text-3)", lineHeight: 1.7 }}>{snippet}</span>
-    </div>
-  );
-}
-
-function FilterButton({ children, active = false }: { children: React.ReactNode; active?: boolean }): React.ReactElement {
-  return (
-    <button
-      type="button"
-      style={{
-        fontSize: "11.5px",
-        padding: "7px 12px",
-        borderRadius: "10px",
-        border: `1px solid ${active ? "var(--th-border-gold)" : "var(--th-border)"}`,
-        background: active ? "var(--th-gold-wash-2)" : "transparent",
-        color: active ? "var(--gold-300)" : "var(--th-text-3)",
-        textAlign: "start",
-        cursor: "pointer",
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function PageMode(): React.ReactElement {
+function Reader({ page, scale, onScale, onOpenLink }: { page: PageContent; scale: number; onScale: (n: number) => void; onOpenLink: (u: string) => void }): React.ReactElement {
   const { t } = useI18n();
-  // Deliberate light-theme island (D9/note 15): NEVER theme-invert this — it depicts
-  // rendered web content, not app chrome.
+  // Render reader text as plain paragraphs; "## " lines become headings. NEVER dangerouslySetInnerHTML.
+  const blocks = page.text.split(/\n{2,}/).filter((b) => b.trim());
   return (
-    <div className="th-enter-streak" style={{ padding: "var(--space-4) 18px" }}>
-      <div style={{ borderRadius: "var(--radius-lg)", background: "var(--th-webpage-bg)", overflow: "hidden", boxShadow: "var(--shadow-md)" }}>
-        <div style={{ height: "90px", background: `linear-gradient(120deg, ${"var(--th-webpage-link)"}, ${"var(--th-webpage-accent)"})`, display: "flex", alignItems: "center", padding: "0 24px" }}>
-          <span style={{ fontFamily: "var(--th-display)", fontSize: "19px", color: "var(--th-star)" }}>{t("web.pageSiteTitle")}</span>
-        </div>
-        <div style={{ padding: "18px 24px", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-          <span style={{ fontSize: "16px", fontWeight: 700, color: "var(--th-webpage-ink)" }}>{t("web.pageArticleTitle")}</span>
-          <span style={{ fontSize: "12.5px", lineHeight: 1.9, color: "var(--th-webpage-muted)" }}>{t("web.pageExcerpt")}</span>
-          <div style={{ display: "flex", gap: "14px", marginTop: "4px" }}>
-            <span aria-hidden style={{ width: "120px", height: "56px", borderRadius: "8px", background: "var(--th-webpage-line)" }} />
-            <span aria-hidden style={{ width: "120px", height: "56px", borderRadius: "8px", background: "var(--th-webpage-line2)" }} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ReaderMode({ scale, onScale }: { scale: number; onScale: (n: number) => void }): React.ReactElement {
-  const { t } = useI18n();
-  return (
-    <div className="th-enter-streak" style={{ padding: "24px 90px", background: "var(--th-scrim-2)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", marginBottom: "14px" }}>
-        <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: ".18em", padding: "3px 10px", borderRadius: "var(--radius-full)", border: "1px solid var(--th-border-gold)", color: "var(--gold-300)" }}>
-          {t("web.readerBadge")}
-        </span>
-        <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", color: "var(--th-text-4)" }}>{t("web.readerMeta")}</span>
+    <div className="th-enter-streak" style={{ padding: "20px clamp(18px, 6%, 80px)", background: "var(--th-scrim-2)", maxHeight: "60vh", overflow: "auto" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", marginBottom: "14px", flexWrap: "wrap" }}>
+        <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: ".18em", padding: "3px 10px", borderRadius: "var(--radius-full)", border: "1px solid var(--th-border-gold)", color: "var(--gold-300)" }}>{t("web.readerBadge")}</span>
+        {page.byline && <span style={{ fontSize: "11px", color: "var(--th-text-4)" }}>{page.byline}</span>}
         <div style={{ marginInlineStart: "auto", display: "flex", gap: "var(--space-2)", color: "var(--th-text-4)", fontFamily: "var(--th-mono)", fontSize: "11px" }}>
-          <button type="button" onClick={() => onScale(Math.max(-2, scale - 1))} style={readerStepBtn()}>{t("web.readerFontDown")}</button>
-          <button type="button" onClick={() => onScale(Math.min(3, scale + 1))} style={readerStepBtn()}>{t("web.readerFontUp")}</button>
+          <button type="button" onClick={() => onScale(Math.max(-2, scale - 1))} style={readerStepBtn()}>A−</button>
+          <button type="button" onClick={() => onScale(Math.min(4, scale + 1))} style={readerStepBtn()}>A+</button>
         </div>
       </div>
-      <h3 style={{ margin: "0 0 10px 0", fontFamily: "var(--th-display)", fontSize: `${24 + scale * 2}px`, fontWeight: 600, color: "var(--text-primary)" }}>
-        {t("web.readerTitle")}
-      </h3>
-      <p style={{ fontSize: `${14.5 + scale * 1.5}px`, lineHeight: 2.1, color: "var(--th-mist)" }}>{t("web.readerBody")}</p>
+      {page.title && <h3 style={{ margin: "0 0 12px 0", fontFamily: "var(--th-display)", fontSize: `${24 + scale * 2}px`, fontWeight: 600, color: "var(--text-primary)" }}>{page.title}</h3>}
+      {blocks.map((b, i) =>
+        b.startsWith("## ")
+          ? <h4 key={i} style={{ margin: "14px 0 6px", fontSize: `${16 + scale * 1.5}px`, color: "var(--text-primary)" }}>{b.replace(/^##\s+/, "")}</h4>
+          : <p key={i} style={{ fontSize: `${14 + scale * 1.5}px`, lineHeight: 2, color: "var(--th-mist)", margin: "0 0 10px" }}>{b}</p>
+      )}
+      {page.truncated && <p style={{ fontSize: "11px", color: "var(--th-text-4)", fontStyle: "italic" }}>{t("web.truncated")}</p>}
+      {page.links.length > 0 && (
+        <div style={{ marginTop: "var(--space-4)", borderTop: "1px solid var(--th-border)", paddingTop: "var(--space-3)" }}>
+          <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: ".16em", color: "var(--th-text-4)" }}>{t("web.links")}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "6px" }}>
+            {page.links.slice(0, 12).map((l, i) => (
+              <button key={i} type="button" onClick={() => onOpenLink(l.href)} className="th-interactive" style={{ textAlign: "start", background: "transparent", border: "none", color: "var(--th-link)", fontSize: "12px", cursor: "pointer", padding: 0 }}>{l.text}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function tabStyle(active: boolean): React.CSSProperties {
-  return {
-    display: "flex",
-    alignItems: "center",
-    gap: "var(--space-2)",
-    padding: "var(--space-2) var(--space-4)",
-    borderRadius: "12px 12px 0 0",
-    background: active ? "var(--th-gold-wash-2)" : "transparent",
-    border: `1px solid ${active ? "var(--th-border-gold)" : "var(--th-border)"}`,
-    borderBlockEnd: "none",
-    fontSize: "12px",
-    color: active ? "var(--text-primary)" : "var(--th-text-4)",
-    cursor: "pointer",
-  };
+  return { display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2) var(--space-4)", borderRadius: "12px 12px 0 0", background: active ? "var(--th-gold-wash-2)" : "transparent", border: `1px solid ${active ? "var(--th-border-gold)" : "var(--th-border)"}`, borderBlockEnd: "none", fontSize: "12px", color: active ? "var(--text-primary)" : "var(--th-text-4)", cursor: "pointer" };
 }
-
 function navBtnStyle(disabled: boolean): React.CSSProperties {
-  return {
-    width: "28px",
-    height: "28px",
-    borderRadius: "var(--radius-sm)",
-    border: "1px solid var(--th-border)",
-    background: "transparent",
-    color: "var(--text-primary)",
-    opacity: disabled ? 0.4 : 1,
-    cursor: disabled ? "not-allowed" : "pointer",
-  };
+  return { width: "28px", height: "28px", borderRadius: "var(--radius-sm)", border: "1px solid var(--th-border)", background: "transparent", color: "var(--text-primary)", opacity: disabled ? 0.4 : 1, cursor: disabled ? "not-allowed" : "pointer" };
 }
-
-function citationStyle(hoverable: boolean): React.CSSProperties {
-  return {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "11px",
-    padding: "4px 11px",
-    borderRadius: "var(--radius-full)",
-    border: "1px solid var(--th-border-strong)",
-    color: "var(--th-text-3)",
-    cursor: hoverable ? "pointer" : "default",
-  };
-}
-
-function filterLabelStyle(): React.CSSProperties {
-  return {
-    fontFamily: "var(--th-mono)",
-    fontSize: "9.5px",
-    letterSpacing: ".16em",
-    color: "var(--th-text-4)",
-  };
-}
-
-function bookmarkChipStyle(): React.CSSProperties {
-  return {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "5px",
-    padding: "3px 10px",
-    borderRadius: "var(--radius-full)",
-    border: "1px solid var(--th-border)",
-    cursor: "pointer",
-  };
-}
-
 function readerStepBtn(): React.CSSProperties {
-  return {
-    border: "1px solid var(--th-border)",
-    background: "transparent",
-    color: "inherit",
-    borderRadius: "7px",
-    padding: "3px 9px",
-    cursor: "pointer",
-  };
+  return { border: "1px solid var(--th-border)", background: "transparent", color: "inherit", borderRadius: "7px", padding: "3px 9px", cursor: "pointer" };
 }

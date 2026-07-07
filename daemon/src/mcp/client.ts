@@ -9,8 +9,15 @@ export interface McpServerSpec {
   command: string;
   args: string[];
   cwd?: string;
-  /** Permission tier applied to every tool this server exposes (Phase 0 enum stub, §8). */
+  /** Default permission tier applied to every tool this server exposes (§8). */
   tier: Tier;
+  /**
+   * Phase 3 (additive): per-tool tier override. A single sidecar can expose tools of MIXED blast
+   * radius — e.g. the PTY server's pty_read is `read` but pty_open spawns a program (`system`).
+   * Return a Tier for a given tool name to raise/set it; return undefined to keep `tier`.
+   * Tiers still only ever RAISE at the engine (tiers.ts); this sets the tool's declared floor.
+   */
+  tierFor?(name: string): Tier | undefined;
 }
 
 export class McpHost {
@@ -36,7 +43,7 @@ export class McpHost {
         name: t.name,
         description: t.description ?? t.name,
         parameters: (t.inputSchema as object) ?? { type: "object" },
-        tier: spec.tier,
+        tier: spec.tierFor?.(t.name) ?? spec.tier,
         async execute(args): Promise<Record<string, unknown>> {
           const res = await client.callTool({ name: t.name, arguments: (args ?? {}) as Record<string, unknown> });
           return parseMcpResult(res);

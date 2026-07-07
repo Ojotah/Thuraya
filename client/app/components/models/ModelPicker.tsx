@@ -1,122 +1,71 @@
 "use client";
-// Model picker (S-72, web-control.md §2.4 MODEL PICKER). Three model rows (local/mid/big),
-// per-sky pinning (click to pin), local-model green accents. Design-static: reflects a config
-// read, no live wiring.
-import { useState } from "react";
+// Model picker (web-control.md §2.4), Phase 4: REAL.
+// Renders the real registry + capabilities from the daemon's config snapshot (daemonConfig),
+// marks the default and the per-sky pinned model, and switches via set_model (config-only, no
+// code branch — invariant #1). An "auto" row reverts to routing.
+import { useEffect, useState } from "react";
 import { useI18n } from "../../../src/i18n/index.tsx";
-
-type ModelKey = "local" | "mid" | "big";
-
-const MODELS: Array<{
-  key: ModelKey;
-  glyph: string;
-  nameKey: string;
-  tagKey: string;
-  descKey: string;
-  priceKey: string;
-  local: boolean;
-}> = [
-  { key: "local", glyph: "◆", nameKey: "models.localName", tagKey: "models.localTag", descKey: "models.localDesc", priceKey: "models.localPrice", local: true },
-  { key: "mid", glyph: "◈", nameKey: "models.midName", tagKey: "models.midTag", descKey: "models.midDesc", priceKey: "models.midPrice", local: false },
-  { key: "big", glyph: "✦", nameKey: "models.bigName", tagKey: "models.bigTag", descKey: "models.bigDesc", priceKey: "models.bigPrice", local: false },
-];
+import { useWs } from "../../../src/lib/ws.tsx";
+import { GlassCard } from "../ui/index.ts";
 
 export function ModelPicker(): React.ReactElement {
-  const { t } = useI18n();
-  const [model, setModel] = useState<ModelKey>("local");
+  const { t, num } = useI18n();
+  const { daemonConfig, callTool } = useWs();
+  const registry = daemonConfig?.models?.registry ?? [];
+  const caps = daemonConfig?.capabilities ?? {};
+  const [pinned, setPinned] = useState<string | null>(daemonConfig?.models?.routing?.pinned ?? null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => { setPinned(daemonConfig?.models?.routing?.pinned ?? null); }, [daemonConfig?.models?.routing?.pinned]);
+
+  const choose = async (modelId: string) => {
+    setBusy(modelId);
+    const r = await callTool("set_model", { modelId });
+    setBusy(null);
+    if (r.ok) setPinned(modelId === "auto" ? null : modelId);
+  };
 
   return (
-    <div
-      style={{
-        borderRadius: "var(--radius-xl)",
-        background: "var(--surface-card)",
-        border: "1px solid var(--th-border)",
-        boxShadow: "var(--shadow-card)",
-        padding: "var(--space-5)",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-3)",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: "var(--space-2)" }}>
-          <span style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>{t("models.pickerTitle")}</span>
-          <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", letterSpacing: ".14em", color: "var(--th-text-4)" }}>{t("models.pickerTag")}</span>
-        </div>
-        <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", color: "var(--th-text-4)" }}>{t("models.pinnedTo")}</span>
+    <GlassCard>
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "11px var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
+        <span aria-hidden style={{ color: "var(--th-gold)", fontSize: "13px" }}>✦</span>
+        <span style={{ fontSize: "13.5px", fontWeight: 600 }}>{t("models.title")}</span>
+        <span style={{ marginInlineStart: "auto", fontSize: "10px", color: "var(--th-text-4)" }}>{t("models.perSkyNote")}</span>
       </div>
+      <div style={{ padding: "var(--space-3) var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+        {registry.length === 0 && <span style={{ fontSize: "12px", color: "var(--th-text-4)" }}>{t("ambient.loading")}…</span>}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-        {MODELS.map((m) => {
-          const selected = model === m.key;
-          const tagColor = m.local ? "var(--th-success)" : "var(--th-text-3)";
-          const tagBorder = m.local ? "var(--th-success)" : "var(--th-border-strong)";
-          const priceColor = m.local ? "var(--th-success)" : "var(--th-gold-hi)";
+        <ModelRow id="auto" label={t("models.auto")} sub={t("models.autoSub")} active={!pinned} busy={busy === "auto"} onClick={() => void choose("auto")} />
+
+        {registry.map((m) => {
+          const cap = caps[m.id] ?? {};
+          const isDefault = daemonConfig?.defaultModel === m.id;
+          const badges = [
+            m.free ? t("models.free") : (m.costPerToken ? `$${m.costPerToken}` : ""),
+            cap.vision ?? m.vision ? t("models.vision") : "",
+            `${t("models.reliability")}: ${cap.toolReliability ?? m.toolReliability ?? "—"}`,
+            (cap.contextSize ?? m.contextSize) ? `${num(Math.round((cap.contextSize ?? m.contextSize ?? 0) / 1000))}k` : "",
+          ].filter(Boolean);
           return (
-            <button
-              key={m.key}
-              type="button"
-              onClick={() => setModel(m.key)}
-              style={{
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--space-3)",
-                padding: "var(--space-3) 14px",
-                borderRadius: "14px",
-                border: `1px solid ${selected ? "var(--th-border-gold)" : "var(--th-border)"}`,
-                background: selected ? "var(--th-gold-wash-1)" : "transparent",
-                transition: "all 240ms var(--th-expo)",
-                textAlign: "start",
-              }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: "34px",
-                  height: "34px",
-                  flexShrink: 0,
-                  borderRadius: "10px",
-                  display: "grid",
-                  placeItems: "center",
-                  fontSize: "14px",
-                  background: selected ? "var(--gradient-gold)" : "var(--th-fill-2)",
-                  color: selected ? "var(--text-on-gold)" : "var(--th-mist)",
-                }}
-              >
-                {m.glyph}
-              </span>
-              <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-                  <span style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text-primary)" }}>{t(m.nameKey)}</span>
-                  <span
-                    style={{
-                      fontFamily: "var(--th-mono)",
-                      fontSize: "9px",
-                      letterSpacing: ".12em",
-                      padding: "2px var(--space-2)",
-                      borderRadius: "var(--radius-full)",
-                      border: `1px solid ${tagBorder}`,
-                      color: tagColor,
-                    }}
-                  >
-                    {m.local ? t("models.local") : t(m.tagKey)}
-                  </span>
-                </span>
-                <span style={{ fontSize: "11px", color: "var(--th-text-4)" }}>{t(m.descKey)}</span>
-              </span>
-              <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", flexShrink: 0 }}>
-                <span dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "11px", color: priceColor }}>
-                  {t(m.priceKey)}
-                </span>
-                <span style={{ fontSize: "12px", color: "var(--th-gold)", minHeight: "14px" }}>
-                  {selected ? t("models.pinnedMark") : ""}
-                </span>
-              </span>
-            </button>
+            <ModelRow key={m.id} id={m.id} label={m.id} sub={badges.join(" · ")} active={pinned === m.id} isDefault={isDefault} busy={busy === m.id} onClick={() => void choose(m.id)} />
           );
         })}
       </div>
-    </div>
+    </GlassCard>
+  );
+}
+
+function ModelRow({ id, label, sub, active, isDefault, busy, onClick }: { id: string; label: string; sub: string; active?: boolean; isDefault?: boolean; busy?: boolean; onClick: () => void }): React.ReactElement {
+  const { t } = useI18n();
+  return (
+    <button type="button" onClick={onClick} disabled={busy} className="th-interactive"
+      style={{ display: "flex", flexDirection: "column", gap: "3px", textAlign: "start", padding: "var(--space-3)", borderRadius: "var(--radius-md)", background: active ? "var(--th-gold-wash-1)" : "var(--th-well)", border: `1px solid ${active ? "var(--th-border-gold)" : "var(--th-border)"}`, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+        <span aria-hidden style={{ color: active ? "var(--th-gold)" : "var(--th-text-4)" }}>{active ? "✦" : "○"}</span>
+        <span dir={id === "auto" ? undefined : "ltr"} style={{ fontFamily: id === "auto" ? undefined : "var(--th-mono)", fontSize: "12.5px", fontWeight: 600, color: "var(--th-mist)" }}>{label}</span>
+        {isDefault && <span style={{ fontSize: "9px", color: "var(--th-text-4)", border: "1px solid var(--th-border)", borderRadius: "8px", padding: "0 6px" }}>{t("models.default")}</span>}
+      </span>
+      <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", color: "var(--th-text-4)" }}>{sub}</span>
+    </button>
   );
 }

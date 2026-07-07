@@ -121,6 +121,16 @@ export const STAR_KINDS: Record<StarKind, StarKindInfo> = {
     description: "A generic data widget when no specific kind fits (tables, gauges, timers, small tools).",
     aliases: [],
   },
+  thinking: {
+    kind: "thinking",
+    designation: { latin: "Rasalgethi", arabic: "رأس الجاثي" }, // "the kneeler's head" — the mind at work
+    label: { en: "Thinking", ar: "التفكير" },
+    // APP-OWNED, not model-openable: the orchestrator narrates the live conversation into this
+    // one star per sky — each turn's user message, the model's reasoning while it thinks, then
+    // the final answer. Excluded from the model-facing star tools (see daemon tools/stars.ts).
+    description: "The running thought stream for the sky: each turn's user message, the model's reasoning, and its answer.",
+    aliases: [],
+  },
 };
 
 /** The frozen kind ids, in catalog order (matches the schema enum — checked by verify:p1). */

@@ -101,7 +101,8 @@ export interface StarEvent {
     | "settings"
     | "media"
     | "note"
-    | "widget";
+    | "widget"
+    | "thinking";
   /**
    * This star instance's astronomical name (Arabic-primary + Latin), assigned once by the StarEngine at birth and stable for the star's lifetime.
    */
@@ -140,15 +141,27 @@ export interface ThurayaConfig {
     /**
      * provider/model id, e.g. 'anthropic/claude-3-5-sonnet' or 'alpha/alpha-chat'
      */
-    chat: string;
+    chat?: string;
+    /**
+     * Env var holding the default chat model id
+     */
+    chatEnv?: string;
     /**
      * provider/model id or 'same' to reuse chat, or 'local-vlm'
      */
     vision: string;
     /**
+     * Env var holding the default vision model id
+     */
+    visionEnv?: string;
+    /**
      * local fallback model id, e.g. 'ollama/llama3.1'
      */
     local: string;
+    /**
+     * Env var holding the local fallback model id
+     */
+    localEnv?: string;
   };
   permissions: {
     confirmDestructive: boolean;
@@ -195,6 +208,34 @@ export interface ThurayaConfig {
     wakeWord: string;
     defaultMode: "push-to-talk" | "ambient";
     tts: boolean;
+    /**
+     * Phase 2 (additive): speech-to-text engine, config not code — 'disabled' | 'browser' (client-side Web Speech capture; the daemon receives text) | 'endpoint:<providerId>' (OpenAI-compatible /audio/transcriptions on that provider from the 'providers' registry, e.g. a local whisper server for offline voice).
+     */
+    stt?: string;
+    /**
+     * Model name sent to an endpoint STT provider (e.g. 'whisper-1').
+     */
+    sttModel?: string;
+    /**
+     * Phase 2 (additive): text-to-speech engine — 'disabled' | 'browser' (client speechSynthesis) | 'endpoint:<providerId>' (OpenAI-compatible /audio/speech). The frozen 'tts' boolean stays the master on/off switch.
+     */
+    ttsEngine?: string;
+    /**
+     * Model name sent to an endpoint TTS provider (e.g. 'tts-1').
+     */
+    ttsModel?: string;
+    /**
+     * Voice id sent to an endpoint TTS provider.
+     */
+    ttsVoice?: string;
+    /**
+     * Phase 5 (additive): output-style preset applied to every turn's system prompt — Thuraya's own naming, config not code. Default 'balanced'.
+     */
+    outputStyle?: "balanced" | "concise" | "explanatory" | "formal";
+    /**
+     * Phase 5 (additive): earcon reduced-audio mode — only wake/warn/critical play, at -6dB. Default false.
+     */
+    reducedAudio?: boolean;
     [k: string]: unknown;
   };
   fidelity: {
@@ -206,6 +247,10 @@ export interface ThurayaConfig {
     primary: string;
     enabled: string[];
     numerals: "auto" | "arabic" | "western";
+    /**
+     * Phase 2 (additive): detect the language of each request with a near-free script heuristic (never the paid brain) and drive the reply language + star arrangement direction (Arabic → first star right, RTL; English → mirrored) from it. Default true.
+     */
+    detect?: boolean;
     [k: string]: unknown;
   };
   transport: {
@@ -228,6 +273,50 @@ export interface ThurayaConfig {
     [k: string]: unknown;
   };
   /**
+   * Phase 4 (additive): data-source config for the ambient widgets. Every source is optional; a widget without a configured/reachable source shows an honest 'not configured / offline' state, never sample data.
+   */
+  widgets?: {
+    weather?: {
+      latitude?: number;
+      longitude?: number;
+      /**
+       * Display name for the configured location.
+       */
+      label?: string;
+    };
+    markets?: {
+      /**
+       * Ticker symbols in stooq format (e.g. 'aapl.us', 'btcusd').
+       */
+      symbols?: string[];
+    };
+    news?: {
+      /**
+       * RSS/Atom feed URLs.
+       */
+      feeds?: string[];
+    };
+    email?: {
+      /**
+       * Path to a local Maildir to read (real, offline-capable). Unset = email star reports not-configured.
+       */
+      maildir?: string;
+    };
+    map?: {
+      latitude?: number;
+      longitude?: number;
+      zoom?: number;
+      label?: string;
+    };
+    clock?: {
+      /**
+       * IANA time-zone names shown as world clocks.
+       */
+      zones?: string[];
+    };
+    [k: string]: unknown;
+  };
+  /**
    * Adapter provider registry. Maps a provider id -> how to construct it. Config, not code.
    */
   providers?: {
@@ -238,9 +327,17 @@ export interface ThurayaConfig {
        */
       baseURL?: string;
       /**
+       * Env var name holding the base URL.
+       */
+      baseURLEnv?: string;
+      /**
        * Env var name holding the API key (never the key itself).
        */
       apiKeyEnv?: string;
+      /**
+       * Env var name holding a comma-separated list of models to dynamically inject.
+       */
+      modelsEnv?: string;
       name?: string;
     };
   };

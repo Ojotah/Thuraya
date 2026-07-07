@@ -3,6 +3,7 @@
 // drives the analog hands, the local digital readout, and two world-time rows.
 import { useEffect, useState } from "react";
 import { useI18n } from "../../../src/i18n/index.tsx";
+import { useWs } from "../../../src/lib/ws.tsx";
 import { WidgetShell } from "./WidgetShell.tsx";
 
 function hand(angleDeg: number, len: number): { x: number; y: number } {
@@ -14,14 +15,22 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-function tzTime(now: Date, offsetHours: number): string {
-  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-  const local = new Date(utcMs + offsetHours * 3600000);
-  return `${pad2(local.getHours())}:${pad2(local.getMinutes())}`;
+// Phase 4: real world-zone time via IANA tz names from config (widgets.clock.zones).
+function zoneTime(now: Date, tz: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+  } catch {
+    return "—";
+  }
+}
+function zoneLabel(tz: string): string {
+  return tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
 }
 
 export function Clock(): React.ReactElement {
   const { t, num } = useI18n();
+  const { daemonConfig } = useWs();
+  const zones = daemonConfig?.widgets?.clock?.zones ?? ["Asia/Tokyo", "America/New_York"];
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -40,8 +49,7 @@ export function Clock(): React.ReactElement {
   const secP = hand(secAngle, 28);
 
   const clockText = num(`${pad2(h)}:${pad2(m)}`);
-  const tokyoText = tzTime(now, 9);
-  const nyText = tzTime(now, -4);
+  const worldZones = zones.slice(0, 3).map((tz) => ({ label: zoneLabel(tz), time: zoneTime(now, tz) }));
 
   return (
     <WidgetShell name={t("ambient.clock.title")} tag={t("ambient.clock.tag")} live>
@@ -61,12 +69,11 @@ export function Clock(): React.ReactElement {
           <div style={{ fontFamily: "var(--th-mono)", fontSize: "22px", fontWeight: 700, color: "var(--text-primary)" }}>
             {clockText}
           </div>
-          <div style={{ fontSize: "10.5px", color: "var(--th-text-4)" }}>
-            {t("ambient.clock.tokyo")} <span style={{ fontFamily: "var(--th-mono)", color: "var(--th-text-3)" }}>{tokyoText}</span>
-          </div>
-          <div style={{ fontSize: "10.5px", color: "var(--th-text-4)" }}>
-            {t("ambient.clock.newyork")} <span style={{ fontFamily: "var(--th-mono)", color: "var(--th-text-3)" }}>{nyText}</span>
-          </div>
+          {worldZones.map((wz, i) => (
+            <div key={i} style={{ fontSize: "10.5px", color: "var(--th-text-4)" }}>
+              {wz.label} <span dir="ltr" style={{ fontFamily: "var(--th-mono)", color: "var(--th-text-3)" }}>{num(wz.time)}</span>
+            </div>
+          ))}
         </div>
       </div>
     </WidgetShell>

@@ -16,6 +16,8 @@ pdf = ["pymupdf>=1.22"]
 [project.scripts]
 thuraya-system-info = "thuraya_sidecar.system_info_server:main"
 thuraya-file-tools = "thuraya_sidecar.file_server:main"
+thuraya-pty = "thuraya_sidecar.pty_server:main"
+thuraya-hwfit = "thuraya_sidecar.hwfit_server:main"
 
 [build-system]
 requires = ["hatchling"]

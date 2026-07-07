@@ -4,8 +4,23 @@
 // widget library — zero model-authored markup (P6-ENVELOPE-1). Returns null when a result has
 // no natural visualization (it then displays as text, as before).
 import { type Visualization } from "@thuraya/shared";
+import { parseUnifiedDiff, diffToFileTreeVisualization } from "../terminal/parse.ts";
 
 type Content = Record<string, unknown>;
+
+/**
+ * edit_file / write_file content → a diff file_tree visualization (§11.5). The model proposes an
+ * edit; the daemon derives the rendered diff deterministically from the tool output — the model
+ * never authors the diff widget (invariant #7). Reuses the terminal diff parser.
+ */
+function diffFromEdit(content: Content): Visualization | null {
+  if (content.ok === false) return null;
+  const diff = content.diff as { text?: string } | undefined;
+  if (!diff || typeof diff.text !== "string" || !diff.text.trim()) return null;
+  const parsed = parseUnifiedDiff(diff.text);
+  if (!parsed) return null;
+  return diffToFileTreeVisualization(parsed);
+}
 
 /** system_info content → a gauges visualization (real memory + disk usage). */
 function gaugesFromSystemInfo(content: Content): Visualization | null {
@@ -46,10 +61,27 @@ function fileTreeFromListing(content: Content): Visualization | null {
   };
 }
 
+/** disk_status content → per-mount usage bars (Phase 4: real OS-control data as widgets). */
+function gaugesFromDiskStatus(content: Content): Visualization | null {
+  if (content.ok === false || !Array.isArray(content.mounts)) return null;
+  const mounts = content.mounts as Array<{ target: string; size_bytes: number; used_bytes: number }>;
+  const bars = mounts.slice(0, 6).map((m) => ({
+    label: m.target.length > 18 ? `…${m.target.slice(-17)}` : m.target,
+    value: clamp01(m.used_bytes / Math.max(1, m.size_bytes)),
+    color: "var(--th-success-hi)",
+    valueText: `${Math.round((m.used_bytes / Math.max(1, m.size_bytes)) * 100)}%`,
+  }));
+  if (bars.length === 0) return null;
+  return { type: "gauges", stream: null, data: { rings: [], bars } };
+}
+
 const MAPPERS: Record<string, (c: Content) => Visualization | null> = {
   system_info: gaugesFromSystemInfo,
   list_files: fileTreeFromListing,
   search_files: fileTreeFromListing,
+  edit_file: diffFromEdit,
+  write_file: diffFromEdit,
+  disk_status: gaugesFromDiskStatus,
 };
 
 /**

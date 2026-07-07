@@ -10,11 +10,14 @@
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["chat", "vision", "local"],
+      "required": ["vision", "local"],
       "properties": {
         "chat": { "type": "string", "description": "provider/model id, e.g. 'anthropic/claude-3-5-sonnet' or 'alpha/alpha-chat'" },
+        "chatEnv": { "type": "string", "description": "Env var holding the default chat model id" },
         "vision": { "type": "string", "description": "provider/model id or 'same' to reuse chat, or 'local-vlm'" },
-        "local": { "type": "string", "description": "local fallback model id, e.g. 'ollama/llama3.1'" }
+        "visionEnv": { "type": "string", "description": "Env var holding the default vision model id" },
+        "local": { "type": "string", "description": "local fallback model id, e.g. 'ollama/llama3.1'" },
+        "localEnv": { "type": "string", "description": "Env var holding the local fallback model id" }
       }
     },
     "permissions": {
@@ -56,7 +59,24 @@
       "properties": {
         "wakeWord": { "type": "string" },
         "defaultMode": { "type": "string", "enum": ["push-to-talk", "ambient"] },
-        "tts": { "type": "boolean" }
+        "tts": { "type": "boolean" },
+        "stt": {
+          "type": "string",
+          "description": "Phase 2 (additive): speech-to-text engine, config not code — 'disabled' | 'browser' (client-side Web Speech capture; the daemon receives text) | 'endpoint:<providerId>' (OpenAI-compatible /audio/transcriptions on that provider from the 'providers' registry, e.g. a local whisper server for offline voice)."
+        },
+        "sttModel": { "type": "string", "description": "Model name sent to an endpoint STT provider (e.g. 'whisper-1')." },
+        "ttsEngine": {
+          "type": "string",
+          "description": "Phase 2 (additive): text-to-speech engine — 'disabled' | 'browser' (client speechSynthesis) | 'endpoint:<providerId>' (OpenAI-compatible /audio/speech). The frozen 'tts' boolean stays the master on/off switch."
+        },
+        "ttsModel": { "type": "string", "description": "Model name sent to an endpoint TTS provider (e.g. 'tts-1')." },
+        "ttsVoice": { "type": "string", "description": "Voice id sent to an endpoint TTS provider." },
+        "outputStyle": {
+          "type": "string",
+          "enum": ["balanced", "concise", "explanatory", "formal"],
+          "description": "Phase 5 (additive): output-style preset applied to every turn's system prompt — Thuraya's own naming, config not code. Default 'balanced'."
+        },
+        "reducedAudio": { "type": "boolean", "description": "Phase 5 (additive): earcon reduced-audio mode — only wake/warn/critical play, at -6dB. Default false." }
       }
     },
     "fidelity": {
@@ -75,7 +95,11 @@
       "properties": {
         "primary": { "type": "string" },
         "enabled": { "type": "array", "items": { "type": "string" } },
-        "numerals": { "type": "string", "enum": ["auto", "arabic", "western"] }
+        "numerals": { "type": "string", "enum": ["auto", "arabic", "western"] },
+        "detect": {
+          "type": "boolean",
+          "description": "Phase 2 (additive): detect the language of each request with a near-free script heuristic (never the paid brain) and drive the reply language + star arrangement direction (Arabic → first star right, RTL; English → mirrored) from it. Default true."
+        }
       }
     },
     "transport": {
@@ -89,6 +113,60 @@
         "authTokenEnv": { "type": "string", "description": "Env var holding the pairing token. Never the token itself. Default THURAYA_TRANSPORT_TOKEN." }
       }
     },
+    "widgets": {
+      "type": "object",
+      "description": "Phase 4 (additive): data-source config for the ambient widgets. Every source is optional; a widget without a configured/reachable source shows an honest 'not configured / offline' state, never sample data.",
+      "additionalProperties": true,
+      "properties": {
+        "weather": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "label": { "type": "string", "description": "Display name for the configured location." }
+          }
+        },
+        "markets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "symbols": { "type": "array", "items": { "type": "string" }, "description": "Ticker symbols in stooq format (e.g. 'aapl.us', 'btcusd')." }
+          }
+        },
+        "news": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feeds": { "type": "array", "items": { "type": "string" }, "description": "RSS/Atom feed URLs." }
+          }
+        },
+        "email": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maildir": { "type": "string", "description": "Path to a local Maildir to read (real, offline-capable). Unset = email star reports not-configured." }
+          }
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "zoom": { "type": "integer" },
+            "label": { "type": "string" }
+          }
+        },
+        "clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "zones": { "type": "array", "items": { "type": "string" }, "description": "IANA time-zone names shown as world clocks." }
+          }
+        }
+      }
+    },
     "providers": {
       "type": "object",
       "description": "Adapter provider registry. Maps a provider id -> how to construct it. Config, not code.",
@@ -99,7 +177,9 @@
         "properties": {
           "kind": { "type": "string", "enum": ["anthropic", "openai-compatible"] },
           "baseURL": { "type": "string", "description": "For openai-compatible providers (Ollama/OpenRouter/mock)." },
+          "baseURLEnv": { "type": "string", "description": "Env var name holding the base URL." },
           "apiKeyEnv": { "type": "string", "description": "Env var name holding the API key (never the key itself)." },
+          "modelsEnv": { "type": "string", "description": "Env var name holding a comma-separated list of models to dynamically inject." },
           "name": { "type": "string" }
         }
       }

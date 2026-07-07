@@ -92,6 +92,62 @@ function decide(model: string, messages: OAIMessage[]) {
     );
   }
 
+  // ── Phase 2: elicit-before-work — an AMBIGUOUS request asks ONE question first ──
+  // "Open something for me" names no star: the model must call elicit, then open the star
+  // the ANSWER names. Three rounds: elicit -> open_star(answer) -> final text.
+  if (/open something for me|افتحي شيئًا لي|افتحي شيئا لي/i.test(lastRealUser)) {
+    const toolTexts = messages.filter((m) => m.role === "tool").map((m) => textOf(m.content));
+    const opened = toolTexts.some((t) => t.includes('"starId"'));
+    const answered = toolTexts.find((t) => t.includes('"unanswered"'));
+    if (opened) {
+      return completion(model, { role: "assistant", content: "ELICITED_STAR_OPENED: opened what you chose. ✦" }, "stop");
+    }
+    if (answered) {
+      const unanswered = answered.includes('"unanswered":true');
+      if (unanswered) {
+        // Fail-closed contract: no invented answer — the conservative reading is to NOT open.
+        return completion(model, { role: "assistant", content: "ELICIT_UNANSWERED: you didn't answer, so I opened nothing. Ask again when ready." }, "stop");
+      }
+      const kind = /plan/i.test(answered) ? "plan" : "status";
+      return completion(
+        model,
+        toolCallMessage("open_star", { kind, title: kind === "plan" ? "Weekend plan" : "System status", reason: "opened per the elicited answer" }),
+        "tool_calls",
+      );
+    }
+    return completion(
+      model,
+      toolCallMessage("elicit", {
+        question: "Which star should I open?",
+        options: ["status", "plan"],
+        reason: "the request does not say what to open",
+      }),
+      "tool_calls",
+    );
+  }
+
+  // ── Phase 2: an ARABIC request opens the correct star; the reply carries think-tags +
+  // markdown ON PURPOSE so the voice path must strip them before speaking (verify:p2). ──
+  if (/نجمة الحالة/.test(lastRealUser)) {
+    if (hasToolResult) {
+      return completion(
+        model,
+        {
+          role: "assistant",
+          content:
+            "<think>طلب المستخدم حالة النظام — فتحتُ نجمة الحالة، لا داعي لسؤال.</think>" +
+            "أضأتُ **نجمة الحالة** ✦\n\n```js\nconsole.log(\"vitals\");\n```\n- كل الأنظمة تعمل",
+        },
+        "stop",
+      );
+    }
+    return completion(
+      model,
+      toolCallMessage("open_star", { kind: "status", title: "حالة النظام", payload: { widget: "vitals" }, reason: "طلب المستخدم حالة النظام" }),
+      "tool_calls",
+    );
+  }
+
   const starTrigger =
     /\b(status star|plan star|update the plan|close the plan|collapse the plan|reopen the plan|STAR_BAD_KIND)\b/i.exec(lastRealUser)?.[0];
   if (starTrigger) {
@@ -128,6 +184,53 @@ function decide(model: string, messages: OAIMessage[]) {
     }
     // A star was addressed but the sky context contains none — say so (proves isolation).
     return completion(model, { role: "assistant", content: "NO_STAR_IN_CONTEXT: this sky has no such star." }, "stop");
+  }
+
+  // ── Phase 3: a MODEL-DECIDED multi-step developer task inside stars (§5 Phase 3 Done-when). ──
+  // "run the dev task on <file>": explore (grep) → open a plan star → edit the file (gated diff) →
+  // run code to verify the change → update the plan → done. The step is derived from how many
+  // tool-call turns have already happened, so the sequence is deterministic across rounds.
+  const devTask = /run the dev task on (\S+)/i.exec(lastRealUser);
+  if (devTask) {
+    const file = devTask[1];
+    const dir = file.replace(/\/[^/]+$/, "") || ".";
+    const step = messages.filter((m) => m.role === "assistant" && Array.isArray(m.tool_calls)).length;
+    // The plan star was opened THIS turn, so it is not yet in the system context block (that is
+    // rebuilt only next turn). Recover its id from the open_star tool RESULT the daemon fed back.
+    let planId: string | undefined;
+    for (const m of messages) {
+      if (m.role !== "tool") continue;
+      const mt = textOf(m.content);
+      const pm = mt.match(/"kind":"plan"[^}]*"starId":"(st-[a-z0-9-]+)"|"starId":"(st-[a-z0-9-]+)"[^}]*"kind":"plan"/);
+      if (pm) planId = pm[1] ?? pm[2];
+    }
+    const plan = planId ? { id: planId } : starIdsFromContext(messages).find((s) => s.kind === "plan");
+    if (step === 0) {
+      return completion(
+        model,
+        {
+          role: "assistant",
+          content: null,
+          tool_calls: [
+            { id: "call_plan", type: "function", function: { name: "open_star", arguments: JSON.stringify({ kind: "plan", title: "Fix greeting", payload: { steps: ["find the greeting", "change it", "verify"], done: 0 }, reason: "multi-step dev task" }) } },
+            { id: "call_grep", type: "function", function: { name: "grep_files", arguments: JSON.stringify({ pattern: "hello", path: dir }) } },
+          ],
+        },
+        "tool_calls",
+      );
+    }
+    if (step === 1) {
+      return completion(model, toolCallMessage("edit_file", { path: file, old_string: "hello", new_string: "bonjour" }), "tool_calls");
+    }
+    if (step === 2) {
+      // Verify by running code that re-reads the file (system-tier, gated) — the command surface.
+      const calls: object[] = [
+        { id: "call_verify", type: "function", function: { name: "run_code", arguments: JSON.stringify({ language: "python", code: `print(open(${JSON.stringify(file)}).read())` }) } },
+      ];
+      if (plan) calls.push({ id: "call_upd", type: "function", function: { name: "update_star", arguments: JSON.stringify({ starId: plan.id, payload: { steps: ["find the greeting", "change it", "verify"], done: 3 }, reason: "task complete" }) } });
+      return completion(model, { role: "assistant", content: null, tool_calls: calls }, "tool_calls");
+    }
+    return completion(model, { role: "assistant", content: "DEV_TASK_DONE: found the greeting, changed hello→bonjour, and verified it. ✦" }, "stop");
   }
 
   // Vision path: image present, no tools in flight -> describe it (proves send(images) works offline).

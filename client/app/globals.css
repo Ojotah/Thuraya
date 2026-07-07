@@ -42,18 +42,22 @@ button, input, select, textarea {
   color: var(--th-gold-hi);
 }
 
-/* Gold scrollbar (opt in with .th-scroll on any internal scroller). */
-.th-scroll {
+/* Gold scrollbar — GLOBAL: every scroller in the sky is themed (no white OS scrollbars).
+   `.th-scroll` remains as a no-op alias for existing opt-in call sites. */
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--th-scroll-thumb) transparent;
 }
-.th-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-.th-scroll::-webkit-scrollbar-thumb {
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
   background: var(--th-scroll-thumb);
   border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
-.th-scroll::-webkit-scrollbar-thumb:hover { background: var(--th-scroll-hover); }
-.th-scroll::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb:hover { background: var(--th-scroll-hover); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
 
 /* Utilities. */
 .th-overline {
@@ -106,6 +110,105 @@ button, input, select, textarea {
 .th-enter-skyrot { animation: th-skyrot var(--th-skyrot-d) var(--th-expo) both; }
 .th-exit-collapse { animation: th-collapse var(--th-settle) var(--th-expo) both; }
 .th-breathe { animation: th-breathe 2.4s var(--th-expo) infinite alternate; }
+
+/* ── Dormant star (collapsed point of light) ──────────────────────────────────
+   A collapsed star lingers as a compact, glowing node the user can drag and click
+   to reopen (living-sky.md §3). Gold-washed glass, a breathing halo behind the
+   ✦ mark, hover lift + brighter glow. The parent handles drag; this is chrome. */
+.th-dormant {
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 90% at 50% 28%, var(--th-gold-wash-3), transparent 70%),
+    var(--th-glass-deep);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--th-border-gold);
+  box-shadow: var(--th-glow-gold), var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, .05);
+  cursor: pointer;
+  overflow: hidden;
+  padding: var(--space-2);
+}
+.th-dormant:hover,
+.th-dormant:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--th-gold-mid);
+  box-shadow: var(--th-glow-gold-strong), var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, .08);
+  outline: none;
+}
+/* The soft halo of light behind the mark — gently breathes to keep the sky alive. */
+.th-dormant-halo {
+  position: absolute;
+  inset-block-start: 26%;
+  inline-size: 66px;
+  block-size: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 161, 58, .5) 0%, rgba(212, 161, 58, .12) 45%, transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
+  animation: th-breathe 3.6s var(--th-expo) infinite alternate;
+}
+.th-dormant-mark {
+  position: relative;
+  color: var(--th-gold-hi);
+  font-size: 30px;
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(212, 161, 58, .85), 0 0 4px rgba(248, 236, 203, .6);
+  transition: transform var(--th-med) var(--th-expo);
+}
+.th-dormant:hover .th-dormant-mark { transform: scale(1.08); }
+.th-dormant-name {
+  margin-block-start: var(--space-1);
+  max-inline-size: 100%;
+  padding-inline: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--th-gold-hi);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-dormant-latin {
+  font-family: var(--th-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--th-text-4, var(--mist-500));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+.th-dormant-close {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  inline-size: 18px;
+  block-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--th-text-4, var(--mist-500));
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--th-med) var(--th-expo), color var(--th-med) var(--th-expo), background var(--th-med) var(--th-expo);
+  touch-action: none;
+}
+.th-dormant:hover .th-dormant-close,
+.th-dormant:focus-within .th-dormant-close { opacity: 1; }
+.th-dormant-close:hover { color: #fff; background: rgba(239, 68, 68, .7); }
+[data-fidelity="low"] .th-dormant { backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-fidelity="low"] .th-dormant-halo { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .th-dormant-halo { animation: none; }
+  .th-dormant:hover, .th-dormant:focus-visible { transform: none; }
+}
 
 /* Skeleton shimmer (S-19). */
 .th-skel {

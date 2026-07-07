@@ -29,7 +29,7 @@
     },
     "kind": {
       "type": "string",
-      "enum": ["status", "plan", "research", "chat", "files", "terminal", "web", "memory", "settings", "media", "note", "widget"],
+      "enum": ["status", "plan", "research", "chat", "files", "terminal", "web", "memory", "settings", "media", "note", "widget", "thinking"],
       "description": "The frozen star-kind catalog the model may open (see shared/src/stars.ts for the kind registry + the single star-name ↔ kind mapping)."
     },
     "name": {

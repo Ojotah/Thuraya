@@ -117,6 +117,11 @@ export class VoiceEngine {
     return this.state;
   }
 
+  /** Phase 2: adopt the configured wake word (arrives from the daemon's config snapshot). */
+  setWakeWord(word: string): void {
+    if (word.trim()) this.wakeWord = normalize(word);
+  }
+
   /** Arm continuous listening for the wake word (§4.4 ambient mode). No-op if STT unavailable. */
   armWakeWord(): void {
     if (!this.capabilities.stt) {

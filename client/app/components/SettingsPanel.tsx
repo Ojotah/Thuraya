@@ -16,21 +16,24 @@ import {
 } from "../../src/lib/fidelity.ts";
 import { setSkyReducedMotion } from "../../src/lib/sky/react.tsx";
 import { GlassCard, Segmented, Switch, Select, Button, Input, Icon } from "./ui/index.ts";
+import { deriveSettings, readSetting, buildPatch, settingLabelKey, type SettingDescriptor } from "../../src/lib/settingsSchema.ts";
 
 const MODES: FidelityMode[] = ["auto", "low", "medium", "high", "ultra"];
 const NUMERALS_KEY = "thuraya.numerals";
+const CONTRAST_KEY = "thuraya.contrast";
+const REDUCED_MOTION_KEY = "thuraya.reducedMotion";
 type NumeralsSetting = "auto" | "arabic" | "western";
 
-// Static sample models list (D24: model registry read-channel is a future concern; this is a
-// compact read-only row, not a picker).
-const SAMPLE_MODELS = [
-  { id: "claude-opus", label: "Claude Opus", local: false },
-  { id: "local-llama", label: "Llama (local)", local: true },
-];
+// Phase 5: the config-authoritative settings are DERIVED from the frozen schema (1:1, no
+// hand-list). The crafted quick-controls above give instant client effect for a few keys; the
+// rest render from this derivation and persist through set-config. Skip the keys the quick
+// controls already own to avoid duplicate rows.
+const CRAFTED_PATHS = new Set(["language.primary", "language.numerals", "fidelity.mode"]);
+const DERIVED = deriveSettings().filter((d) => !CRAFTED_PATHS.has(d.path.join(".")));
 
 export function SettingsPanel(): React.ReactElement {
   const { lang, setLang, t } = useI18n();
-  const { deviceClass, reportFidelity, token, setToken, status, wsUrl, setWsUrl } = useWs();
+  const { deviceClass, reportFidelity, token, setToken, status, wsUrl, setWsUrl, setConfig, daemonConfig } = useWs();
   const [mode, setMode] = useState<FidelityMode>("auto");
   const [tokenInput, setTokenInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
@@ -47,7 +50,13 @@ export function SettingsPanel(): React.ReactElement {
   useEffect(() => {
     const stored = window.localStorage.getItem(NUMERALS_KEY);
     if (stored === "auto" || stored === "arabic" || stored === "western") setNumerals(stored);
-    setContrast(document.documentElement.dataset.contrast === "high");
+    // Phase 5: restore persisted contrast + reduced-motion so they survive a reload.
+    const c = window.localStorage.getItem(CONTRAST_KEY) === "1";
+    setContrast(c);
+    document.documentElement.dataset.contrast = c ? "high" : "normal";
+    const rm = window.localStorage.getItem(REDUCED_MOTION_KEY) === "1";
+    setReducedMotion(rm);
+    if (rm) setSkyReducedMotion(true);
   }, []);
 
   const detected = deviceClass ? detectFidelityTier(deviceClass) : null;
@@ -64,28 +73,69 @@ export function SettingsPanel(): React.ReactElement {
   const applyMode = (m: FidelityMode) => {
     setMode(m);
     saveFidelityMode(m);
+    setConfig(buildPatch({ path: ["fidelity", "mode"], type: "enum" }, m)); // config-authoritative too
   };
 
   const applyNumerals = (n: NumeralsSetting) => {
     setNumerals(n);
     window.localStorage.setItem(NUMERALS_KEY, n);
+    setConfig(buildPatch({ path: ["language", "numerals"], type: "enum" }, n));
+  };
+
+  const applyLang = (l: Lang) => {
+    setLang(l);
+    setConfig(buildPatch({ path: ["language", "primary"], type: "string" }, l));
   };
 
   const toggleContrast = (v: boolean) => {
     setContrast(v);
     document.documentElement.dataset.contrast = v ? "high" : "normal";
+    window.localStorage.setItem(CONTRAST_KEY, v ? "1" : "0");
   };
 
   const toggleReducedMotion = (v: boolean) => {
     setReducedMotion(v);
     setSkyReducedMotion(v);
+    window.localStorage.setItem(REDUCED_MOTION_KEY, v ? "1" : "0");
+  };
+
+  // Phase 5: write one schema-derived config key through set-config (validated daemon-side).
+  const writeDerived = (d: SettingDescriptor, value: unknown) => {
+    if (d.path[1] === "reducedAudio") window.localStorage.setItem("thuraya.reducedAudio", value ? "1" : "0");
+    setConfig(buildPatch(d, value));
   };
 
   return (
-    <GlassCard as="section" deep style={{ maxWidth: "720px", padding: "var(--space-6)" }}>
-      <h2 style={{ margin: "0 0 var(--space-5) 0", fontSize: "var(--text-title)" }}>{t("settings.title")}</h2>
+    <GlassCard
+      as="section"
+      deep
+      className="th-enter-settle"
+      style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "420px" }}
+    >
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
+          padding: "var(--space-3) var(--space-4)",
+          borderBlockEnd: "1px solid var(--th-border)",
+        }}
+      >
+        <span aria-hidden style={{ color: "var(--th-gold)", textShadow: "0 0 10px rgba(212,161,58,.8)", fontSize: "13px" }}>
+          &#10022;
+        </span>
+        <span style={{ fontFamily: "var(--th-display)", fontSize: "var(--text-body-lg)", fontWeight: "var(--weight-semibold)" }}>
+          {t("settings.title")}
+        </span>
+        <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", letterSpacing: ".14em", color: "var(--text-faint)" }}>
+          SYSTEM &middot; SETTINGS
+        </span>
+      </header>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
+      <div
+        className="th-scroll"
+        style={{ flex: 1, minBlockSize: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "var(--space-5)", padding: "var(--space-4)" }}
+      >
         {/* Fidelity tier */}
         <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "var(--space-3)" }}>
@@ -121,7 +171,7 @@ export function SettingsPanel(): React.ReactElement {
               { value: "en", label: "English" },
             ]}
             value={lang}
-            onChange={(v) => setLang(v as Lang)}
+            onChange={(v) => applyLang(v as Lang)}
           />
         </section>
 
@@ -185,16 +235,12 @@ export function SettingsPanel(): React.ReactElement {
 
         <div style={{ height: "1px", background: "var(--border-subtle)" }} />
 
-        {/* Model (compact, read-only) */}
-        <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-          <span style={{ fontSize: "16px", fontWeight: 600 }}>{t("settings.model")}</span>
-          {SAMPLE_MODELS.map((m) => (
-            <div key={m.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "13px" }}>
-              <span style={{ color: m.local ? "var(--th-success-hi)" : "var(--text-secondary)" }}>{m.label}</span>
-              <span style={{ fontFamily: "var(--th-mono)", fontSize: "11px", color: "var(--text-faint)" }}>
-                {m.local ? "local" : "cloud"}
-              </span>
-            </div>
+        {/* Phase 5: config-authoritative settings, DERIVED 1:1 from the frozen schema. Every
+            control below maps to exactly one config key and persists through set-config. */}
+        <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+          <span style={{ fontSize: "16px", fontWeight: 600 }}>{t("settings.systemSection")}</span>
+          {DERIVED.map((d) => (
+            <DerivedControl key={d.path.join(".")} d={d} value={readSetting(daemonConfig as Record<string, unknown> | null, d)} onChange={(v) => writeDerived(d, v)} />
           ))}
         </section>
 
@@ -238,4 +284,32 @@ export function SettingsPanel(): React.ReactElement {
       </div>
     </GlassCard>
   );
+}
+
+/** One schema-derived control (enum → segmented/select, boolean → switch, number/string →
+ *  input). Label + description come from i18n keyed by the config path. */
+function DerivedControl({ d, value, onChange }: { d: SettingDescriptor; value: unknown; onChange: (v: unknown) => void }): React.ReactElement {
+  const { t } = useI18n();
+  const label = t(settingLabelKey(d));
+  const row = (control: React.ReactNode) => (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)" }}>
+      <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <span style={{ fontSize: "14px" }}>{label}</span>
+        <span dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", color: "var(--text-faint)" }}>{d.path.join(".")}</span>
+      </div>
+      {control}
+    </div>
+  );
+
+  if (d.type === "boolean") {
+    return row(<Switch checked={!!value} onChange={(v) => onChange(v)} label={label} />);
+  }
+  if (d.type === "enum" && d.enum) {
+    if (d.enum.length <= 3) return row(<Segmented options={d.enum.map((e) => ({ value: e, label: t(`settings.opt.${e}`) !== `settings.opt.${e}` ? t(`settings.opt.${e}`) : e }))} value={String(value ?? d.enum[0])} onChange={(v) => onChange(v)} size="s" />);
+    return row(<Select aria-label={label} value={String(value ?? d.enum[0])} onChange={(e) => onChange(e.target.value)} options={d.enum.map((e) => ({ value: e, label: e }))} />);
+  }
+  if (d.type === "number") {
+    return row(<Input type="number" value={value == null ? "" : String(value)} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} style={{ width: "120px" }} />);
+  }
+  return row(<Input value={value == null ? "" : String(value)} onChange={(e) => onChange(e.target.value)} style={{ width: "160px" }} />);
 }

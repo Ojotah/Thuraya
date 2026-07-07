@@ -126,6 +126,25 @@ export class VercelModelAdapter implements ModelAdapter {
       args: tc.input,
     }));
 
-    return { text: result.text ?? "", toolCalls, finishReason: String(result.finishReason) };
+    // Reasoning models (NVIDIA Nemotron, DeepSeek-style) stream a separate reasoning channel.
+    // The AI SDK exposes it as `reasoningText` (a string) plus `reasoning` (an array of parts) —
+    // prefer the string; fall back to joining the parts; never leak a non-string to the star.
+    const r = result as unknown as {
+      reasoningText?: unknown;
+      reasoning?: unknown;
+    };
+    let reasoningStr: string | undefined;
+    if (typeof r.reasoningText === "string" && r.reasoningText.length > 0) {
+      reasoningStr = r.reasoningText;
+    } else if (Array.isArray(r.reasoning)) {
+      const joined = r.reasoning
+        .map((p) => (typeof p === "string" ? p : typeof (p as { text?: unknown })?.text === "string" ? (p as { text: string }).text : ""))
+        .join("");
+      reasoningStr = joined.length > 0 ? joined : undefined;
+    } else if (typeof r.reasoning === "string" && (r.reasoning as string).length > 0) {
+      reasoningStr = r.reasoning as string;
+    }
+
+    return { text: result.text ?? "", reasoning: reasoningStr, toolCalls, finishReason: String(result.finishReason) };
   }
 }

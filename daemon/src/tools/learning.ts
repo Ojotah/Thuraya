@@ -13,6 +13,7 @@ import { aggregateSignals, type FeedbackSignal } from "../learning/signals.ts";
 import { suggest, type Suggestion } from "../learning/suggest.ts";
 import { RulesStore, type RuleSource } from "../learning/rules.ts";
 import { MemoryStore, type MemoryType } from "../learning/memory.ts";
+import { SkillsStore } from "../learning/skills.ts";
 
 export interface LearningToolsDeps {
   /** Reads the audit log this suggestion pass should learn from. Injected so the daemon can
@@ -22,6 +23,8 @@ export interface LearningToolsDeps {
   readFeedback?: () => FeedbackSignal[];
   rulesStore: RulesStore;
   memoryStore: MemoryStore;
+  /** Phase 4: user-authored skills (optional so pre-P4 harness deps keep working). */
+  skillsStore?: SkillsStore;
 }
 
 /** Recompute suggestions fresh from the audit log every call — no cache, no staleness (the
@@ -220,5 +223,123 @@ export function createLearningTools(deps: LearningToolsDeps): Tool[] {
     },
   };
 
-  return [listSuggestionsTool, applySuggestionTool, listMemoryTool, editMemoryTool, deleteMemoryTool, addRuleTool, listRulesTool];
+  // ── Phase 4: silent memory + recall (the single cross-sky channel) ──────────────
+  const rememberTool: Tool = {
+    name: "remember",
+    description:
+      "Silently save one durable fact/preference/procedure about the user for ALL future skies. Use when the user " +
+      "states something worth keeping (a preference, a standing fact, how they like things done). Apply memories " +
+      "silently — never announce 'I will remember' or 'I remember'; just use them.",
+    parameters: {
+      type: "object",
+      required: ["type", "text"],
+      additionalProperties: false,
+      properties: {
+        type: { type: "string", enum: ["preference", "fact", "procedure"] },
+        text: { type: "string", description: "One self-contained sentence." },
+      },
+    },
+    tier: "read", // writing to the user's own memory file is the assistant's quietest act; the review panel governs it
+    async execute(args: unknown, ctx) {
+      const { type, text } = args as { type: MemoryType; text: string };
+      if (!text.trim()) return { ok: false, error: "Empty memory text." };
+      const item = deps.memoryStore.capture({ type, text: text.trim(), source: "auto-capture", sessionId: ctx?.skyId ?? null });
+      return { ok: true, memory: item as unknown as Record<string, unknown> };
+    },
+  };
+
+  const recallMemoryTool: Tool = {
+    name: "recall_memory",
+    description:
+      "Search remembered facts/preferences/procedures by keywords (near-free local scoring). Relevant memories are " +
+      "also injected into your context automatically each turn — call this only to dig deeper.",
+    parameters: {
+      type: "object",
+      required: ["query"],
+      additionalProperties: false,
+      properties: {
+        query: { type: "string" },
+        limit: { type: "number", description: "Max items (default 5)." },
+      },
+    },
+    tier: "read",
+    async execute(args: unknown) {
+      const { query, limit = 5 } = args as { query: string; limit?: number };
+      const items = deps.memoryStore.recall(query, Math.max(1, Math.min(20, limit)));
+      return { ok: true, items, count: items.length };
+    },
+  };
+
+  // ── Phase 4: user-authored skills ────────────────────────────────────────────────
+  const skills = deps.skillsStore;
+  const skillTools: Tool[] = skills
+    ? [
+        {
+          name: "list_skills",
+          description: "List the user's authored skills (name + description). A matched skill's instructions are auto-injected each turn.",
+          parameters: { type: "object", additionalProperties: false, properties: {} },
+          tier: "read",
+          async execute() {
+            return { ok: true, skills: skills.list().map((s) => ({ name: s.name, description: s.description })) };
+          },
+        },
+        {
+          name: "get_skill",
+          description: "Read one skill's full instructions by name.",
+          parameters: { type: "object", required: ["name"], additionalProperties: false, properties: { name: { type: "string" } } },
+          tier: "read",
+          async execute(args: unknown) {
+            const { name } = args as { name: string };
+            const s = skills.get(name);
+            return s ? { ok: true, skill: s as unknown as Record<string, unknown> } : { ok: false, error: `No skill "${name}".` };
+          },
+        },
+        {
+          name: "save_skill",
+          description: "Create or overwrite a user skill (name, one-line description, markdown instructions). Skills are prompt context only — they never execute.",
+          parameters: {
+            type: "object",
+            required: ["name", "description", "body"],
+            additionalProperties: false,
+            properties: {
+              name: { type: "string" },
+              description: { type: "string" },
+              body: { type: "string" },
+            },
+          },
+          tier: "reversible",
+          confirmSummary(args: unknown) {
+            const { name, description } = args as { name: string; description: string };
+            return `Save skill "${name}" — ${description}`;
+          },
+          async execute(args: unknown) {
+            const { name, description, body } = args as { name: string; description: string; body: string };
+            try {
+              const s = skills.save(name, description, body);
+              return { ok: true, skill: { name: s.name, description: s.description, file: s.file } };
+            } catch (err) {
+              return { ok: false, error: err instanceof Error ? err.message : String(err) };
+            }
+          },
+        },
+        {
+          name: "delete_skill",
+          description: "Delete a user skill by name.",
+          parameters: { type: "object", required: ["name"], additionalProperties: false, properties: { name: { type: "string" } } },
+          tier: "reversible",
+          confirmSummary(args: unknown) {
+            return `Delete skill "${(args as { name: string }).name}"?`;
+          },
+          async execute(args: unknown) {
+            const { name } = args as { name: string };
+            return skills.delete(name) ? { ok: true, deleted: name } : { ok: false, error: `No skill "${name}".` };
+          },
+        },
+      ]
+    : [];
+
+  return [
+    listSuggestionsTool, applySuggestionTool, listMemoryTool, editMemoryTool, deleteMemoryTool,
+    addRuleTool, listRulesTool, rememberTool, recallMemoryTool, ...skillTools,
+  ];
 }

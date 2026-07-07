@@ -24,7 +24,9 @@
   "interaction": {
     "wakeWord": "ya thuraya",
     "defaultMode": "push-to-talk",
-    "tts": true
+    "tts": true,
+    "stt": "browser",
+    "ttsEngine": "browser"
   },
   "fidelity": {
     "mode": "auto",
@@ -32,31 +34,97 @@
   },
   "language": {
     "primary": "ar",
-    "enabled": ["ar", "en"],
-    "numerals": "auto"
+    "enabled": [
+      "ar",
+      "en"
+    ],
+    "numerals": "auto",
+    "detect": true
   },
   "transport": {
     "bind": "tailscale0",
     "publicPort": null
   },
-
   "models": {
     "registry": [
-      { "id": "gemini/gemini-2.5-flash-lite", "free": true, "costPerToken": 0, "latencyClass": "low", "contextSize": 1000000, "vision": true, "streaming": true, "toolReliability": "medium" },
-      { "id": "anthropic/claude-3-5-sonnet-latest", "free": false, "costPerToken": 0.000015, "latencyClass": "medium", "contextSize": 200000, "vision": true, "streaming": true, "toolReliability": "high" },
-      { "id": "ollama/llama3.1", "free": true, "costPerToken": 0, "latencyClass": "medium", "contextSize": 128000, "vision": false, "streaming": true, "toolReliability": "medium" }
+      {
+        "id": "gemini/gemini-2.5-flash-lite",
+        "free": true,
+        "costPerToken": 0,
+        "latencyClass": "low",
+        "contextSize": 1000000,
+        "vision": true,
+        "streaming": true,
+        "toolReliability": "medium"
+      },
+      {
+        "id": "anthropic/claude-3-5-sonnet-latest",
+        "free": false,
+        "costPerToken": 0.000015,
+        "latencyClass": "medium",
+        "contextSize": 200000,
+        "vision": true,
+        "streaming": true,
+        "toolReliability": "high"
+      },
+      {
+        "id": "ollama/llama3.1",
+        "free": true,
+        "costPerToken": 0,
+        "latencyClass": "medium",
+        "contextSize": 128000,
+        "vision": false,
+        "streaming": true,
+        "toolReliability": "medium"
+      }
     ],
-    "routing": { "mode": "pinned", "pinned": "gemini/gemini-2.5-flash-lite", "neverAutoEscalate": true }
+    "routing": {
+      "mode": "pinned",
+      "pinned": "gemini/gemini-2.5-flash-lite",
+      "neverAutoEscalate": true
+    }
   },
-
   "providers": {
-    "gemini": { "kind": "openai-compatible", "name": "gemini", "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai", "apiKeyEnv": "GEMINI_API_KEY" },
-    "anthropic": { "kind": "anthropic", "apiKeyEnv": "ANTHROPIC_API_KEY" },
-    "ollama": { "kind": "openai-compatible", "name": "ollama", "baseURL": "http://127.0.0.1:11434/v1" }
+    "gemini": {
+      "kind": "openai-compatible",
+      "name": "gemini",
+      "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "apiKeyEnv": "GEMINI_API_KEY"
+    },
+    "anthropic": {
+      "kind": "anthropic",
+      "apiKeyEnv": "ANTHROPIC_API_KEY"
+    },
+    "ollama": {
+      "kind": "openai-compatible",
+      "name": "ollama",
+      "baseURL": "http://127.0.0.1:11434/v1"
+    }
   },
   "capabilities": {
-    "gemini/gemini-2.5-flash-lite": { "vision": true, "streaming": true, "toolReliability": "medium", "costPerToken": 0, "latencyClass": "low", "contextSize": 1000000 },
-    "anthropic/claude-3-5-sonnet-latest": { "vision": true, "streaming": true, "toolReliability": "high", "costPerToken": 0.000015, "latencyClass": "medium", "contextSize": 200000 },
-    "ollama/llama3.1": { "vision": false, "streaming": true, "toolReliability": "medium", "costPerToken": 0, "latencyClass": "medium", "contextSize": 128000 }
+    "gemini/gemini-2.5-flash-lite": {
+      "vision": true,
+      "streaming": true,
+      "toolReliability": "medium",
+      "costPerToken": 0,
+      "latencyClass": "low",
+      "contextSize": 1000000
+    },
+    "anthropic/claude-3-5-sonnet-latest": {
+      "vision": true,
+      "streaming": true,
+      "toolReliability": "high",
+      "costPerToken": 0.000015,
+      "latencyClass": "medium",
+      "contextSize": 200000
+    },
+    "ollama/llama3.1": {
+      "vision": false,
+      "streaming": true,
+      "toolReliability": "medium",
+      "costPerToken": 0,
+      "latencyClass": "medium",
+      "contextSize": 128000
+    }
   }
 }

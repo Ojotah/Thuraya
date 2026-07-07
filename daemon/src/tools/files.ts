@@ -6,6 +6,7 @@ import { execSync, execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { resolve, basename, extname } from "node:path";
 import type { Tool, Tier } from "./registry.ts";
+import { unifiedDiff } from "./diff.ts";
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -142,8 +143,12 @@ export const writeFileTool: Tool = {
   async execute(args: unknown) {
     const { path, content } = args as { path: string; content: string };
     const absPath = resolve(path);
+    // Compute a diff against the prior contents (empty for a new file) so the app can render and
+    // gate the change deterministically (§11.5 / invariant #7) — the model never authors the diff.
+    const before = existsSync(absPath) ? (() => { try { return readFileSync(absPath, "utf8"); } catch { return ""; } })() : "";
     writeFileSync(absPath, content, "utf8");
-    return { ok: true, path: absPath, bytes_written: Buffer.byteLength(content, "utf8") };
+    const diff = unifiedDiff(before, content, path);
+    return { ok: true, path: absPath, bytes_written: Buffer.byteLength(content, "utf8"), diff };
   },
 };
 

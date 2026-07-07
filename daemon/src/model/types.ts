@@ -41,6 +41,7 @@ export interface ToolDef {
 
 export interface SendResult {
   text: string;
+  reasoning?: string;
   toolCalls: ToolCall[];
   finishReason: string;
 }

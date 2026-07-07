@@ -124,4 +124,16 @@ function initSchema(db: DatabaseSync): void {
       last_seen     TEXT NOT NULL
     );
   `);
+
+  // Phase 2 (additive migration): the last detected request language + arrangement
+  // direction per sky, so a resuming client restores its star arrangement (§1.4).
+  // ALTER TABLE because CREATE TABLE IF NOT EXISTS never retrofits columns on an
+  // existing database; adding a column that already exists is the no-op branch.
+  for (const col of ["language TEXT", "direction TEXT"]) {
+    try {
+      db.exec(`ALTER TABLE sessions ADD COLUMN ${col}`);
+    } catch {
+      /* column already present */
+    }
+  }
 }

@@ -13,24 +13,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StarEvent } from "@thuraya/shared";
 import { useI18n } from "../../../src/i18n/index.tsx";
 import { useWs } from "../../../src/lib/ws.tsx";
-import { SkyCanvas, Pleiades } from "../../../src/lib/sky/react.tsx";
+import { SkyCanvas } from "../../../src/lib/sky/react.tsx";
+import { placeStar } from "../../../src/lib/sky/layout.ts";
 import { type StarName } from "../../../src/lib/starNames.ts";
+import { PleiadesPresence, describeTurnError } from "./PleiadesPresence.tsx";
+import { useSkyViewport, ZoomHud } from "./SkyViewport.tsx";
 import { StarWindow, type StarGeometry, type StarDepth, type SnapLine } from "./StarWindow.tsx";
 import { ConstellationLayer, type StarPoint } from "./ConstellationLayer.tsx";
 import { SkySwitcher } from "./SkySwitcher.tsx";
 import { Overview, type OverviewSky } from "./Overview.tsx";
-import { EmptySky } from "./EmptySky.tsx";
+import { CenterEntry } from "./CenterEntry.tsx";
+import { ElicitCard } from "./ElicitCard.tsx";
+import { VoiceLoop } from "./VoiceLoop.tsx";
 import { DormantChips, type DormantStar } from "./DormantChips.tsx";
 import { ActingFlare, type ActingFlareHandle } from "./ActingFlare.tsx";
 import { Hud } from "./Hud.tsx";
 // Remove SkyNamePill import
 import ChatStar from "../chat/ChatStar.tsx";
+import ThinkingStar from "../thinking/ThinkingStar.tsx";
 import { Gauges } from "../widgets/Gauges.tsx";
 import { VisualizationView } from "../widgets/VisualizationView.tsx";
 import { gaugesFixture, planFlowFixture } from "../widgets/fixtures.ts";
 import FileBrowser from "../files/FileBrowser.tsx";
 import { TerminalStar } from "../terminal/TerminalStar.tsx";
 import { BrowserStar } from "../web/BrowserStar.tsx";
+import ResearchStar from "../widgets/ResearchStar.tsx";
+import MemoryStar from "../widgets/MemoryStar.tsx";
+import MediaStarView from "../viewers/MediaStarView.tsx";
+import { SettingsPanel } from "../SettingsPanel.tsx";
 import { Button } from "../ui/Button.tsx";
 import { Icon, type IconName } from "../ui/icons.tsx";
 import { GlassCard } from "../ui/GlassCard.tsx";
@@ -53,6 +63,7 @@ interface StarState {
   reopenToken: number;
   closing: boolean;
   hidden: boolean;
+  collapsed: boolean;
   flashing: boolean;
   note?: string;
 }
@@ -69,47 +80,55 @@ const KIND_META: Record<StarKind, { role: string; w: number; h: number; icon: Ic
   terminal: { role: "TERMINAL", w: 560, h: 360, icon: "terminal" },
   web: { role: "WEB", w: 600, h: 440, icon: "search" },
   memory: { role: "MEMORY", w: 360, h: 300, icon: "file-text" },
-  settings: { role: "SETTINGS", w: 420, h: 380, icon: "focus" },
+  settings: { role: "SETTINGS", w: 460, h: 520, icon: "focus" },
   media: { role: "MEDIA", w: 480, h: 360, icon: "file-text" },
   widget: { role: "WIDGET", w: 320, h: 280, icon: "focus" },
+  thinking: { role: "THINKING", w: 400, h: 460, icon: "focus" },
 };
 
 export function SkyShell(): React.ReactElement {
   const { t, num, setLang, lang } = useI18n();
-  const { 
-    status, skies, skyId, createSky, deleteSky, switchSky, turnActive, 
-    sendChat, turnError, clearTurnError, starEvents, initialStars 
+  const {
+    status, skies, skyId, createSky, deleteSky, switchSky, turnActive,
+    sendChat, turnError, starEvents, initialStars,
+    arrangeDir, pendingElicit, respondElicit,
   } = useWs();
+
+  // Phase 2 (§1.4): star ARRANGEMENT direction follows the REQUEST language (the daemon's
+  // turnLanguage frames / the sky's persisted direction) — the UI chrome language is only
+  // the fallback before the first turn. Arabic → first star RIGHT; English → mirrored.
+  const dir: "rtl" | "ltr" = arrangeDir ?? (lang === "ar" ? "rtl" : "ltr");
+  const dirRef = useRef(dir);
+  dirRef.current = dir;
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frame, setFrame] = useState({ w: 1200, h: 800 });
+  // Living Sky navigation: pan (drag the empty sky) + zoom (wheel/pinch/HUD). Star geometry
+  // stays in world px; the viewport carries one transform over the whole star layer.
+  const vp = useSkyViewport(frameRef, frame, skyId);
+  const worldRectRef = useRef(vp.worldRect);
+  worldRectRef.current = vp.worldRect;
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overview, setOverview] = useState(false);
 
-  const [closingError, setClosingError] = useState(false);
-  const handleCloseError = useCallback(() => {
-    setClosingError(true);
-    setTimeout(() => {
-      clearTurnError();
-      setClosingError(false);
-    }, 200);
-  }, [clearTurnError]);
   const [hud, setHud] = useState(false);
   const flareRef = useRef<ActingFlareHandle | null>(null);
   const topZ = useRef(100);
 
   const [stars, setStars] = useState<StarState[]>([]);
 
+  const localizedSkies = skies.map(s => ({ ...s, label: lang === "ar" && s.labelAr ? s.labelAr : s.label }));
+
   // Derive overview skies from the real ws skies
-  const overviewSkies: OverviewSky[] = skies.map((s) => ({
+  const overviewSkies: OverviewSky[] = localizedSkies.map((s) => ({
     id: s.id,
     name: s.label,
     starCount: stars.filter((st) => st.skyId === s.id && !st.hidden).length,
     active: s.id === skyId,
-    taskRunning: false, // P2+
+    taskRunning: false, // P5
   }));
 
-  const activeSkyLabel = skies.find((s) => s.id === skyId)?.label ?? "SKY";
+  const activeSkyLabel = localizedSkies.find((s) => s.id === skyId)?.label ?? "SKY";
 
   useEffect(() => {
     const el = frameRef.current;
@@ -127,12 +146,16 @@ export function SkyShell(): React.ReactElement {
   }, []);
 
   useEffect(() => {
-    // When initialStars arrives from a sky switch, reset the UI state.
+    // When initialStars arrives from a sky switch, reset the UI state. Placement replays the
+    // Phase 2 layout engine star by star (direction-aware, collision-free), so a restored sky
+    // arranges exactly like one whose stars were opened live in that direction (§1.4).
+    const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
     const restored: StarState[] = initialStars.map((st, i) => {
       const rec = st as any;
       const meta = KIND_META[rec.kind as StarKind] || KIND_META["widget"];
-      const x = Math.min(80 + i * 40, Math.max(40, frame.w - meta.w - 40));
-      const y = Math.min(90 + i * 34, Math.max(40, frame.h - 120));
+      const hidden = rec.state === "closed" || rec.state === "collapsed"; // Phase 1: close-for-a-while
+      const { x, y } = placeStar({ existing: placed, size: { w: meta.w, h: meta.h }, frame: { w: frame.w, h: frame.h }, dir: dirRef.current });
+      if (!hidden) placed.push({ x, y, w: meta.w, h: meta.h });
       const depth: StarDepth = ((i % 3) + 1) as StarDepth;
       return {
         uid: rec.id,
@@ -147,7 +170,8 @@ export function SkyShell(): React.ReactElement {
         skyId: rec.skyId,
         reopenToken: 1,
         closing: false,
-        hidden: rec.state === "closed" || rec.state === "collapsed", // Phase 1: close-for-a-while
+        hidden,
+        collapsed: false,
         flashing: false,
       };
     });
@@ -162,7 +186,9 @@ export function SkyShell(): React.ReactElement {
   const move = useCallback((uid: string, geo: StarGeometry) => {
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, geometry: geo } : s)));
   }, []);
-  const hide = useCallback((uid: string) => setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, hidden: true } : s))), []);
+  const toggleCollapse = useCallback((uid: string) => {
+    setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, collapsed: !s.collapsed, z: ++topZ.current } : s)));
+  }, []);
   const reopen = useCallback((uid: string) => {
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, hidden: false, z: ++topZ.current, reopenToken: s.reopenToken + 1 } : s)));
   }, []);
@@ -174,6 +200,40 @@ export function SkyShell(): React.ReactElement {
   const setNote = useCallback((uid: string, text: string) => {
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, note: text } : s)));
   }, []);
+
+  // Phase 5: a MANUAL entry to the app-owned settings surface. Settings is preferences chrome the
+  // user is always entitled to open directly (like the thinking star, it is app-owned — this does
+  // not break "the model lights the stars", which governs capability/data stars). Opening is
+  // idempotent per sky: an existing settings star (open, dormant, or collapsed) is brought back
+  // and raised rather than duplicated.
+  const openSettingsStar = useCallback(() => {
+    const meta = KIND_META.settings;
+    setStars((xs) => {
+      const existing = xs.find((s) => s.skyId === (skyId ?? "a") && s.kind === "settings");
+      if (existing) {
+        return xs.map((s) => (s.uid === existing.uid
+          ? { ...s, hidden: false, closing: false, collapsed: false, flashing: true, z: ++topZ.current, reopenToken: s.reopenToken + 1 }
+          : s));
+      }
+      const rect = worldRectRef.current;
+      const inSky = xs.filter((s) => s.skyId === (skyId ?? "a") && !s.hidden);
+      const placedAt = placeStar({
+        existing: inSky.map((s) => ({ ...s.geometry, x: s.geometry.x - rect.x, y: s.geometry.y - rect.y })),
+        size: { w: meta.w, h: meta.h },
+        frame: { w: rect.w, h: rect.h },
+        dir: dirRef.current,
+      });
+      return [...xs, {
+        uid: `local-settings-${skyId ?? "a"}`, kind: "settings" as StarKind,
+        name: { latin: "Mintaka", arabic: "المنطقة" }, role: meta.role, title: t("settings.title"),
+        payload: null, geometry: { x: placedAt.x + rect.x, y: placedAt.y + rect.y, w: meta.w, h: meta.h },
+        depth: 1 as StarDepth, z: ++topZ.current, skyId: skyId ?? "a",
+        reopenToken: 1, closing: false, hidden: false, collapsed: false, flashing: true,
+      }];
+    });
+    const uid = `local-settings-${skyId ?? "a"}`;
+    setTimeout(() => setStars((xs) => xs.map((s) => (s.uid === uid || s.kind === "settings" ? { ...s, flashing: false } : s))), 900);
+  }, [skyId, t]);
 
   // ── the model lights the stars (Phase 1) ─────────────────────────────────────
   // Apply each validated star-lifecycle event exactly once. The daemon assigned the star's
@@ -191,14 +251,25 @@ export function SkyShell(): React.ReactElement {
           const inSky = xs.filter((s) => s.skyId === skyId && !s.hidden);
           const n = inSky.length;
           const meta = KIND_META[ev.kind];
-          const x = Math.min(80 + n * 40, Math.max(40, frame.w - meta.w - 40));
-          const y = Math.min(90 + n * 34, Math.max(40, frame.h - 120));
+          // Phase 2: the layout engine decides where the new star lands — direction-aware
+          // (request language, §1.4) and collision-free against the sky's open stars. With a
+          // panned/zoomed viewport, placement happens inside the VISIBLE world rect so a new
+          // star always appears on screen.
+          const rect = worldRectRef.current;
+          const placedAt = placeStar({
+            existing: inSky.map((s) => ({ ...s.geometry, x: s.geometry.x - rect.x, y: s.geometry.y - rect.y })),
+            size: { w: meta.w, h: meta.h },
+            frame: { w: rect.w, h: rect.h },
+            dir: dirRef.current,
+          });
+          const x = placedAt.x + rect.x;
+          const y = placedAt.y + rect.y;
           const depth: StarDepth = ((n % 3) + 1) as StarDepth;
           return [...xs, {
             uid: ev.starId, kind: ev.kind, name: ev.name, role: meta.role,
             title: ev.title, payload: (ev.payload as Record<string, unknown> | null) ?? null,
             geometry: { x, y, w: meta.w, h: meta.h }, depth, z: ++topZ.current,
-            skyId: skyId ?? "a", reopenToken: 1, closing: false, hidden: false, flashing: true,
+            skyId: skyId ?? "a", reopenToken: 1, closing: false, hidden: false, collapsed: false, flashing: true,
           }];
         });
         setTimeout(() => setStars((xs) => xs.map((s) => (s.uid === ev.starId ? { ...s, flashing: false } : s))), 900);
@@ -246,18 +317,59 @@ export function SkyShell(): React.ReactElement {
   const demoAct = useCallback(() => {
     const target = openStars[openStars.length - 1] ?? openStars[0];
     if (!target || !flareRef.current) return;
+    // The flare lives in screen space — convert the star's world anchor through the viewport.
     flareRef.current.fire(
-      { x: target.geometry.x + target.geometry.w / 2, y: target.geometry.y + 40 },
+      vp.toScreen({ x: target.geometry.x + target.geometry.w / 2, y: target.geometry.y + 40 }),
       () => setStars((xs) => xs.map((s) => (s.uid === target.uid ? { ...s, flashing: true } : s))),
       () => setStars((xs) => xs.map((s) => ({ ...s, flashing: false }))),
     );
-  }, [openStars]);
+  }, [openStars, vp.toScreen]);
 
+  const vpRef = useRef(vp);
+  vpRef.current = vp;
+
+  // Edge auto-pan: while a star is being dragged, pushing the pointer against a frame edge
+  // pans the sky underneath — so a star can travel the WHOLE world without zooming out. The
+  // synthetic pointermove makes the held star re-derive its world position from the live pan
+  // (StarWindow reads the view origin per event), keeping it pinned to the cursor.
+  useEffect(() => {
+    if (!draggingId) return;
+    const EDGE = 44;
+    const SPEED = 16; // max px per frame at the very edge
+    let px = 0, py = 0, seen = false, raf = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.isTrusted) { px = e.clientX; py = e.clientY; seen = true; }
+    };
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (!seen) return;
+      const f = frameRef.current?.getBoundingClientRect();
+      if (!f) return;
+      let dx = 0, dy = 0;
+      if (px < f.left + EDGE) dx = ((f.left + EDGE - px) / EDGE) * SPEED;
+      else if (px > f.right - EDGE) dx = -((px - (f.right - EDGE)) / EDGE) * SPEED;
+      if (py < f.top + EDGE) dy = ((f.top + EDGE - py) / EDGE) * SPEED;
+      else if (py > f.bottom - EDGE) dy = -((py - (f.bottom - EDGE)) / EDGE) * SPEED;
+      if (dx || dy) {
+        vpRef.current.panBy(dx, dy);
+        window.dispatchEvent(new PointerEvent("pointermove", { clientX: px, clientY: py }));
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    raf = requestAnimationFrame(loop);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, [draggingId]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === "h" || e.key === "H") setHud((s) => !s);
       if (e.key === "o" || e.key === "O") setOverview((s) => !s);
+      if (e.key === "+" || e.key === "=") vpRef.current.zoomIn();
+      if (e.key === "-" || e.key === "_") vpRef.current.zoomOut();
+      if (e.key === "0") vpRef.current.reset();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -266,9 +378,14 @@ export function SkyShell(): React.ReactElement {
   function renderStarBody(s: StarState): React.ReactElement {
     switch (s.kind) {
       case "chat": return <ChatStar />;
-      case "files": return <FileBrowser />;
+      case "thinking": return <ThinkingStar name={s.name} payload={s.payload} />;
+      case "files": return <FileBrowser payload={s.payload} />;
       case "terminal": return <TerminalStar />;
-      case "web": return <BrowserStar />;
+      case "web": return <BrowserStar payload={s.payload} />;
+      case "research": return <ResearchStar payload={s.payload} />;
+      case "memory": return <MemoryStar payload={s.payload} />;
+      case "media": return <MediaStarView payload={s.payload} />;
+      case "settings": return <SettingsPanel />;
       case "note":
         if (s.payload == null) return <NoteStar name={s.name} value={s.note ?? ""} onChange={(v) => setNote(s.uid, v)} />;
         return <StarDataView title={s.title} payload={s.payload} />;
@@ -279,10 +396,6 @@ export function SkyShell(): React.ReactElement {
       case "plan":
         if (s.payload == null) return <VisualizationView visualization={planFlowFixture} />;
         return <StarDataView title={s.title} payload={s.payload} />;
-      case "research":
-      case "memory":
-      case "settings":
-      case "media":
       case "widget":
         return <StarDataView title={s.title} payload={s.payload} />;
     }
@@ -290,7 +403,10 @@ export function SkyShell(): React.ReactElement {
 
   return (
     <div ref={frameRef} data-parallax-frame style={{ position: "relative", minBlockSize: "100vh", inlineSize: "100%", overflow: "clip", background: "var(--th-bg-sky)", userSelect: "none" }}>
-      <SkyCanvas density={1.4} bloom style={{ position: "fixed", inset: 0, zIndex: 0 }} />
+      {/* Starfield backdrop — drifts at a fraction of the viewport motion (parallax depth). */}
+      <div aria-hidden style={vp.backdropStyle}>
+        <SkyCanvas density={1.4} bloom style={{ position: "absolute", inset: 0 }} />
+      </div>
 
       <header style={{ position: "fixed", top: 0, insetInline: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)", padding: "var(--space-6)", pointerEvents: "none", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", pointerEvents: "auto", padding: "0 var(--space-4)", borderRadius: "var(--radius-full)", blockSize: "64px" }}>
@@ -299,7 +415,7 @@ export function SkyShell(): React.ReactElement {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", pointerEvents: "auto", padding: "0 var(--space-2)", borderRadius: "var(--radius-full)", blockSize: "64px" }}>
-          <SkySwitcher tabs={skies} value={skyId ?? ""} onChange={switchSky} />
+          <SkySwitcher tabs={localizedSkies} value={skyId ?? ""} onChange={switchSky} />
           <Button variant="ghost" size="icon" title={t("shell.newSky")} aria-label={t("shell.newSky")} onClick={createSky}><Icon name="plus" size={16} /></Button>
           {skies.length > 1 && (
             <Button variant="ghost" size="icon" title={t("overview.title")} aria-label={t("overview.title")} onClick={() => setOverview(true)}><Icon name="grid" size={16} /></Button>
@@ -315,96 +431,60 @@ export function SkyShell(): React.ReactElement {
             <Button variant="ghost" size="s" onClick={() => setOverview((s) => !s)}>{t("shell.overview")}</Button>
             <Button variant={lang === "ar" ? "secondary" : "ghost"} size="s" onClick={() => setLang("ar")}>{t("shell.langAr")}</Button>
             <Button variant={lang === "en" ? "secondary" : "ghost"} size="s" onClick={() => setLang("en")}>{t("shell.langEn")}</Button>
+            <Button variant="ghost" size="icon" title={t("settings.title")} aria-label={t("settings.title")} onClick={openSettingsStar}><Icon name="settings" size={16} /></Button>
           </div>
-          <div style={{ pointerEvents: "auto", position: "relative" }}>
-            <div style={{ cursor: "pointer" }}>
-              <span style={{ inlineSize: "100px", blockSize: "100px", display: "block" }}>
-                <Pleiades state={turnError ? "error" : turnActive ? "thinking" : "idle"} scale={1} />
-              </span>
-            </div>
-            {turnError && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  right: 0,
-                  marginTop: "var(--space-3)",
-                  background: "var(--th-scrim-3)",
-                  backdropFilter: "blur(24px)",
-                  color: "var(--th-error)",
-                  padding: "var(--space-4)",
-                  borderRadius: "24px",
-                  boxShadow: "var(--shadow-xl), 0 0 40px rgba(255, 0, 0, 0.15)",
-                  width: "max-content",
-                  maxWidth: "400px",
-                  fontSize: "var(--text-body-sm)",
-                  zIndex: 100,
-                  lineHeight: 1.5,
-                  border: "1px solid rgba(255, 50, 50, 0.4)",
-                  transformOrigin: "calc(100% - 50px) -10px",
-                  animation: closingError 
-                    ? "th-collapse 0.2s ease-in forwards" 
-                    : "th-collapse 0.2s ease-out reverse forwards, th-breathe 1.5s 0.2s alternate infinite ease-in-out"
-                }}
-              >
-                {/* Speech bubble arrow/pin */}
-                <div style={{ 
-                  position: "absolute", 
-                  top: "-6px", 
-                  right: "44px", 
-                  width: "12px", 
-                  height: "12px", 
-                  background: "var(--th-scrim-3)", 
-                  backdropFilter: "blur(24px)",
-                  borderTop: "1px solid rgba(255, 50, 50, 0.4)", 
-                  borderLeft: "1px solid rgba(255, 50, 50, 0.4)", 
-                  transform: "rotate(45deg)", 
-                  zIndex: -1,
-                  opacity: closingError ? 0 : 1,
-                  transition: "opacity 0.2s"
-                }} />
-
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-4)" }}>
-                  <span style={{ whiteSpace: "pre-wrap", fontWeight: "var(--weight-medium)" }}>{turnError}</span>
-                  <button onClick={handleCloseError} style={{ background: "rgba(255, 50, 50, 0.2)", borderRadius: "var(--radius-full)", width: "24px", height: "24px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(255, 50, 50, 0.4)", color: "var(--th-error)", cursor: "pointer", flexShrink: 0, transition: "background 0.2s" }}>✕</button>
-                </div>
-              </div>
-            )}
-          </div>
+          <PleiadesPresence />
         </div>
       </header>
 
       <main key={skyId} className="th-enter-skyrot" style={{ position: "relative", zIndex: 1, minBlockSize: "100vh" }}>
-        <ConstellationLayer stars={starPoints} links={links} activeId={draggingId} frameW={frame.w} frameH={frame.h} style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }} />
+        {/* The empty-sky capture layer: drag to pan, pinch to zoom, double-click to fly home.
+            Stars sit above it, so star interactions never reach it. */}
+        <div
+          data-sky-pan
+          {...vp.panProps}
+          style={{ position: "absolute", inset: 0, zIndex: 0, cursor: vp.panning ? "grabbing" : "grab", touchAction: "none" }}
+        />
 
-        {openStars.length === 0 ? (
-          // The empty sky asks the ASSISTANT to light the first star (the model decides which).
-          // Without a daemon connection the CTA is disabled and says why, instead of silently
-          // doing nothing; while the turn runs it shows as busy.
-          <EmptySky
-            onLightFirstStar={() => sendChat(lang === "ar" ? "أضيئي أول نجمة" : "Light the first star")}
-            disabled={status !== "open"}
-            busy={turnActive}
-            hint={
-              status !== "open" 
-                ? t("chat.offline") 
-                : turnError 
-                  ? (turnError.includes("429") || turnError.toLowerCase().includes("quota") || turnError.toLowerCase().includes("too many requests") ? t("chat.quotaError") : turnError)
-                  : undefined
-            }
-          />
-        ) : (
-          openStars.map((s) => (
-            <StarWindow key={s.uid} id={s.uid} name={s.name} role={s.role} geometry={s.geometry} depth={s.depth} z={s.z} frameW={frame.w} frameH={frame.h} reopenToken={s.reopenToken} closing={s.closing} flashing={s.flashing} snapLines={snapLines} bare onMove={move} onRaise={raise} onDragStateChange={(id, d) => setDraggingId(d ? id : null)} onHide={hide} onClose={closeStar}>
+        {/* The world layer — everything with world coordinates rides one viewport transform. */}
+        <div data-sky-world style={{ ...vp.worldStyle, zIndex: 1, pointerEvents: "none" }}>
+          <ConstellationLayer stars={starPoints} links={links} activeId={draggingId} frameW={frame.w} frameH={frame.h} style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", overflow: "visible" }} />
+
+          {openStars.map((s) => (
+            <StarWindow key={s.uid} id={s.uid} name={s.name} role={s.role} geometry={s.geometry} depth={s.depth} z={s.z} frameW={frame.w} frameH={frame.h} viewScale={vp.view.scale} viewOriginX={vp.worldRect.x} viewOriginY={vp.worldRect.y} worldBounds={vp.worldBounds} reopenToken={s.reopenToken} closing={s.closing} flashing={s.flashing} collapsed={s.collapsed} snapLines={snapLines} bare onMove={move} onRaise={raise} onDragStateChange={(id, d) => setDraggingId(d ? id : null)} onCollapse={toggleCollapse} onClose={closeStar}>
               {renderStarBody(s)}
             </StarWindow>
-          ))
+          ))}
+        </div>
+
+        {/* Phase 2 (§1.1): the sky starts EMPTY with ONLY the voice/chat entry in the middle;
+            the user speaks or types and the ASSISTANT opens the stars. Once stars exist the
+            same entry docks bottom-center — the sky stays voice/chat-first throughout. */}
+        <CenterEntry
+          centered={openStars.length === 0}
+          disabled={status !== "open"}
+          busy={turnActive}
+          onSubmit={(text, modality) => sendChat(text, { modality })}
+          hint={
+            status !== "open"
+              ? t("chat.offline")
+              : turnError
+                ? describeTurnError(turnError, t).message
+                : undefined
+          }
+        />
+
+        {/* Phase 2: the model's single clarifying question, voice/tap/type-answerable. */}
+        {pendingElicit && (
+          <ElicitCard request={pendingElicit} onAnswer={(id, answer) => respondElicit(id, answer)} />
         )}
+        <VoiceLoop />
 
         <DormantChips stars={dormant} onReopen={reopen} />
         <ActingFlare frameW={frame.w} onHandle={(h) => (flareRef.current = h)} />
       </main>
 
+      <ZoomHud vp={vp} />
       <Hud show={hud} />
       {overview && (
         <div style={{ position: "fixed", inset: 0, zIndex: 70, background: "var(--th-scrim-4)", backdropFilter: "blur(6px)", display: "grid", placeItems: "center", padding: "var(--space-8)" }} onClick={() => setOverview(false)}>

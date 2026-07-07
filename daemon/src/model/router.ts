@@ -99,24 +99,39 @@ function score(p: ModelProfile, task: TaskClassification): number {
  * model unchanged. NEVER auto-escalates: if we'd prefer a paid/stronger model not in the
  * user's registry, we note it as a suggestion and use the best available free/configured one.
  */
-export function routeTask(config: ThurayaConfig, task: TaskClassification): ModelRoute {
+export function routeTask(config: ThurayaConfig, task: TaskClassification, pinnedModelId?: string | null): ModelRoute {
   const routing = config.models?.routing;
 
+  if (pinnedModelId) {
+    return { modelId: pinnedModelId, reason: "pinned per sky session" };
+  }
+
   if (!routing || routing.mode === "pinned") {
-    const modelId = routing?.pinned ?? config.model.chat;
-    return { modelId, reason: "pinned" };
+    const modelId = routing?.pinned ?? (config.model as any).chatEnv ? process.env[(config.model as any).chatEnv]! : (config.model as any).chat;
+    return { modelId, reason: "pinned globally" };
   }
 
   // Auto mode: rank all registered models the user set up.
   const profiles = buildProfiles(config);
   if (profiles.length === 0) {
-    return { modelId: config.model.chat, reason: "no registry; using config.model.chat" };
+    const defaultChat = (config.model as any).chatEnv ? process.env[(config.model as any).chatEnv]! : (config.model as any).chat;
+    return { modelId: defaultChat, reason: "no registry; using default chat" };
   }
+
+  // The user's CONFIGURED DEFAULT brain (model.chat / its env) is the baseline choice — auto mode
+  // prefers it and only routes AWAY for a strict task-specific win (e.g. a vision task when the
+  // default lacks vision, where score() already applies a -100 penalty). This keeps invariant #1
+  // honest (the configured model is the choice) and stops auto-routing from picking a different
+  // registered model — e.g. a test-only mock — over the brain the user actually set up.
+  const defaultId = (config.model as any).chatEnv ? process.env[(config.model as any).chatEnv] : (config.model as any).chat;
+  const DEFAULT_BONUS = 50; // wins all normal routing gaps (scores span ~-10..+20), but a vision
+  // mismatch (-100) still routes away to a vision-capable model — the plan's "vision fallback".
+  const scoreOf = (p: ModelProfile) => score(p, task) + (p.id === defaultId ? DEFAULT_BONUS : 0);
 
   // Tie-break: NEVER prefer a paid model over an equally-scoring free one (§13.4 / invariant
   // "routing never auto-escalates" — reaching for the paid brain on a tie is silent escalation).
   const ranked = [...profiles].sort((a, b) => {
-    const d = score(b, task) - score(a, task);
+    const d = scoreOf(b) - scoreOf(a);
     if (d !== 0) return d;
     return Number(a.free ? 0 : 1) - Number(b.free ? 0 : 1);
   });

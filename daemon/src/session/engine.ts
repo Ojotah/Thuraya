@@ -15,6 +15,22 @@ export interface SkyMeta {
   deviceId?: string;
   model?: string;
   state: "active" | "archived";
+  /** Phase 2 (additive): last detected request language for this sky (e.g. "ar", "en"). */
+  language?: string;
+  /** Phase 2 (additive): star arrangement direction derived from that language (§1.4). */
+  direction?: "rtl" | "ltr";
+}
+
+function rowToMeta(row: Record<string, unknown>): SkyMeta {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    deviceId: row.device_id ? String(row.device_id) : undefined,
+    model: row.model ? String(row.model) : undefined,
+    state: (row.state as "active" | "archived") ?? "active",
+    language: row.language ? String(row.language) : undefined,
+    direction: row.direction === "rtl" || row.direction === "ltr" ? row.direction : undefined,
+  };
 }
 
 const MAX_MESSAGES_IN_CONTEXT = 40;
@@ -51,13 +67,20 @@ export class SkyEngine {
   resumeSky(id: string): SkyMeta | null {
     const row = this.db.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as Record<string, unknown> | undefined;
     if (!row) return null;
-    return {
-      id: String(row.id),
-      createdAt: String(row.created_at),
-      deviceId: row.device_id ? String(row.device_id) : undefined,
-      model: row.model ? String(row.model) : undefined,
-      state: (row.state as "active" | "archived") ?? "active",
-    };
+    return rowToMeta(row);
+  }
+
+  /**
+   * Phase 2: persist the last detected request language + arrangement direction for a sky,
+   * so a resuming client restores the same star arrangement (§1.4). Per-turn detection
+   * lives in the orchestrator; this is only the durable record of the latest value.
+   */
+  setTurnLanguage(skyId: string, language: string, direction: "rtl" | "ltr"): void {
+    this.db.prepare("UPDATE sessions SET language = ?, direction = ? WHERE id = ?").run(language, direction, skyId);
+  }
+
+  setPinnedModel(skyId: string, modelId: string | null): void {
+    this.db.prepare("UPDATE sessions SET model = ? WHERE id = ?").run(modelId, skyId);
   }
 
   /**
@@ -71,13 +94,7 @@ export class SkyEngine {
       .prepare("SELECT * FROM sessions WHERE state = 'active' ORDER BY created_at DESC LIMIT 1")
       .get() as Record<string, unknown> | undefined;
     if (!row) return null;
-    return {
-      id: String(row.id),
-      createdAt: String(row.created_at),
-      deviceId: row.device_id ? String(row.device_id) : undefined,
-      model: row.model ? String(row.model) : undefined,
-      state: (row.state as "active" | "archived") ?? "active",
-    };
+    return rowToMeta(row);
   }
 
   /** Resume the given sky if it exists, else the latest active sky, else create a fresh one. */
@@ -93,13 +110,7 @@ export class SkyEngine {
 
   listSkies(): SkyMeta[] {
     const rows = this.db.prepare("SELECT * FROM sessions ORDER BY created_at DESC").all() as Record<string, unknown>[];
-    return rows.map((row) => ({
-      id: String(row.id),
-      createdAt: String(row.created_at),
-      deviceId: row.device_id ? String(row.device_id) : undefined,
-      model: row.model ? String(row.model) : undefined,
-      state: (row.state as "active" | "archived") ?? "active",
-    }));
+    return rows.map(rowToMeta);
   }
 
   appendMessage(skyId: string, role: ChatMessage["role"], content: string): void {

@@ -25,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Vendored webfonts (offline). @font-face rules only. */}
         <link rel="stylesheet" href="/fonts/fonts.css" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
       <body>{children}</body>
     </html>

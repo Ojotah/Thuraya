@@ -15,8 +15,10 @@ export type ModelRole = "chat" | "vision" | "local";
 
 /** Resolve the "provider/model" id string for a role, following the "same" indirection. */
 export function resolveModelId(config: ThurayaConfig, role: ModelRole): string {
-  const raw = config.model[role];
-  if (raw === "same") return config.model.chat;
+  const raw = (config.model as any)[`${role}Env`] ? process.env[(config.model as any)[`${role}Env`]] : (config.model as any)[role];
+  if (raw === "same" || !raw) {
+    return (config.model as any).chatEnv ? process.env[(config.model as any).chatEnv]! : (config.model as any).chat;
+  }
   return raw;
 }
 
@@ -35,6 +37,7 @@ function buildModel(config: ThurayaConfig, providerId: string, modelId: string):
   const p = config.providers?.[providerId];
   if (!p) throw new Error(`Unknown provider "${providerId}" — not declared in config.providers.`);
   const apiKey = p.apiKeyEnv ? process.env[p.apiKeyEnv] : undefined;
+  const baseURL = (p as any).baseURLEnv ? process.env[(p as any).baseURLEnv] ?? p.baseURL : p.baseURL;
 
   switch (p.kind) {
     case "anthropic": {
@@ -42,12 +45,26 @@ function buildModel(config: ThurayaConfig, providerId: string, modelId: string):
       return provider(modelId);
     }
     case "openai-compatible": {
-      if (!p.baseURL) throw new Error(`Provider "${providerId}" (openai-compatible) requires a baseURL.`);
+      if (!baseURL) throw new Error(`Provider "${providerId}" (openai-compatible) requires a baseURL.`);
       const provider = createOpenAICompatible({
         name: p.name ?? providerId,
-        baseURL: p.baseURL,
+        baseURL: baseURL,
         // Local/mock endpoints need no key; the SDK still wants a string.
         apiKey: apiKey ?? "not-needed",
+        fetch: async (url, options) => {
+          if ((p.name === 'nvidia' || providerId === 'nvidia') && options?.body) {
+            const body = JSON.parse(options.body as string);
+            if (body.model && !body.model.startsWith("nvidia/")) {
+              body.model = `nvidia/${body.model}`;
+            }
+            if (body.model?.includes('nemotron')) {
+               body.reasoning_budget = 16384;
+               body.chat_template_kwargs = { "enable_thinking": true };
+            }
+            options.body = JSON.stringify(body);
+          }
+          return fetch(url, options);
+        }
       });
       return provider(modelId);
     }
@@ -80,4 +97,32 @@ export function reportCapabilities(config: ThurayaConfig): Record<string, ModelC
   const out: Record<string, ModelCapabilities> = {};
   for (const id of Object.keys(config.capabilities ?? {})) out[id] = capsFor(config, id);
   return out;
+}
+
+/** Injects dynamically configured models into the registry based on modelsEnv. */
+export function injectDynamicModels(config: ThurayaConfig): void {
+  if (!config.models) config.models = { registry: [], routing: { mode: "auto", neverAutoEscalate: true } };
+  if (!config.models.registry) config.models.registry = [];
+  
+  for (const [providerId, p] of Object.entries(config.providers ?? {})) {
+    const modelsEnv = (p as any).modelsEnv;
+    if (modelsEnv && process.env[modelsEnv]) {
+      const models = process.env[modelsEnv]!.split(",").map(s => s.trim()).filter(Boolean);
+      for (const modelId of models) {
+        // Only add if not already present
+        if (!config.models.registry.find(entry => entry.id === modelId)) {
+          config.models.registry.push({
+            id: modelId,
+            free: false,
+            costPerToken: 0,
+            latencyClass: "medium",
+            contextSize: 32000,
+            vision: false,
+            streaming: true,
+            toolReliability: "high"
+          });
+        }
+      }
+    }
+  }
 }
