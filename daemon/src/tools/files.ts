@@ -10,7 +10,25 @@ import { unifiedDiff } from "./diff.ts";
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
+// Extension is AUTHORITATIVE for well-known media/doc types: `file --mime-type` is unreliable for
+// several (an SVG is reported as text/xml or application/xml, a .md as text/plain, some .webp as
+// application/octet-stream), which mis-routes the viewer. Extension wins for these; `file` is the
+// fallback for everything unlisted.
+const EXT_MIME: Record<string, string> = {
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".gif": "image/gif", ".webp": "image/webp", ".bmp": "image/bmp", ".ico": "image/x-icon",
+  ".avif": "image/avif", ".tif": "image/tiff", ".tiff": "image/tiff", ".heic": "image/heic",
+  ".mp4": "video/mp4", ".webm": "video/webm", ".mkv": "video/x-matroska", ".mov": "video/quicktime",
+  ".m4v": "video/mp4", ".avi": "video/x-msvideo",
+  ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".oga": "audio/ogg", ".wav": "audio/wav",
+  ".flac": "audio/flac", ".m4a": "audio/mp4", ".aac": "audio/aac", ".opus": "audio/opus",
+  ".pdf": "application/pdf", ".json": "application/json", ".md": "text/markdown",
+  ".markdown": "text/markdown", ".csv": "text/csv",
+};
+
 function detectMime(absPath: string): string {
+  const ext = extname(absPath).toLowerCase();
+  if (EXT_MIME[ext]) return EXT_MIME[ext];
   try {
     return execFileSync("file", ["--mime-type", "-b", absPath], { timeout: 5000 }).toString().trim();
   } catch {
@@ -176,9 +194,12 @@ export const listFilesTool: Tool = {
       const entries = readdirSync(dir, { withFileTypes: true });
       return entries.map((e) => {
         const entry: Record<string, unknown> = { name: e.name, type: e.isDirectory() ? "dir" : "file" };
-        if (e.isFile()) {
-          try { entry.size_bytes = statSync(`${dir}/${e.name}`).size; } catch { /* ignore */ }
-        }
+        // One stat for both size (files) and modified time (files + dirs) — feeds the properties pane.
+        try {
+          const st = statSync(`${dir}/${e.name}`);
+          entry.mtime_ms = st.mtimeMs;
+          if (e.isFile()) entry.size_bytes = st.size;
+        } catch { /* ignore */ }
         if (recursive && e.isDirectory() && depth < 3) {
           entry.children = listDir(`${dir}/${e.name}`, depth + 1);
         }

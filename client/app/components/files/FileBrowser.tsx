@@ -4,11 +4,10 @@
 // search_files, and opens a file by classifying it with read_file and rendering the real bytes
 // (via MediaStarView + the /file endpoint) in an inline overlay. No sample data — real entries,
 // honest loading/empty/denied states. The initial path comes from the star payload, else HOME.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../../src/i18n/index.tsx";
 import { useWs } from "../../../src/lib/ws.tsx";
 import { GlassCard, SearchPill, Segmented, type SegOption } from "../ui/index.ts";
-import PropertiesPane from "./PropertiesPane.tsx";
 import MediaStarView, { type MediaPayload } from "../viewers/MediaStarView.tsx";
 import { EmptyFolderState, PermissionDeniedState, IndexingState } from "./FolderStates.tsx";
 
@@ -18,7 +17,10 @@ interface Entry {
   name: string;
   type: "dir" | "file";
   size_bytes?: number;
+  mtime_ms?: number;
 }
+
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
 
 interface ListResult {
   ok: boolean;
@@ -48,7 +50,8 @@ function fmtSize(bytes: number | undefined, num: (n: number, mono?: boolean) => 
 export default function FileBrowser({ payload }: { payload?: Record<string, unknown> | null }): React.ReactElement {
   const { t, num } = useI18n();
   const { callTool } = useWs();
-  const initialPath = (payload?.path as string) || (typeof window !== "undefined" ? window.localStorage.getItem("thuraya.homePath") || "" : "");
+  const payloadPath = payload?.path as string | undefined;
+  const initialPath = payloadPath || (typeof window !== "undefined" ? window.localStorage.getItem("thuraya.homePath") || "" : "");
 
   const [path, setPath] = useState<string>(initialPath);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -89,7 +92,15 @@ export default function FileBrowser({ payload }: { payload?: Record<string, unkn
     setState(list.length === 0 ? "empty" : "normal");
   }, [callTool, t]);
 
-  useEffect(() => { void load(initialPath); }, [load, initialPath]);
+  // Load the directory ONLY when the initial path changes (mount / a new payload path) — never
+  // when `load`'s identity churns. Selecting or opening a file must NOT reload the listing: the
+  // preview opens in place. `load` is reached through a ref so this effect stays path-triggered.
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => { 
+    const target = payloadPath || (typeof window !== "undefined" ? window.localStorage.getItem("thuraya.homePath") || "" : "");
+    void loadRef.current(target); 
+  }, [payloadPath]);
 
   const openEntry = async (e: Entry) => {
     if (e.type === "dir") {
@@ -134,7 +145,7 @@ export default function FileBrowser({ payload }: { payload?: Record<string, unkn
   const crumbs = path ? path.split("/").filter(Boolean) : [];
 
   return (
-    <GlassCard style={{ borderRadius: "24px" }}>
+    <GlassCard deep className="th-enter-settle" style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "420px", borderRadius: "24px" }}>
       {/* Title row */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "var(--space-3) var(--space-5)", borderBlockEnd: "1px solid var(--th-border)", flexWrap: "wrap", gap: "var(--space-3)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
@@ -164,8 +175,8 @@ export default function FileBrowser({ payload }: { payload?: Record<string, unkn
       </div>
 
       {/* Body */}
-      <div style={{ display: "flex", minBlockSize: "300px", position: "relative" }}>
-        <div style={{ flex: 1, padding: "var(--space-4) var(--space-5)", position: "relative", minWidth: 0 }}>
+      <div style={{ display: "flex", flex: 1, minBlockSize: 0, position: "relative" }}>
+        <div className="th-scroll" style={{ flex: 1, padding: "var(--space-4) var(--space-5)", position: "relative", minWidth: 0, overflowY: "auto" }}>
           {opened ? (
             <div>
               <button type="button" onClick={() => setOpened(null)} className="th-interactive" style={{ ...crumbBtn, marginBlockEnd: "var(--space-3)" }}>← {t("files.back")}</button>
@@ -184,7 +195,7 @@ export default function FileBrowser({ payload }: { payload?: Record<string, unkn
           )}
         </div>
         {selected && !opened && (
-          <PropertiesPane file={{ id: selected.name, name: selected.name, glyph: selected.type === "dir" ? "▸" : "▤", iconColor: selected.type === "dir" ? "var(--th-gold)" : "var(--th-mist)", size: fmtSize(selected.size_bytes, num), date: "" }} />
+          <FileProperties entry={selected} fullPath={joinPath(path, selected.name)} onOpen={() => void openEntry(selected)} num={num} />
         )}
       </div>
     </GlassCard>
@@ -252,6 +263,66 @@ function fmtSizeInline(bytes: number | undefined, num: (n: number, mono?: boolea
   let v = bytes / 1024, i = 0;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
   return `${num(Math.round(v * 10) / 10, true)} ${units[i]}`;
+}
+
+/** Functional properties/preview sidebar — real metadata (type/size/modified/path), an image
+ *  thumbnail when applicable, and real actions: open in the viewer, open externally (open_file),
+ *  or hand the file to the agent (a chat turn referencing its path). */
+function FileProperties({ entry, fullPath, onOpen, num }: { entry: Entry; fullPath: string; onOpen: () => void; num: (n: number, mono?: boolean) => string }): React.ReactElement {
+  const { t, lang } = useI18n();
+  const { callTool, fileUrl, sendChat } = useWs();
+  const isImage = entry.type === "file" && IMAGE_EXT.test(entry.name);
+  const modified = entry.mtime_ms
+    ? new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.mtime_ms))
+    : "—";
+
+  return (
+    <aside className="th-scroll" style={{ inlineSize: "210px", flexShrink: 0, borderInlineStart: "1px solid var(--th-border)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)", overflowY: "auto" }}>
+      <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: "var(--tracking-overline)", color: "var(--th-text-4)" }}>{t("files.info")}</span>
+
+      <div style={{ blockSize: "96px", borderRadius: "var(--radius-sm)", background: "var(--th-code-bg)", border: "1px solid var(--th-border)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        {isImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={fileUrl(fullPath)} alt={entry.name} style={{ maxInlineSize: "100%", maxBlockSize: "100%", objectFit: "contain" }} />
+        ) : (
+          <span aria-hidden style={{ color: entry.type === "dir" ? "var(--th-gold)" : "var(--th-mist)", fontSize: "26px" }}>{entry.type === "dir" ? "▸" : "▤"}</span>
+        )}
+      </div>
+
+      <p style={{ margin: 0, fontSize: "12.5px", fontWeight: 600, wordBreak: "break-word" }}>{entry.name}</p>
+
+      <dl style={{ margin: 0, display: "flex", flexDirection: "column", gap: "var(--space-1)", fontSize: "11px", color: "var(--th-text-4)" }}>
+        <PropRow label={t("files.type")} value={entry.type === "dir" ? t("files.folder") : t("files.file")} />
+        {entry.type === "file" && <PropRow label={t("files.size")} value={fmtSize(entry.size_bytes, num)} mono />}
+        <PropRow label={t("files.modified")} value={modified} mono />
+      </dl>
+      <div dir="ltr" style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", color: "var(--th-text-4)", wordBreak: "break-all", lineHeight: 1.6 }}>{fullPath}</div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", marginBlockStart: "auto" }}>
+        {entry.type === "file" && <button type="button" onClick={onOpen} className="th-interactive" style={propBtn(true)}>{t("files.open")}</button>}
+        <button type="button" onClick={() => void callTool("open_file", { path: fullPath })} className="th-interactive" style={propBtn(false)}>{t("files.openExternal")}</button>
+        <button type="button" onClick={() => sendChat(t("files.askAgentPrompt", { path: fullPath }))} className="th-interactive" style={propBtn(false)}>{t("files.askAgent")}</button>
+      </div>
+    </aside>
+  );
+}
+
+function PropRow({ label, value, mono }: { label: string; value: string; mono?: boolean }): React.ReactElement {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)" }}>
+      <dt>{label}:</dt>
+      <dd style={{ margin: 0, color: "var(--text-tertiary)", ...(mono ? { fontFamily: "var(--th-mono)" } : {}), textAlign: "end" }}>{value}</dd>
+    </div>
+  );
+}
+
+function propBtn(primary: boolean): React.CSSProperties {
+  return {
+    inlineSize: "100%", padding: "6px 10px", borderRadius: "var(--radius-sm)", fontSize: "11.5px", cursor: "pointer",
+    border: `1px solid ${primary ? "var(--th-border-gold)" : "var(--th-border)"}`,
+    background: primary ? "var(--th-gold-wash-2)" : "transparent",
+    color: primary ? "var(--gold-300)" : "var(--th-text-3)",
+  };
 }
 
 function SearchResults({ results, basePath, searching, onOpen, onClear }: {

@@ -23,8 +23,9 @@ function summarizeToolResult(tr: unknown): { label: string; file?: string } {
 
 export default function ChatStar(): React.ReactElement {
   const { t } = useI18n();
-  const { messages, sendChat, status, turnActive, turnEvents, turnError } = useWs();
+  const { messages, sendChat, status, turnActive, turnEvents, turnError, stopChat } = useWs();
   const [text, setText] = useState("");
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
   const [turnStartedAt, setTurnStartedAt] = useState<number>(() => Date.now());
 
@@ -34,12 +35,17 @@ export default function ChatStar(): React.ReactElement {
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages, turnActive, turnEvents.length]);
+  }, [messages, turnActive, turnEvents.length, pendingPrompt]);
 
   const [offlineEcho, setOfflineEcho] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
   const submit = () => {
     const v = text.trim();
     if (!v) return;
+    if (turnActive) {
+      setPendingPrompt(v);
+      setText("");
+      return;
+    }
     if (status === "open") {
       sendChat(v);
     } else {
@@ -149,6 +155,17 @@ export default function ChatStar(): React.ReactElement {
         )}
       </div>
 
+      {pendingPrompt && (
+        <div style={{ padding: "var(--space-3) var(--space-4)", background: "var(--th-gold-wash-1)", borderBlockStart: "1px solid var(--th-border-gold)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+          <div style={{ fontSize: "11px", color: "var(--th-gold)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "var(--tracking-overline)" }}>Pending Prompt</div>
+          <div style={{ fontSize: "13px", color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pendingPrompt}</div>
+          <div style={{ display: "flex", gap: "var(--space-2)", alignSelf: "flex-end" }}>
+            <Button variant="ghost" size="s" onClick={() => setPendingPrompt(null)}>Remove</Button>
+            <Button variant="primary" size="s" onClick={() => { stopChat(); sendChat(pendingPrompt); setPendingPrompt(null); }}>Push</Button>
+          </div>
+        </div>
+      )}
+
       <div style={{ padding: "var(--space-3) var(--space-4)", borderBlockStart: "1px solid var(--th-border)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
         <div style={{ display: "flex", gap: "var(--space-2)" }}>
           <Input
@@ -160,9 +177,15 @@ export default function ChatStar(): React.ReactElement {
               if (e.key === "Enter") submit();
             }}
           />
-          <Button variant="primary" size="m" disabled={!text.trim()} onClick={submit}>
-            {t("chat.send")}
-          </Button>
+          {turnActive && !text.trim() ? (
+            <Button variant="secondary" size="m" onClick={() => stopChat()}>
+              <Icon name="square" size={14} /> Stop
+            </Button>
+          ) : (
+            <Button variant="primary" size="m" disabled={!text.trim() && !turnActive} onClick={submit}>
+              {turnActive && text.trim() ? "Queue" : t("chat.send")}
+            </Button>
+          )}
         </div>
 
         {/* Voice-input pill affordance — static, no capture engine (P7). */}

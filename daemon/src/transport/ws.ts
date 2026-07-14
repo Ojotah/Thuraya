@@ -117,6 +117,8 @@ interface ClientFrame {
   args?: Record<string, unknown>;
   // set-config (Phase 5) — a settings patch (config keys only, schema-validated before persisting)
   patch?: Record<string, unknown>;
+  // star-close (followup) — user-initiated permanent removal of a model-lit star (persisted)
+  starId?: string;
 }
 
 // ── Phase 4: the HTTP file endpoint that feeds the binary viewers ─────────────────────
@@ -490,6 +492,18 @@ export function startWsServer(deps: OrchestratorDeps, port: number, host = "127.
             const skies = p4.skyEngine.listSkies();
             const stars = p4.starEngine?.list(skyId!) ?? [];
             sendEvent("session", "update", { deviceId, skyId: skyId!, resumed: true, historyLength: history.length, history, peers: [], skies, stars });
+          }
+          return;
+        }
+
+        // User closed a star via its window control: delete it on the daemon so it does NOT
+        // return as an open window on the next resume (the "deletion returns on refresh" bug).
+        if (msg.type === "star-close" && msg.starId && p4.starEngine) {
+          try {
+            const removed = p4.starEngine.delete(skyId!, msg.starId);
+            log(`[transport] star-close ${msg.starId} in ${skyId} removed=${removed}`);
+          } catch (err) {
+            log(`[transport] star-close failed: ${err instanceof Error ? err.message : String(err)}`);
           }
           return;
         }

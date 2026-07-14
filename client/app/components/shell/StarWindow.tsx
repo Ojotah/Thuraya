@@ -317,13 +317,11 @@ export function StarWindow({
   // everything transiently, flashing sits just above its neighbours.
   const baseZ = z ?? depth * 10;
   const zIndex = dragging ? 100000 : flashing ? baseZ + 1 : baseZ;
-  const border = dragging || flashing ? "var(--th-flash-glow)" : DEPTH_BORDER[depth];
-  const shadow = dragging
+  const border = flashing ? "var(--th-flash-glow)" : DEPTH_BORDER[depth];
+  const shadow = flashing
     ? "var(--shadow-lg), var(--th-glow-gold-strong)"
-    : flashing
-      ? "var(--shadow-lg), var(--th-glow-gold-strong)"
-      : DEPTH_SHADOW[depth];
-  const transform = dragging ? `scale(${DRAG_LIFT_SCALE}) rotate(${DRAG_TILT_DEG}deg)` : depth === 1 ? "scale(.94)" : "none";
+    : DEPTH_SHADOW[depth];
+  const transform = depth === 1 ? "scale(.94)" : "none";
   // Position uses PHYSICAL left/top — the sky is a coordinate canvas, not flowed content, so a
   // star must not mirror when the UI direction flips (that was the RTL "inverted drag" bug).
   const isCollapsed = collapsed;
@@ -350,15 +348,13 @@ export function StarWindow({
     backdropFilter: frameless ? undefined : `blur(${DEPTH_BLUR[depth]})`,
     WebkitBackdropFilter: frameless ? undefined : `blur(${DEPTH_BLUR[depth]})`,
     border: frameless ? undefined : `1px solid ${border}`,
-    boxShadow: frameless ? (!isCollapsed && (dragging || flashing) ? "var(--th-glow-gold-strong)" : undefined) : shadow,
+    boxShadow: frameless ? (!isCollapsed && flashing ? "var(--th-glow-gold-strong)" : undefined) : shadow,
     transition,
     transform,
-    opacity: depth === 1 && !dragging ? 0.88 : 1,
+    opacity: depth === 1 ? 0.88 : 1,
     animation: closing
       ? "th-collapse var(--th-settle) var(--th-expo) both"
-      : dragging
-        ? undefined
-        : `${reopenToken > 0 ? "th-streak var(--th-spring-d) var(--th-spring) both, " : ""}${FLOAT_ANIM[depth]}`,
+      : `${reopenToken > 0 ? "th-streak var(--th-spring-d) var(--th-spring) both, " : ""}${FLOAT_ANIM[depth]}`,
     userSelect: "none",
     cursor: bare ? (dragging ? "grabbing" : "grab") : undefined,
     touchAction: bare ? "none" : undefined,

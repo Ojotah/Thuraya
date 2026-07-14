@@ -79,9 +79,40 @@ const CODE_EXTENSIONS = new Set([
   "cs", "rb", "php", "sh", "yml", "yaml", "toml", "css", "html", "sql",
 ]);
 
+// Extension → viewer route, checked BEFORE the (sometimes wrong) contentType for media/docs so a
+// mis-detected MIME (e.g. an SVG served as text/xml) still opens in the right viewer.
+const EXT_ROUTE: Record<string, ViewerRoute> = {
+  svg: { kind: "svg", mode: "inline", category: "images" },
+  gif: { kind: "gif", mode: "inline", category: "images" },
+  png: { kind: "image", mode: "inline", category: "images" },
+  jpg: { kind: "image", mode: "inline", category: "images" },
+  jpeg: { kind: "image", mode: "inline", category: "images" },
+  webp: { kind: "image", mode: "inline", category: "images" },
+  bmp: { kind: "image", mode: "inline", category: "images" },
+  ico: { kind: "image", mode: "inline", category: "images" },
+  avif: { kind: "image", mode: "inline", category: "images" },
+  heic: { kind: "image", mode: "inline", category: "images" },
+  mp4: { kind: "video", mode: "streamable", category: "video" },
+  webm: { kind: "video", mode: "streamable", category: "video" },
+  mkv: { kind: "video", mode: "streamable", category: "video" },
+  mov: { kind: "video", mode: "streamable", category: "video" },
+  m4v: { kind: "video", mode: "streamable", category: "video" },
+  mp3: { kind: "audio", mode: "streamable", category: "audio" },
+  ogg: { kind: "audio", mode: "streamable", category: "audio" },
+  wav: { kind: "audio", mode: "streamable", category: "audio" },
+  flac: { kind: "audio", mode: "streamable", category: "audio" },
+  m4a: { kind: "audio", mode: "streamable", category: "audio" },
+  opus: { kind: "audio", mode: "streamable", category: "audio" },
+  pdf: { kind: "pdf", mode: "streamable", category: "pdf" },
+};
+
 /** Resolve the viewer + render mode for a given contentType (and optional filename hint). */
 export function resolveViewer(contentType: string, filename?: string): ViewerRoute {
   const ct = contentType.split(";")[0].trim().toLowerCase();
+
+  // Extension wins for known media/docs (mime detection is unreliable for these).
+  const ext = filename?.split(".").pop()?.toLowerCase();
+  if (ext && EXT_ROUTE[ext]) return EXT_ROUTE[ext];
 
   if (EXACT[ct]) return EXACT[ct];
 

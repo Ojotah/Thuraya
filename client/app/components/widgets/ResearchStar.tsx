@@ -41,13 +41,14 @@ export default function ResearchStar({ payload }: { payload?: Record<string, unk
   const pct = Math.round((p.progress ?? 0) * 100);
 
   return (
-    <GlassCard deep style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", inlineSize: "100%", blockSize: "100%", padding: "var(--space-4)", overflow: "auto" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+    <GlassCard deep style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "360px" }}>
+      <header style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-3) var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
         <span aria-hidden style={{ color: "var(--th-gold)" }}>✦</span>
         <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", letterSpacing: "var(--tracking-overline)", color: "var(--th-text-4)" }}>ALDEBARAN · RESEARCH</span>
-      </div>
+      </header>
 
-      <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "var(--text-primary)", lineHeight: 1.5 }}>{p.question}</h3>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "var(--space-3)", padding: "var(--space-4)" }}>
+        <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "var(--text-primary)", lineHeight: 1.5 }}>{p.question}</h3>
 
       {/* Stage + progress */}
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
@@ -96,6 +97,7 @@ export default function ResearchStar({ payload }: { payload?: Record<string, unk
           {t("research.cancel")}
         </button>
       )}
+      </div>
     </GlassCard>
   );
 }

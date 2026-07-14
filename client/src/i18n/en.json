@@ -832,5 +832,20 @@
   "settings.opt.on": "on",
   "settings.opt.auto": "auto",
   "settings.opt.arabic": "Arabic",
-  "settings.opt.western": "Western"
+  "settings.opt.western": "Western",
+  "terminal.exited": "exited",
+  "terminal.sessionRunning": "session live",
+  "terminal.sessionExited": "session ended",
+  "terminal.newSession": "New session",
+  "terminal.starting": "Starting a shell…",
+  "terminal.offline": "Not connected",
+  "terminal.inputPlaceholder": "Type a command and press Enter",
+  "terminal.enhancedEmpty": "The narrated view fills in when the assistant runs a task here.",
+  "note.placeholder": "Write here — you or the assistant can edit this note.",
+  "files.type": "Type",
+  "files.folder": "Folder",
+  "files.file": "File",
+  "files.openExternal": "Open externally",
+  "files.askAgent": "Ask the assistant",
+  "files.askAgentPrompt": "Tell me about this file: {path}"
 }

@@ -173,6 +173,21 @@ export class StarEngine {
     return `Stars currently in this sky — pass these exact starId values to update_star/close_star/collapse_star/reopen_star:\n${lines.join("\n")}`;
   }
 
+  /**
+   * Permanently remove a star (a user-initiated close = real deletion, §1.3 "real removal").
+   * Sky-scoped like every other method; returns true if a row was removed. This emits NO
+   * StarEvent — deletion is not one of the frozen lifecycle transitions (open/update/close/
+   * collapse/reopen). The client already removed the window; deletion just ensures the star is
+   * not resent as `initialStars` on the next resume/reconnect. Distinct from close (→ dormant)
+   * and collapse (→ back into the sky), which the MODEL uses and which persist reopenable state.
+   */
+  delete(skyId: string, starId: string): boolean {
+    this.requireSky(skyId);
+    if (!this.get(skyId, starId)) return false; // not in this sky (or gone) — nothing to remove
+    this.db.prepare("DELETE FROM stars WHERE id = ? AND sky_id = ?").run(starId, skyId);
+    return true;
+  }
+
   dispose(): void {
     if (this.ownsDb) this.db.close();
   }

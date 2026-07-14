@@ -70,6 +70,11 @@ export function ViewerFrame({
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
+        display: "flex",
+        flexDirection: "column",
+        inlineSize: "100%",
+        blockSize: "100%",
+        minBlockSize: "360px",
         borderRadius: "var(--radius-lg)",
         background: "var(--th-glass)",
         backdropFilter: "blur(var(--glass-blur))",
@@ -147,7 +152,7 @@ export function ViewerFrame({
           </div>
         </div>
       </div>
-      <div style={bodyStyle}>{children}</div>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", ...bodyStyle }}>{children}</div>
     </div>
   );
 }

@@ -44,6 +44,11 @@ export function WidgetShell({
       ref={ref}
       className={entered ? "th-enter-streak" : undefined}
       style={{
+        display: "flex",
+        flexDirection: "column",
+        inlineSize: "100%",
+        blockSize: "100%",
+        minBlockSize: "280px",
         borderRadius: "var(--radius-lg)",
         background: "var(--th-glass)",
         backdropFilter: "blur(20px)",
@@ -91,7 +96,7 @@ export function WidgetShell({
           </span>
         )}
       </div>
-      <div style={{ padding: "var(--space-4)" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", padding: "var(--space-4)" }}>
         {state === "loading" ? (
           <Skeleton lines={4} />
         ) : state === "error" ? (

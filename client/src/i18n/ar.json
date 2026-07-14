@@ -832,5 +832,20 @@
   "settings.opt.on": "مفعّل",
   "settings.opt.auto": "تلقائي",
   "settings.opt.arabic": "عربية",
-  "settings.opt.western": "غربية"
+  "settings.opt.western": "غربية",
+  "terminal.exited": "انتهت",
+  "terminal.sessionRunning": "الجلسة نشطة",
+  "terminal.sessionExited": "انتهت الجلسة",
+  "terminal.newSession": "جلسة جديدة",
+  "terminal.starting": "جارٍ بدء الصدفة…",
+  "terminal.offline": "غير متصل",
+  "terminal.inputPlaceholder": "اكتب أمرًا واضغط Enter",
+  "terminal.enhancedEmpty": "تظهر النظرة الموضّحة عندما ينفّذ المساعد مهمة هنا.",
+  "note.placeholder": "اكتب هنا — يمكنك أنت أو المساعد تحرير هذه الملاحظة.",
+  "files.type": "النوع",
+  "files.folder": "مجلد",
+  "files.file": "ملف",
+  "files.openExternal": "فتح خارجيًا",
+  "files.askAgent": "اسأل المساعد",
+  "files.askAgentPrompt": "حدّثني عن هذا الملف: {path}"
 }

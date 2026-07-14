@@ -189,8 +189,8 @@ export async function runTurn(input: TurnInput, deps: OrchestratorDeps): Promise
   const modality: Modality = input.modality ?? "text";
   const channel = input.channel ?? "turn";
   const skyId = input.skyId ?? null;
-  const maxRounds = deps.maxToolRounds ?? 4;
-  const log = deps.log ?? (() => {});
+  const maxRounds = deps.maxToolRounds ?? 7;
+  const log = deps.log ?? (() => { });
   const reliability: AttemptInfo[] = [];
 
   let seq = 0;
@@ -280,11 +280,11 @@ export async function runTurn(input: TurnInput, deps: OrchestratorDeps): Promise
   // Filtered on THIS turn's sky — a concurrent turn in another sky never leaks in.
   const unsubscribe = deps.stars
     ? deps.stars.subscribe((ev) => {
-        if (ev.skyId !== skyId) return;
-        starEvents.push(ev);
-        emit("star", { starEvent: ev });
-      })
-    : () => {};
+      if (ev.skyId !== skyId) return;
+      starEvents.push(ev);
+      emit("star", { starEvent: ev });
+    })
+    : () => { };
 
   // ── The thinking star (app-owned, one per sky) ────────────────────────────────
   // A single running thought-stream star per sky: each turn appends { user, reasoning, output }.

@@ -32,8 +32,7 @@ import { Hud } from "./Hud.tsx";
 import ChatStar from "../chat/ChatStar.tsx";
 import ThinkingStar from "../thinking/ThinkingStar.tsx";
 import { Gauges } from "../widgets/Gauges.tsx";
-import { VisualizationView } from "../widgets/VisualizationView.tsx";
-import { gaugesFixture, planFlowFixture } from "../widgets/fixtures.ts";
+import { useWidgetData } from "../widgets-ambient/useWidgetData.ts";
 import FileBrowser from "../files/FileBrowser.tsx";
 import { TerminalStar } from "../terminal/TerminalStar.tsx";
 import { BrowserStar } from "../web/BrowserStar.tsx";
@@ -91,7 +90,7 @@ export function SkyShell(): React.ReactElement {
   const {
     status, skies, skyId, createSky, deleteSky, switchSky, turnActive,
     sendChat, turnError, starEvents, initialStars,
-    arrangeDir, pendingElicit, respondElicit,
+    arrangeDir, pendingElicit, respondElicit, closeStarOnServer,
   } = useWs();
 
   // Phase 2 (§1.4): star ARRANGEMENT direction follows the REQUEST language (the daemon's
@@ -193,10 +192,30 @@ export function SkyShell(): React.ReactElement {
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, hidden: false, z: ++topZ.current, reopenToken: s.reopenToken + 1 } : s)));
   }, []);
   const closeStar = useCallback((uid: string) => {
-    // collapse to a point of light, then DELETE it from the sky (real removal).
+    // Collapse to a point of light, then DELETE it from the sky (real removal). Model-lit stars
+    // (daemon-assigned "st-…" ids) are also deleted on the daemon so they DO NOT return on a
+    // reload/reconnect (the daemon otherwise resends every persisted star as initialStars);
+    // app-owned local stars (e.g. settings) live only client-side, so no server call is needed.
+    if (uid.startsWith("st-")) closeStarOnServer(uid);
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, closing: true } : s)));
     setTimeout(() => setStars((xs) => xs.filter((s) => s.uid !== uid)), 340);
-  }, []);
+  }, [closeStarOnServer]);
+
+  // Phase-followup: size a preview/media star to the content it shows (image/video natural size),
+  // clamped to the viewport and a sane minimum. Called once when the media element reports its size.
+  const resizeStarToContent = useCallback((uid: string, contentW: number, contentH: number) => {
+    if (!(contentW > 0) || !(contentH > 0)) return;
+    setStars((xs) => xs.map((s) => {
+      if (s.uid !== uid) return s;
+      const CHROME_W = 26, CHROME_H = 96; // frame padding + header/controls
+      const maxW = Math.max(320, frame.w * 0.9), maxH = Math.max(260, frame.h * 0.85);
+      let w = contentW + CHROME_W, h = contentH + CHROME_H;
+      const scale = Math.min(1, maxW / w, maxH / h);
+      w = Math.max(300, Math.round(w * scale));
+      h = Math.max(240, Math.round(h * scale));
+      return { ...s, geometry: { ...s.geometry, w, h } };
+    }));
+  }, [frame.w, frame.h]);
   const setNote = useCallback((uid: string, text: string) => {
     setStars((xs) => xs.map((s) => (s.uid === uid ? { ...s, note: text } : s)));
   }, []);
@@ -384,17 +403,18 @@ export function SkyShell(): React.ReactElement {
       case "web": return <BrowserStar payload={s.payload} />;
       case "research": return <ResearchStar payload={s.payload} />;
       case "memory": return <MemoryStar payload={s.payload} />;
-      case "media": return <MediaStarView payload={s.payload} />;
+      case "media": return <MediaStarView payload={s.payload} onContentSize={(w, h) => resizeStarToContent(s.uid, w, h)} />;
       case "settings": return <SettingsPanel />;
       case "note":
-        if (s.payload == null) return <NoteStar name={s.name} value={s.note ?? ""} onChange={(v) => setNote(s.uid, v)} />;
-        return <StarDataView title={s.title} payload={s.payload} />;
+        // ONE editable surface — the user types and the agent writes to the same note.
+        return <NoteStar name={s.name} payload={s.payload} value={s.note} onChange={(v) => setNote(s.uid, v)} />;
       case "status":
-        // No model payload yet → the designed sample; a payload renders as live data.
-        if (s.payload == null) return <Gauges data={gaugesFixture.data} />;
+        // No model payload yet → fetch REAL system vitals; a payload renders as live data.
+        if (s.payload == null) return <StatusStar />;
         return <StarDataView title={s.title} payload={s.payload} />;
       case "plan":
-        if (s.payload == null) return <VisualizationView visualization={planFlowFixture} />;
+        // No model payload yet → honest empty plan; a payload renders the evolving plan/data.
+        if (s.payload == null) return <StarDataView title={s.title} payload={null} />;
         return <StarDataView title={s.title} payload={s.payload} />;
       case "widget":
         return <StarDataView title={s.title} payload={s.payload} />;
@@ -505,13 +525,15 @@ export function SkyShell(): React.ReactElement {
 function StarDataView({ title, payload }: { title: string | null; payload: Record<string, unknown> | null }): React.ReactElement {
   const { t } = useI18n();
   return (
-    <GlassCard deep style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", inlineSize: "100%", blockSize: "100%", padding: "var(--space-4)", overflow: "auto" }}>
-      {title && <div style={{ fontSize: "var(--text-body)", fontWeight: "var(--weight-semibold)", color: "var(--th-mist)" }}>{title}</div>}
-      {payload == null ? (
-        <span className="th-overline">{t("widgets.empty")}</span>
-      ) : (
-        <DataNode value={payload} />
-      )}
+    <GlassCard deep style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "var(--space-2)", padding: "var(--space-4)" }}>
+        {title && <div style={{ fontSize: "var(--text-body)", fontWeight: "var(--weight-semibold)", color: "var(--th-mist)" }}>{title}</div>}
+        {payload == null ? (
+          <span className="th-overline">{t("widgets.empty")}</span>
+        ) : (
+          <DataNode value={payload} />
+        )}
+      </div>
     </GlassCard>
   );
 }
@@ -541,23 +563,65 @@ function DataNode({ value }: { value: unknown }): React.ReactElement {
   return <>{String(value)}</>;
 }
 
-/** A functional sticky-note star — editable text, persisted in shell state. */
-function NoteStar({ name, value, onChange }: { name: StarName; value: string; onChange: (v: string) => void }): React.ReactElement {
+/** Status star (الصدر · SADR) with NO model payload — shows REAL host vitals: memory + disk from
+ *  system_info, CPU pressure from loadavg / cpu_count (power_status), refreshed live. Honest
+ *  offline state; never sample gauges. */
+function StatusStar(): React.ReactElement {
   const { t } = useI18n();
+  const sys = useWidgetData<{ value?: Record<string, unknown>; memory?: { total_mb: number; used_mb: number }; disk?: { total_gb: number; free_gb: number }; cpu_count?: number }>("system_info", {}, 6000);
+  const power = useWidgetData<{ loadavg?: number[] | null }>("power_status", {}, 30000);
+  const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+  const v = (sys.data?.value ?? sys.data ?? {}) as { memory?: { total_mb: number; used_mb: number }; disk?: { total_gb: number; free_gb: number }; cpu_count?: number };
+  const memory = v.memory && v.memory.total_mb ? clamp01(v.memory.used_mb / v.memory.total_mb) : undefined;
+  const disk = v.disk && v.disk.total_gb ? clamp01((v.disk.total_gb - (v.disk.free_gb ?? 0)) / v.disk.total_gb) : undefined;
+  const load1 = power.data?.loadavg?.[0];
+  const cpu = load1 != null && v.cpu_count ? clamp01(load1 / v.cpu_count) : undefined;
+  const hasData = memory != null || disk != null || cpu != null;
+  return (
+    <GlassCard deep style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "220px" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto" }}>
+        {sys.loading && !hasData ? (
+          <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "12px" }}>{t("ambient.loading")}…</div>
+        ) : sys.error && !hasData ? (
+          <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "12px" }}>{t("ambient.offline")}</div>
+        ) : (
+          <Gauges name="الصدر" annotation="SADR · STATUS" toolResult={{ cpu, memory, disk }} />
+        )}
+      </div>
+    </GlassCard>
+  );
+}
+
+/** A functional sticky-note star — ONE editable surface shared by the user and the agent.
+ *  The agent writes by opening/updating the note with a body payload; the user writes by typing.
+ *  The user's local edit wins once they touch it; until then the agent's text (payload.body /
+ *  text / content) is shown, so both paths land in the same note. */
+function NoteStar({ name, payload, value, onChange }: { name: StarName; payload: Record<string, unknown> | null; value: string | undefined; onChange: (v: string) => void }): React.ReactElement {
+  const { t } = useI18n();
+  const agentText = (() => {
+    const p = payload ?? {};
+    const v = (p as Record<string, unknown>).body ?? (p as Record<string, unknown>).text ?? (p as Record<string, unknown>).content;
+    return typeof v === "string" ? v : undefined;
+  })();
+  const agentTitle = typeof (payload as Record<string, unknown> | null)?.title === "string" ? String((payload as Record<string, unknown>).title) : undefined;
+  // value (the user's local edit) wins once defined; otherwise show what the agent wrote.
+  const display = value !== undefined ? value : (agentText ?? "");
   return (
     <GlassCard deep glow="gold" style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "180px" }}>
       <header style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-3) var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
         <span aria-hidden style={{ color: "var(--th-gold)", fontSize: "13px" }}>✦</span>
-        <span style={{ fontSize: "var(--text-body-sm)", fontWeight: "var(--weight-semibold)" }}>{name.arabic}</span>
+        <span style={{ fontSize: "var(--text-body-sm)", fontWeight: "var(--weight-semibold)" }}>{agentTitle ?? name.arabic}</span>
         <span className="th-overline" style={{ fontSize: "9.5px" }}>{name.latin.toUpperCase()} · NOTE</span>
       </header>
-      <textarea
-        data-no-drag
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={t("widgets.empty")}
-        style={{ flex: 1, resize: "none", border: "none", outline: "none", background: "transparent", color: "var(--th-mist)", fontFamily: "var(--th-body)", fontSize: "var(--text-body-sm)", lineHeight: "var(--leading-body)", padding: "var(--space-4)", textAlign: "start" }}
-      />
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+        <textarea
+          data-no-drag
+          value={display}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={t("note.placeholder")}
+          style={{ flex: 1, minBlockSize: "120px", resize: "none", border: "none", outline: "none", background: "transparent", color: "var(--th-mist)", fontFamily: "var(--th-body)", fontSize: "var(--text-body-sm)", lineHeight: "var(--leading-body)", padding: "var(--space-4)", textAlign: "start" }}
+        />
+      </div>
     </GlassCard>
   );
 }

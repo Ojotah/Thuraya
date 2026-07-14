@@ -2,7 +2,7 @@
 // sensors, §10.1), tracks session/profile/peers, exposes chat + confirmation round-trip +
 // sensor-stream + raw-frame passthrough (for the WebRTC signaling panel).
 "use client";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { StarEvent } from "@thuraya/shared";
 import { detectDeviceClass, detectSensors, getOrCreateDeviceId, type DeviceClass } from "./device.ts";
 
@@ -174,6 +174,7 @@ interface WsContextValue {
   setWsUrl: (u: string) => void;
   token: string;
   setToken: (t: string) => void;
+  stopChat: () => void;
   sendChat: (text: string, opts?: { modality?: "text" | "voice"; language?: string }) => void;
   /** Phase 4: invoke ONE registered daemon tool directly (file browser, widgets, control
    *  panels, model picker). Still the single choke point server-side — tiers/confirm/audit
@@ -187,6 +188,8 @@ interface WsContextValue {
   switchSky: (id: string) => void;
   createSky: () => void;
   deleteSky: (id: string) => void;
+  /** Permanently remove a model-lit star on the daemon so it does NOT return on reload. */
+  closeStarOnServer: (starId: string) => void;
   respondConfirm: (requestId: string, confirmed: boolean, confidence: number, passphrase?: string) => void;
   sendSensorSample: (sensor: string, sample: unknown) => void;
   reportFidelity: (mode: string, tier: string) => void;
@@ -502,9 +505,12 @@ export function WsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsUrl, token, reconnectNonce]);
 
-  const sendRaw = (obj: unknown) => {
+  // Stable identity (only reads refs): consumers can safely list it in effect/callback deps
+  // without re-running on every WS frame. This is what stops the files star from reloading its
+  // directory (and the ambient widgets from re-subscribing their polls) on unrelated frames.
+  const sendRaw = useCallback((obj: unknown) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify(obj));
-  };
+  }, []);
 
   const sendChat = (text: string, opts?: { modality?: "text" | "voice"; language?: string }) => {
     setMessages((m) => [...m, { role: "user", text }]);
@@ -521,6 +527,11 @@ export function WsProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const stopChat = () => {
+    setTurnActive(false);
+    sendRaw({ type: "cancel-turn" });
+  };
+
   const respondElicit = (requestId: string, answer: string, modality: "text" | "voice" | "tap" = "tap") => {
     sendRaw({ type: "elicit-response", requestId, answer, answerModality: modality });
     setPendingElicit(null);
@@ -528,7 +539,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
 
   // Phase 4: the direct tool channel for UI surfaces. Long default timeout — a gated call
   // legitimately waits for the user's confirm-card answer.
-  const callTool = (tool: string, args: Record<string, unknown> = {}, opts?: { timeoutMs?: number }): Promise<UiToolResult> => {
+  const callTool = useCallback((tool: string, args: Record<string, unknown> = {}, opts?: { timeoutMs?: number }): Promise<UiToolResult> => {
     const requestId = `uit-${Date.now().toString(36)}-${uiSeqRef.current++}`;
     return new Promise<UiToolResult>((resolve) => {
       if (wsRef.current?.readyState !== WebSocket.OPEN) {
@@ -542,7 +553,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       uiPendingRef.current.set(requestId, { resolve, timer });
       sendRaw({ type: "ui-tool", requestId, tool, args, skyId: skyIdRef.current });
     });
-  };
+  }, [sendRaw]);
 
   // Phase 5: settings writes (config keys only; validated + persisted daemon-side).
   const setConfig = (patch: Record<string, unknown>) => sendRaw({ type: "set-config", patch });
@@ -567,6 +578,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
     sendRaw({ type: "create-sky" });
   };
 
+  const closeStarOnServer = (starId: string) => sendRaw({ type: "star-close", starId });
   const deleteSky = (id: string) => {
     sendRaw({ type: "delete-sky", skyId: id });
   };
@@ -621,6 +633,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       setWsUrl,
       token,
       setToken,
+      stopChat,
       sendChat,
       callTool,
       setConfig,
@@ -628,6 +641,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
       switchSky,
       createSky,
       deleteSky,
+      closeStarOnServer,
       respondConfirm,
       sendSensorSample,
       reportFidelity,

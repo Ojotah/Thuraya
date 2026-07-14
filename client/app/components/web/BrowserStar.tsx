@@ -86,7 +86,7 @@ export function BrowserStar({ payload }: { payload?: Record<string, unknown> | n
   };
 
   return (
-    <div className="th-enter-streak" style={{ borderRadius: "var(--radius-xl)", background: "var(--th-glass)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", border: "1px solid var(--th-glass-border)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
+    <div className="th-enter-streak" style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "440px", borderRadius: "var(--radius-xl)", background: "var(--th-glass)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", border: "1px solid var(--th-glass-border)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
       {/* Tab strip (real, this session) */}
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: "10px var(--space-4) 0 var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
         <div dir="ltr" style={{ display: "flex", alignItems: "flex-end", gap: "3px", overflowX: "auto", maxWidth: "80%" }}>
@@ -119,7 +119,7 @@ export function BrowserStar({ payload }: { payload?: Record<string, unknown> | n
       </div>
 
       {/* Body */}
-      <div style={{ minHeight: "160px" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto" }}>
         {loading && <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.loading")}…</div>}
         {!loading && error && <div style={{ padding: "var(--space-5)", color: "var(--th-error-hi)", fontSize: "12.5px" }} dir="ltr">{error}</div>}
         {!loading && !error && mode === "search" && (
@@ -162,7 +162,7 @@ function Reader({ page, scale, onScale, onOpenLink }: { page: PageContent; scale
   // Render reader text as plain paragraphs; "## " lines become headings. NEVER dangerouslySetInnerHTML.
   const blocks = page.text.split(/\n{2,}/).filter((b) => b.trim());
   return (
-    <div className="th-enter-streak" style={{ padding: "20px clamp(18px, 6%, 80px)", background: "var(--th-scrim-2)", maxHeight: "60vh", overflow: "auto" }}>
+    <div className="th-enter-streak" style={{ padding: "20px clamp(18px, 6%, 80px)", background: "var(--th-scrim-2)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", marginBottom: "14px", flexWrap: "wrap" }}>
         <span style={{ fontFamily: "var(--th-mono)", fontSize: "9.5px", letterSpacing: ".18em", padding: "3px 10px", borderRadius: "var(--radius-full)", border: "1px solid var(--th-border-gold)", color: "var(--gold-300)" }}>{t("web.readerBadge")}</span>
         {page.byline && <span style={{ fontSize: "11px", color: "var(--th-text-4)" }}>{page.byline}</span>}

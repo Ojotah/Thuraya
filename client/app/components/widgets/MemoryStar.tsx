@@ -49,11 +49,13 @@ export default function MemoryStar({ payload }: { payload?: Record<string, unkno
   const TYPES: MemItem["type"][] = ["preference", "fact", "procedure"];
 
   return (
-    <GlassCard deep style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", inlineSize: "100%", blockSize: "100%", padding: "var(--space-4)", overflow: "auto" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+    <GlassCard deep style={{ display: "flex", flexDirection: "column", inlineSize: "100%", blockSize: "100%", minBlockSize: "360px" }}>
+      <header style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-3) var(--space-4)", borderBlockEnd: "1px solid var(--th-border)" }}>
         <span aria-hidden style={{ color: "var(--th-gold)" }}>✦</span>
         <span style={{ fontFamily: "var(--th-mono)", fontSize: "10px", letterSpacing: "var(--tracking-overline)", color: "var(--th-text-4)" }}>KOCHAB · MEMORY</span>
-      </div>
+      </header>
+
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "var(--space-3)", padding: "var(--space-4)" }}>
 
       {loading && <span style={{ color: "var(--th-text-4)", fontSize: "12px" }}>{t("memory.loading")}…</span>}
 
@@ -107,6 +109,7 @@ export default function MemoryStar({ payload }: { payload?: Record<string, unkno
             )}
           </div>
         ))}
+      </div>
       </div>
     </GlassCard>
   );
