@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // Phase 3 acceptance harness — "Full developer capabilities, as stars"
 // (THURAYA-PLAN.md §5 Phase 3 Done-when). Exits non-zero on any failure. Everything runs against
 // the LIVE spine (buildRuntime → orchestrator → registry → security engine → MCP sidecars → star
@@ -82,7 +83,7 @@ async function main() {
   // A confirmer that clears destructive + system gates (high-confidence + the right passphrase) —
   // it stands in for the user tapping "approve" and re-entering their passphrase.
   const clearing = scriptedConfirmer({ confirmed: true, confidence: 1, passphrase: PASS });
-  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: true, dbPath, confirmer: clearing });
+  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: true,  confirmer: clearing, storage: new NodeSqliteStorage() });
   const { engine, registry, skyEngine, jobs } = runtime;
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -297,7 +298,7 @@ async function main() {
     const gemCfg = loadConfig(cfgPath(gemCfgName));
     console.log(`  config: ${gemCfgName} -> model ${gemCfg.model.chat} (config-only)`);
     const gemDb = join(mkdtempSync(join(tmpdir(), "thuraya-p3g-")), "g.db");
-    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: true, dbPath: gemDb, confirmer: scriptedConfirmer({ confirmed: true, confidence: 1, passphrase: "g" }) });
+    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: true,  confirmer: scriptedConfirmer({ confirmed: true, confidence: 1, passphrase: "g" }), storage: new NodeSqliteStorage() });
     process.env.THURAYA_SYSTEM_PASSPHRASE = "g"; // note: engine reads it at construction; live leg relies on gate visibility, not clearing system tools
     const THROTTLE = /Too Many Requests|Service Unavailable|overloaded|429|503|RetryError/i;
     const gemDir = mkdtempSync(join(tmpdir(), "thuraya-p3g-work-"));

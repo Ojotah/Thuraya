@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // The walking skeleton (§18.6), one command: `npm run skeleton`.
 //
 //   client text box --WS--> daemon --> Model Adapter (config-selected provider)
@@ -28,7 +29,7 @@ async function main() {
   process.env.THURAYA_CONFIG = resolve(configDir, "demo.provider-a.json");
 
   // 3. Build the daemon runtime (this launches the Python MCP sidecar over stdio).
-  const runtime = await buildRuntime(undefined, { log: (m) => console.log(m) });
+  const runtime = await buildRuntime(undefined, { log: (m) => console.log(m), storage: new NodeSqliteStorage() });
   console.log(`[daemon] model (from config) = \x1b[33m${runtime.adapter.modelId}\x1b[0m`);
   console.log(`[daemon] capability flags = ${JSON.stringify(runtime.adapter.capabilities)}`);
   console.log(`[daemon] tools = ${runtime.registry.list().map((t) => `${t.name}[${t.tier}]`).join(", ")}\n`);

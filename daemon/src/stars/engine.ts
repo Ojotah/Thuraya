@@ -15,7 +15,7 @@
 //   collapse : open | closed        → collapsed  — transforms back into a star in the sky
 //   reopen   : closed | collapsed   → open       — meteor-streak re-entry
 import { randomBytes } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { IStorageEngine } from "../storage/types.ts";
 import {
   assertStarEvent,
   assignStarName,
@@ -24,9 +24,6 @@ import {
   type StarName,
   type StarStateName,
 } from "@thuraya/shared";
-import { openDb, DEFAULT_DB_PATH } from "../session/store.ts";
-
-type DbSource = string | { db: DatabaseSync };
 
 export interface StarRecord {
   id: string;
@@ -54,19 +51,9 @@ export class StarLifecycleError extends Error {
 type Listener = (event: StarEvent) => void;
 
 export class StarEngine {
-  private db: DatabaseSync;
-  private ownsDb: boolean;
   private listeners = new Set<Listener>();
 
-  constructor(src?: DbSource) {
-    if (src && typeof src === "object") {
-      this.db = src.db;
-      this.ownsDb = false;
-    } else {
-      this.db = openDb(src ?? DEFAULT_DB_PATH);
-      this.ownsDb = true;
-    }
-  }
+  constructor(private storage: IStorageEngine) {}
 
   /** Subscribe to validated star events (e.g. the orchestrator forwarding to the stream). */
   subscribe(fn: Listener): () => void {
@@ -82,12 +69,21 @@ export class StarEngine {
     const taken = new Set(this.list(skyId).map((s) => s.name.latin));
     const name = assignStarName(taken);
     const now = new Date().toISOString();
-    this.db
-      .prepare(
-        "INSERT INTO stars (id, sky_id, kind, name_latin, name_arabic, title, state, revision, payload_json, created_at, updated_at) " +
-          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      )
-      .run(id, skyId, kind, name.latin, name.arabic, opts.title ?? null, "open", 1, jsonOrNull(opts.payload), now, now);
+    
+    this.storage.createStar(
+      id,
+      skyId,
+      kind,
+      name.latin,
+      name.arabic,
+      opts.title ?? null,
+      "open",
+      1,
+      jsonOrNull(opts.payload),
+      now,
+      now,
+    );
+
     return this.emit({
       contract: "star-lifecycle/1",
       skyId,
@@ -142,7 +138,7 @@ export class StarEngine {
   // ── queries (all sky-scoped; the isolation boundary) ─────────────────────────
 
   get(skyId: string, starId: string): StarRecord | null {
-    const row = this.db.prepare("SELECT * FROM stars WHERE id = ?").get(starId) as Record<string, unknown> | undefined;
+    const row = this.storage.getStar(starId);
     if (!row) return null;
     const rec = toRecord(row);
     // Existence across the boundary is not leaked: "not yours" and "not there" look identical.
@@ -151,7 +147,7 @@ export class StarEngine {
   }
 
   list(skyId: string): StarRecord[] {
-    const rows = this.db.prepare("SELECT * FROM stars WHERE sky_id = ? ORDER BY created_at").all(skyId) as Record<string, unknown>[];
+    const rows = this.storage.listStars(skyId);
     return rows.map(toRecord);
   }
 
@@ -184,12 +180,12 @@ export class StarEngine {
   delete(skyId: string, starId: string): boolean {
     this.requireSky(skyId);
     if (!this.get(skyId, starId)) return false; // not in this sky (or gone) — nothing to remove
-    this.db.prepare("DELETE FROM stars WHERE id = ? AND sky_id = ?").run(starId, skyId);
+    this.storage.deleteStar(starId, skyId);
     return true;
   }
 
   dispose(): void {
-    if (this.ownsDb) this.db.close();
+    // Nothing to do for storage
   }
 
   // ── internals ─────────────────────────────────────────────────────────────────
@@ -220,9 +216,9 @@ export class StarEngine {
     const revision = star.revision + 1;
     const payload = delta.payload !== undefined ? delta.payload : star.payload;
     const title = delta.title !== undefined ? delta.title : star.title;
-    this.db
-      .prepare("UPDATE stars SET state = ?, revision = ?, payload_json = ?, title = ?, updated_at = ? WHERE id = ?")
-      .run(nextState, revision, jsonOrNull(payload), title, now, star.id);
+    
+    this.storage.updateStar(star.id, nextState, revision, jsonOrNull(payload), title, now);
+
     return this.emit({
       contract: "star-lifecycle/1",
       skyId: star.skyId,

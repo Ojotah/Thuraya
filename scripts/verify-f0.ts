@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // FOUNDATION SUITE (renamed from verify-p0.ts). "Phase" numbers below use the SUPERSEDED
 // pre-2026-07 P0–P16 numbering; under THURAYA-PLAN.md's 7-phase plan these are foundation
 // checks that must stay green. The new plan's per-phase harnesses live in verify-p1..p7.ts.
@@ -42,7 +43,7 @@ async function main() {
 
   // A single runtime (provider A) gives us the model-agnostic tool definitions + MCP tools.
   process.env.THURAYA_CONFIG = cfgPath("demo.provider-a.json");
-  const runtimeA = await buildRuntime(loadConfig(cfgPath("demo.provider-a.json")), { log: () => {} });
+  const runtimeA = await buildRuntime(loadConfig(cfgPath("demo.provider-a.json")), { log: () => {}, storage: new NodeSqliteStorage() });
   const toolDefs = runtimeA.registry.defs();
 
   // ---------------------------------------------------------------------------

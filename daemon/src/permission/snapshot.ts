@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, rmSync, mkdirSync, statSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
-import type { DatabaseSync } from "node:sqlite";
+import type { IStorageEngine } from "../storage/types.ts";
 
 export type SnapshotBackend = "btrfs" | "timeshift" | "copy";
 
@@ -49,7 +49,7 @@ export class SnapshotManager {
   private storeDir: string;
   private cap: SnapshotCapability;
 
-  constructor(private db: DatabaseSync, storeDir: string) {
+  constructor(private storage: IStorageEngine, storeDir: string) {
     this.storeDir = resolve(storeDir);
     if (!existsSync(this.storeDir)) mkdirSync(this.storeDir, { recursive: true });
     this.cap = detectCapability();
@@ -87,26 +87,22 @@ export class SnapshotManager {
 
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + SNAPSHOT_TTL_MS);
-    this.db
-      .prepare(
-        `INSERT INTO snapshots (id, tool_call_id, kind, ref, created_at, expires_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        snapshotId,
-        toolCallId ?? null,
-        this.cap.backend,
-        JSON.stringify({ entries }),
-        createdAt.toISOString(),
-        expiresAt.toISOString(),
-      );
+    
+    this.storage.recordSnapshot(
+      snapshotId,
+      toolCallId ?? null,
+      this.cap.backend,
+      JSON.stringify({ entries }),
+      createdAt.toISOString(),
+      expiresAt.toISOString()
+    );
 
     return { token: snapshotId, snapshotId, expiresAt: expiresAt.toISOString(), targets: entries.map((e) => e.originalPath) };
   }
 
   /** Restore a snapshot by its token, reversing the mutation it guarded. */
   restore(token: string): RestoreResult {
-    const row = this.db.prepare("SELECT * FROM snapshots WHERE id = ?").get(token) as Record<string, unknown> | undefined;
+    const row = this.storage.getSnapshot(token);
     if (!row) return { ok: false, restored: [], removed: [], error: `Unknown undo token: ${token}` };
     if (row.restored_at) return { ok: false, restored: [], removed: [], error: "Snapshot already restored" };
 
@@ -135,7 +131,7 @@ export class SnapshotManager {
       }
     }
 
-    this.db.prepare("UPDATE snapshots SET restored_at = ? WHERE id = ?").run(new Date().toISOString(), token);
+    this.storage.markSnapshotRestored(token, new Date().toISOString());
     return { ok: true, restored, removed };
   }
 }

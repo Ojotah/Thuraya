@@ -1,24 +1,12 @@
 // Per-device profile registry (§10.1, §18.4). A device advertises its class + sensors on
 // every "hello"; the daemon persists that here so a returning device (or a second device
 // joining the same sky) is recognized without re-negotiating from scratch.
-import type { DatabaseSync } from "node:sqlite";
+import type { IStorageEngine, DeviceRecord, DeviceClass, FidelityMode } from "../storage/types.ts";
 
-export type DeviceClass = "linux-desktop" | "other-desktop" | "mobile";
-export type FidelityMode = "auto" | "low" | "medium" | "high" | "ultra";
-
-export interface DeviceRecord {
-  id: string;
-  name?: string;
-  deviceClass: DeviceClass;
-  sensors: string[];
-  fidelityMode?: FidelityMode;
-  fidelityTier?: FidelityMode;
-  lastSkyId?: string;
-  lastSeen: string;
-}
+export type { DeviceClass, FidelityMode, DeviceRecord };
 
 export class DeviceStore {
-  constructor(private db: DatabaseSync) {}
+  constructor(private storage: IStorageEngine) {}
 
   upsert(rec: {
     id: string;
@@ -30,37 +18,23 @@ export class DeviceStore {
     lastSkyId?: string;
   }): DeviceRecord {
     const now = new Date().toISOString();
-    const existing = this.get(rec.id);
-    const merged = {
-      name: rec.name ?? existing?.name,
-      fidelityMode: rec.fidelityMode ?? existing?.fidelityMode,
-      fidelityTier: rec.fidelityTier ?? existing?.fidelityTier,
-      lastSkyId: rec.lastSkyId ?? existing?.lastSkyId,
-    };
-    this.db
-      .prepare(
-        `INSERT INTO devices (id, name, device_class, sensors_json, fidelity_mode, fidelity_tier, last_sky_id, last_seen)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET
-           name=excluded.name, device_class=excluded.device_class, sensors_json=excluded.sensors_json,
-           fidelity_mode=excluded.fidelity_mode, fidelity_tier=excluded.fidelity_tier,
-           last_sky_id=excluded.last_sky_id, last_seen=excluded.last_seen`,
-      )
-      .run(
-        rec.id,
-        merged.name ?? null,
-        rec.deviceClass,
-        JSON.stringify(rec.sensors),
-        merged.fidelityMode ?? null,
-        merged.fidelityTier ?? null,
-        merged.lastSkyId ?? null,
-        now,
-      );
+    
+    this.storage.upsertDevice({
+      id: rec.id,
+      name: rec.name,
+      deviceClass: rec.deviceClass,
+      sensorsJson: JSON.stringify(rec.sensors),
+      fidelityMode: rec.fidelityMode,
+      fidelityTier: rec.fidelityTier,
+      lastSkyId: rec.lastSkyId,
+      lastSeen: now,
+    });
+
     return this.get(rec.id)!;
   }
 
   get(id: string): DeviceRecord | null {
-    const row = this.db.prepare("SELECT * FROM devices WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+    const row = this.storage.getDevice(id);
     if (!row) return null;
     return {
       id: String(row.id),
@@ -75,7 +49,7 @@ export class DeviceStore {
   }
 
   list(): DeviceRecord[] {
-    const rows = this.db.prepare("SELECT * FROM devices ORDER BY last_seen DESC").all() as Record<string, unknown>[];
+    const rows = this.storage.listDevices();
     return rows.map((row) => ({
       id: String(row.id),
       name: row.name ? String(row.name) : undefined,

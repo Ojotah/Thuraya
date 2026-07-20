@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // FOUNDATION SUITE (renamed from verify-p4.ts). "Phase" numbers below use the SUPERSEDED
 // pre-2026-07 P0–P16 numbering; under THURAYA-PLAN.md's 7-phase plan these are foundation
 // checks that must stay green. The new plan's per-phase harnesses live in verify-p1..p7.ts.
@@ -181,7 +182,7 @@ async function main() {
   const dbPath = resolve(tmpDir, "p4.db");
   // withMcp:true (default topology) — the mock model's default turn calls the Python MCP
   // system_info tool alongside the Node echo tool, so both must actually be registered.
-  const runtime = await buildRuntime(config, { log: () => {}, withMcp: true, dbPath });
+  const runtime = await buildRuntime(config, { log: () => {}, withMcp: true, storage: new NodeSqliteStorage() });
 
   const hub = new ConnectionHub();
   const wss = startWsServer(runtime.deps, wsPort, "127.0.0.1", {

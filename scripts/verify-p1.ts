@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // Phase 1 acceptance harness — "The star contract & foundation reconciliation"
 // (THURAYA-PLAN.md §5 Phase 1 Done-when). Exits non-zero on any failure. Everything runs
 // against the LIVE spine (buildRuntime → orchestrator → registry → security engine → star
@@ -146,7 +147,7 @@ async function main() {
   const dbPath = join(mkdtempSync(join(tmpdir(), "thuraya-p1-")), "p1.db");
   const cfg = loadConfig(cfgPath("thuraya.config.json"));
   const logLines: string[] = [];
-  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: false, dbPath });
+  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: false, storage: new NodeSqliteStorage() });
   const { starEngine, skyEngine } = runtime;
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -359,7 +360,7 @@ async function main() {
     const gemCfg = loadConfig(cfgPath(gemCfgName));
     console.log(`  config: ${gemCfgName} -> model ${gemCfg.model.chat} (config-only selection)`);
     const gemDb = join(mkdtempSync(join(tmpdir(), "thuraya-p1g-")), "g.db");
-    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: false, dbPath: gemDb });
+    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: false, storage: new NodeSqliteStorage() });
     const sky = gem.skyEngine.createSky({ id: "sky-GEM" });
     const turns: Array<{ text: string; want: StarEvent["action"] }> = [
       { text: "Open a plan star titled 'Dubai trip' with steps: flights, hotel, itinerary.", want: "open" },

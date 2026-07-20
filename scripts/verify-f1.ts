@@ -21,6 +21,7 @@ import { buildRuntime } from "../daemon/src/daemon.ts";
 import { reportCapabilities } from "../daemon/src/model/providers.ts";
 import { classifyTask, routeTask } from "../daemon/src/model/router.ts";
 import { SkyEngine } from "../daemon/src/session/engine.ts";
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 import { classifyInput } from "../daemon/src/pipeline/cheapen.ts";
 import { readFileTool, writeFileTool, listFilesTool, searchFilesTool, openFileTool } from "../daemon/src/tools/files.ts";
 
@@ -173,7 +174,7 @@ async function main() {
   const runtime = await buildRuntime(loadConfig(cfgA), {
     log: (m) => { if (m.startsWith("[mcp]")) console.log(" ", m); },
     withMcp: true,
-    dbPath: resolve(tmpDir, "test.db"),
+    storage: new NodeSqliteStorage()
   });
 
   // ─── P1-2: MIME detection on mislabeled file ───────────────────────────────
@@ -300,22 +301,24 @@ async function main() {
   // ─── P1-6: sky session persists + resumes ─────────────────────────────────
   h("P1-6 — sky persists and resumes context (§13.5)");
   {
-    const dbPath = resolve(tmpDir, "sky-test.db");
+    const storage1 = new NodeSqliteStorage();
+    storage1.init();
 
-    const eng1 = new SkyEngine(dbPath);
+    const eng1 = new SkyEngine(storage1);
     const sky = eng1.createSky({ model: "alpha/alpha-chat" });
     eng1.appendMessage(sky.id, "user", "Remember: the answer is 42.");
     eng1.appendMessage(sky.id, "assistant", "Noted. The answer is 42.");
     eng1.appendMessage(sky.id, "user", "What was my previous message?");
-    eng1.close();
+    
     console.log(`  Created sky ${sky.id}, appended 3 messages, closed engine.`);
 
     // Fresh instance — proves it's in the DB, not in memory.
-    const eng2 = new SkyEngine(dbPath);
+    const storage2 = new NodeSqliteStorage();
+    storage2.init();
+    const eng2 = new SkyEngine(storage2);
     const resumed = eng2.resumeSky(sky.id);
     const ctx     = eng2.getContext(sky.id);
     const skies   = eng2.listSkies();
-    eng2.close();
 
     console.log(`  Resumed sky: ${resumed?.id ?? "null"} (${resumed?.state})`);
     const lastMsg = ctx[ctx.length - 1];

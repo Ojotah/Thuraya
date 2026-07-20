@@ -21,8 +21,10 @@ import { fileURLToPath } from "node:url";
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 import type { DatabaseSync } from "node:sqlite";
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
+import type { IStorageEngine } from "../daemon/src/storage/types.ts";
 import { loadConfig } from "../daemon/src/config.ts";
-import { openDb } from "../daemon/src/session/store.ts";
+
 import { AuditLog } from "../daemon/src/permission/audit.ts";
 import { SnapshotManager } from "../daemon/src/permission/snapshot.ts";
 import { SensorGate, SimulatedSensorSource } from "../daemon/src/permission/sensors.ts";
@@ -72,7 +74,7 @@ function rmTmp() {
 
 let dbCounter = 0;
 interface EngineBundle {
-  db: DatabaseSync;
+  db: IStorageEngine;
   dbPath: string;
   audit: AuditLog;
   snapshots: SnapshotManager;
@@ -87,7 +89,8 @@ function freshEngine(opts: { confirmer: Confirmer; passphrase?: string; costCfg?
   return openEngine(dbPath, opts);
 }
 function openEngine(dbPath: string, opts: { confirmer: Confirmer; passphrase?: string; costCfg?: Partial<CostConfig>; config?: ThurayaConfig }): EngineBundle {
-  const db = openDb(dbPath);
+  const db = new NodeSqliteStorage();
+  db.init();
   const config = opts.config ?? loadConfig(cfgMain);
   const audit = new AuditLog(db);
   const snapshots = new SnapshotManager(db, resolve(tmpDir, `snap-${dbPath.replace(/\W/g, "_")}`));
@@ -167,12 +170,12 @@ async function main() {
     let updateBlocked = false;
     let deleteBlocked = false;
     try {
-      db.exec("UPDATE tool_calls SET tool = 'tampered'");
+      (db as any).db.exec("UPDATE tool_calls SET tool = 'tampered'");
     } catch {
       updateBlocked = true;
     }
     try {
-      db.exec("DELETE FROM tool_calls");
+      (db as any).db.exec("DELETE FROM tool_calls");
     } catch {
       deleteBlocked = true;
     }

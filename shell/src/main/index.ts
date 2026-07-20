@@ -1,10 +1,29 @@
-import { app, BrowserWindow, shell, powerMonitor } from "electron";
+import { app, BrowserWindow, shell, powerMonitor, ipcMain } from "electron";
 import * as path from "path";
 import * as fs from "fs";
 import log from "electron-log/main";
+import { ElectronMainDaemonTransport } from "./ipcTransport.js";
 
 log.initialize();
 log.info("Thuraya Electron main process initializing...");
+
+// Load .env.local manually for dev
+const envPath = path.join(__dirname, "../../../.env.local");
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, "utf-8");
+  for (const line of envContent.split("\n")) {
+    const cleanLine = line.replace(/^export\s+/, "");
+    const match = cleanLine.match(/^([^=]+)=(.*)$/);
+    if (match) {
+      const key = match[1].trim();
+      let val = match[2].trim().replace(/^['"]|['"]$/g, '');
+      if (key === "THURAYA_CONFIG" && !val.startsWith("/")) {
+        val = path.resolve(__dirname, "../../../", val);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    }
+  }
+}
 
 const tStart = performance.now();
 
@@ -67,6 +86,7 @@ function saveWindowState(win: BrowserWindow) {
 }
 
 let mainWindow: BrowserWindow | null = null;
+let daemonRuntime: any = null;
 
 function createWindow() {
   const state = getSavedWindowState();
@@ -84,7 +104,6 @@ function createWindow() {
       sandbox: true,
       preload: path.join(__dirname, "../preload/index.js"),
     },
-    // proper application icon will be defined here natively later
   });
 
   if (state.isMaximized) mainWindow.maximize();
@@ -134,6 +153,14 @@ function createWindow() {
     log.info(`Main window loaded successfully in ${(tLoad - tStart).toFixed(2)}ms`);
   });
 
+  mainWindow.webContents.on("console-message", (event, level, message) => {
+    // log.info(`[CONSOLE] level=${level}: ${message}`);
+  });
+
+  mainWindow.on("ready-to-show", () => {
+    mainWindow?.show();
+  });
+
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
@@ -141,17 +168,72 @@ function createWindow() {
   if (isDev) {
     mainWindow.loadURL("http://localhost:3000");
   } else {
-    // In production we will load the static Next.js export or similar
-    // We point to app:// or file:// protocol depending on the finalized structure
-    // For M1, we assume an html file in the packaged app
     mainWindow.loadFile(path.join(__dirname, "../../../client/out/index.html")).catch((err) => {
       log.warn("M1: Production loading placeholder. Client needs static export.", err);
     });
   }
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   log.info(`Electron app ready in ${(performance.now() - tStart).toFixed(2)}ms`);
+
+  // Boot the Daemon Process internally
+  try {
+    log.info("Booting embedded Daemon Runtime...");
+    
+    // Connect IPC logic abstractly to the daemon transport
+    let messageCallback: ((msg: string) => void) | null = null;
+    let connectCallback: (() => void) | null = null;
+    let disconnectCallback: (() => void) | null = null;
+    
+    const transport = new ElectronMainDaemonTransport({
+      onMessage: (cb) => { messageCallback = cb; },
+      onConnect: (cb) => { connectCallback = cb; },
+      onDisconnect: (cb) => { disconnectCallback = cb; },
+      send: (message) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send("transport:message", message);
+        }
+      }
+    });
+    
+    const { createDaemonRuntime } = await import("@thuraya/daemon/runtime" as any);
+    const { BetterSqliteStorage } = await import("@thuraya/daemon/storage/better-sqlite" as any);
+    
+    const storage = new BetterSqliteStorage();
+    storage.init();
+    
+    daemonRuntime = await createDaemonRuntime({
+      transport,
+      storage,
+      log: (m: string) => log.info(`[daemon] ${m}`),
+    });
+    
+    await daemonRuntime.start();
+    log.info("Embedded Daemon Runtime started.");
+    
+    // Wire renderer IPC routes directly to the in-memory transport callbacks
+    ipcMain.on("transport:connect", (event, url: string) => {
+      log.info(`Renderer requested connection -> resolving strictly to local embedded daemon.`);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("transport:status", "open");
+      }
+      connectCallback?.();
+    });
+
+    ipcMain.on("transport:message", (event, messageStr: string) => {
+      messageCallback?.(messageStr);
+    });
+
+    ipcMain.on("transport:disconnect", () => {
+      log.info("Renderer requested disconnect");
+      disconnectCallback?.();
+    });
+    
+  } catch (err) {
+    log.error("Failed to boot Daemon Runtime", err);
+  }
+
   createWindow();
 
   app.on("activate", () => {
@@ -168,6 +250,23 @@ app.whenReady().then(() => {
   powerMonitor.on("resume", () => {
     log.info("System resuming");
   });
+});
+
+app.on("before-quit", async (event) => {
+  if (daemonRuntime) {
+    event.preventDefault(); // Pause quit process to flush data
+    log.info("App quitting, stopping daemon runtime...");
+    try {
+      await daemonRuntime.stop();
+      await daemonRuntime.dispose();
+      log.info("Daemon cleanly disposed. Exiting.");
+    } catch (err) {
+      log.error("Error disposing daemon during shutdown:", err);
+    } finally {
+      daemonRuntime = null;
+      app.quit(); // Resume quit process
+    }
+  }
 });
 
 app.on("second-instance", (event, commandLine, workingDirectory) => {

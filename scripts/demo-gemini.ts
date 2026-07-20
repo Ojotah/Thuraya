@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // Real-model smoke test: run the ACTUAL daemon spine (buildRuntime -> WS -> client ask)
 // against a live model from config/real.gemini.json — no mock providers.
 //   Usage:  source .env.local && node --import tsx scripts/demo-gemini.ts ["your prompt"]
@@ -14,7 +15,7 @@ async function main() {
   console.log("=== Thuraya — REAL model test (config/real.gemini.json) ===\n");
   process.env.THURAYA_CONFIG = resolve(configDir, "real.gemini.json");
 
-  const runtime = await buildRuntime(undefined, { log: (m) => console.log(m) });
+  const runtime = await buildRuntime(undefined, { log: (m) => console.log(m), storage: new NodeSqliteStorage() });
   console.log(`[daemon] model = ${runtime.adapter.modelId}`);
   console.log(`[daemon] caps  = ${JSON.stringify(runtime.adapter.capabilities)}`);
   console.log(`[daemon] tools = ${runtime.registry.list().map((t) => `${t.name}[${t.tier}]`).join(", ")}\n`);

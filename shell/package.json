@@ -6,15 +6,19 @@
   "private": true,
   "main": "dist/main/index.js",
   "scripts": {
-    "dev": "electron . --no-sandbox",
+    "dev": "NODE_OPTIONS='--import tsx' electron . --no-sandbox",
     "build": "node ../node_modules/typescript/bin/tsc",
     "package": "electron-builder --dir",
     "make": "electron-builder"
   },
   "dependencies": {
-    "electron-log": "^5.4.4"
+    "@thuraya/daemon": "^0.0.0",
+    "@thuraya/shared": "^0.0.0",
+    "electron-log": "^5.4.4",
+    "ws": "^8.21.1"
   },
   "devDependencies": {
+    "@types/ws": "^8.18.1",
     "electron": "34.0.0",
     "electron-builder": "^25.1.8",
     "typescript": "^5.7.2"

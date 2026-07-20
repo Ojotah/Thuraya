@@ -5,7 +5,7 @@
 //
 // Real sensors are P7/P8. Here the enforcement layer + persisted state are built now; the
 // verify harness drives it with a SimulatedSensorSource to prove muted → no emission.
-import type { DatabaseSync } from "node:sqlite";
+import type { IStorageEngine } from "../storage/types.ts";
 import type { ThurayaConfig } from "@thuraya/shared";
 
 export type Sensor = "camera" | "mic";
@@ -21,7 +21,7 @@ export class SensorGate {
   private captures: CaptureRecord[] = [];
 
   constructor(
-    private db: DatabaseSync,
+    private storage: IStorageEngine,
     private config: ThurayaConfig,
     private onAnnounce: (rec: CaptureRecord) => void = () => {},
   ) {}
@@ -35,10 +35,7 @@ export class SensorGate {
   /** Effective mute = persisted runtime mute OR config-disabled. Fails safe toward muted. */
   isMuted(sensor: Sensor): boolean {
     if (this.configDisabled(sensor)) return true;
-    const row = this.db.prepare("SELECT muted FROM sensor_state WHERE sensor = ?").get(sensor) as
-      | { muted: number }
-      | undefined;
-    return row ? row.muted === 1 : false;
+    return this.storage.getSensorMuted(sensor);
   }
 
   /** Hard-mute a sensor. Persisted immediately so it survives a restart. */
@@ -52,12 +49,7 @@ export class SensorGate {
   }
 
   private setMuted(sensor: Sensor, muted: boolean): void {
-    this.db
-      .prepare(
-        `INSERT INTO sensor_state (sensor, muted, updated_at) VALUES (?, ?, ?)
-         ON CONFLICT(sensor) DO UPDATE SET muted = excluded.muted, updated_at = excluded.updated_at`,
-      )
-      .run(sensor, muted ? 1 : 0, new Date().toISOString());
+    this.storage.setSensorMuted(sensor, muted, new Date().toISOString());
   }
 
   /**

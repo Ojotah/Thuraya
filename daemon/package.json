@@ -3,14 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Orchestrator daemon: model adapter, tool registry, MCP host, minimal WS transport.",
-  "exports": { ".": "./src/daemon.ts" },
+  "scripts": {
+    "build": "tsc"
+  },
+  "exports": {
+    ".": "./src/daemon.ts",
+    "./runtime": "./src/runtime.ts",
+    "./storage/better-sqlite": "./src/storage/better-sqlite.ts",
+    "./storage/node-sqlite": "./src/storage/node-sqlite.ts"
+  },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.0",
     "@ai-sdk/openai-compatible": "^1.0.0",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@thuraya/shared": "*",
     "ai": "^5.0.0",
+    "better-sqlite3": "^12.11.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {

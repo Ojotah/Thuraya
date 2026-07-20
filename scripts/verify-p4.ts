@@ -34,6 +34,7 @@ import { ResearchManager } from "../daemon/src/research/manager.ts";
 import { ConnectionHub } from "../daemon/src/transport/connections.ts";
 import { DeviceStore } from "../daemon/src/session/devices.ts";
 import type { Tier } from "../daemon/src/tools/registry.ts";
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -68,7 +69,7 @@ async function main() {
 
   const cfg = loadConfig(cfgPath("thuraya.config.json"));
   const clearing = scriptedConfirmer({ confirmed: true, confidence: 1, passphrase: PASS });
-  const runtime = await buildRuntime(cfg, { log: () => {}, withMcp: true, dbPath, confirmer: clearing });
+  const runtime = await buildRuntime(cfg, { log: () => {}, withMcp: true, confirmer: clearing, storage: new NodeSqliteStorage() });
   const { engine, registry, skyEngine, memoryStore, pimStore } = runtime;
 
   const guard = async (name: string, args: unknown, opts?: { skyId?: string | null }) =>
@@ -125,7 +126,7 @@ async function main() {
     const hub = new ConnectionHub();
     const wss = startWsServer(runtime.deps, port, "127.0.0.1", {
       hub, skyEngine: runtime.skyEngine, starEngine: runtime.starEngine,
-      deviceStore: new DeviceStore(runtime.db), requireAuth: true, authToken: "tok", log: () => {},
+      deviceStore: new DeviceStore(new NodeSqliteStorage()), requireAuth: true, authToken: "tok", log: () => {},
     });
     await sleep(150);
     const getFile = (path: string, headers: http.OutgoingHttpHeaders = {}) =>
@@ -201,7 +202,7 @@ async function main() {
     const apps = (await guard("list_apps", {})).content as { ok?: boolean; apps?: unknown[] };
     console.log(`  list_apps: ok=${apps.ok} count=${apps.apps?.length ?? 0}`);
     // A SYSTEM action must be BLOCKED without the secondary passphrase, and CLEARED with it.
-    const denyEngine = (await buildRuntime(cfg, { log: () => {}, withMcp: false, dbPath: join(workRoot, "deny.db"), confirmer: denyByDefaultConfirmer })).engine;
+    const denyEngine = (await buildRuntime(cfg, { log: () => {}, withMcp: false, confirmer: denyByDefaultConfirmer, storage: new NodeSqliteStorage() })).engine;
     const blocked = await denyEngine.guardExecute(registry.get("service_control")!, call("service_control", { unit: "nonexistent.service", action: "restart" }), { modality: "text", skyId: null, untrusted: false });
     const cleared = await guard("power_status", {}); // read passes freely
     const systemGated = !!blocked.error; // denied without confirm+passphrase
@@ -304,7 +305,7 @@ async function main() {
     let pass = true, quota = false;
     try {
       const gemCfg = loadConfig(cfgPath("real.gemini.json"));
-      const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: true, dbPath: join(workRoot, "p4g.db"), confirmer: clearing });
+      const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: true, confirmer: clearing, storage: new NodeSqliteStorage() });
       const sky = gem.skyEngine.createSky({ id: "sky-P4-G" });
       const frames: string[] = [];
       await sleep(4000);

@@ -4,7 +4,6 @@
 // Phase 2: adds the permission/security engine, audit log, snapshot+undo, sensor-privacy gate,
 // and cost governor (§8, §9, §13.7). Every tool call now routes through the engine.
 import { dirname, join, resolve as pathResolve } from "node:path";
-import type { DatabaseSync } from "node:sqlite";
 import type { ThurayaConfig } from "@thuraya/shared";
 import { loadConfig, SIDECAR_DIR } from "./config.ts";
 import { buildAdapter, buildAdapterForModel } from "./model/providers.ts";
@@ -50,13 +49,13 @@ import { SttEngine, TtsEngine } from "./voice/engines.ts";
 import { startWsServer } from "./transport/ws.ts";
 import { SkyEngine } from "./session/engine.ts";
 import { DeviceStore } from "./session/devices.ts";
-import { openDb, DEFAULT_DB_PATH } from "./session/store.ts";
 import { AuditLog } from "./permission/audit.ts";
 import { SnapshotManager } from "./permission/snapshot.ts";
 import { SensorGate } from "./permission/sensors.ts";
 import { CostGovernor } from "./permission/cost.ts";
 import { SecurityEngine } from "./permission/engine.ts";
 import { denyByDefaultConfirmer, type Confirmer } from "./permission/confirm.ts";
+import type { IStorageEngine } from "./storage/types.ts";
 
 export { startWsServer } from "./transport/ws.ts";
 
@@ -70,22 +69,16 @@ export interface Runtime {
   deviceStore: DeviceStore;
   engine: SecurityEngine;
   scheduler: Scheduler;
-  /** Phase 3: background-job manager (run_job/job_status/job_output/job_cancel). */
   jobs: BackgroundJobManager;
   rulesStore: RulesStore;
   memoryStore: MemoryStore;
-  /** Phase 4: user-authored skills store (prompt-context skills, never executed). */
   skillsStore: SkillsStore;
-  /** Phase 4: notes/todos/calendar store behind the PIM stars + ambient widgets. */
   pimStore: PimStore;
-  /** Phase 4: background research tasks (search → read → synthesize on the user's model). */
   research: ResearchManager;
-  /** Phase 2: the model's clarifying-question channel. Fail-closed until a transport attaches. */
   elicit: ElicitBroker;
-  /** Phase 2: config-driven voice engines (disabled | browser | endpoint:<providerId>). */
   stt: SttEngine;
   tts: TtsEngine;
-  db: DatabaseSync;
+  storage: IStorageEngine;
   deps: OrchestratorDeps;
   close(): Promise<void>;
 }
@@ -93,15 +86,13 @@ export interface Runtime {
 export interface BuildRuntimeOpts {
   log?: (m: string) => void;
   withMcp?: boolean;
-  dbPath?: string;
-  /** Where the scheduler persists its jobs (§3.6). Defaults to the shared data dir. */
+  storage: IStorageEngine;
   jobsPath?: string;
-  /** Injectable confirmation strategy (§4.3). Defaults to DENY BY DEFAULT (fail closed). */
   confirmer?: Confirmer;
 }
 
-/** Build the full daemon runtime: adapter + registry + security engine + orchestrator deps. */
-export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpts = {}): Promise<Runtime> {
+export async function buildRuntime(config?: ThurayaConfig, opts?: BuildRuntimeOpts): Promise<Runtime> {
+  if (!opts?.storage) throw new Error("storage engine is required in buildRuntime options");
   const cfg = config ?? loadConfig();
   const { injectDynamicModels } = await import("./model/providers.ts");
   injectDynamicModels(cfg);
@@ -213,16 +204,15 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
     log(`[mcp] hwfit: ${hwNames.join(", ")}`);
   }
 
-  // One shared SQLite connection for the session engine + all security subsystems (§18.4).
-  const dbPath = opts.dbPath ?? DEFAULT_DB_PATH;
-  const db = openDb(dbPath);
-  const skyEngine = new SkyEngine({ db });
-  const deviceStore = new DeviceStore(db);
+  // One shared storage engine for the session engine + all security subsystems (§18.4).
+  const storage = opts.storage;
+  const skyEngine = new SkyEngine(storage);
+  const deviceStore = new DeviceStore(storage);
 
   // Phase 1: the star-lifecycle engine + the star tools — the model, not the user, lights the
   // stars. The tools are ordinary registry entries (validated, guarded, audited); the engine
   // turns their intent into validated StarEvents scoped to the turn's sky.
-  const starEngine = new StarEngine({ db });
+  const starEngine = new StarEngine(storage);
   for (const tool of createStarTools(starEngine)) registry.register(tool);
 
   // Phase 2: elicitation (ask-one-question-first) + config-driven voice engines. The broker
@@ -233,10 +223,11 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
   const stt = new SttEngine(cfg, log);
   const tts = new TtsEngine(cfg, log);
 
-  const audit = new AuditLog(db);
-  const snapshots = new SnapshotManager(db, join(dirname(pathResolve(dbPath)), "snapshots"));
-  const sensors = new SensorGate(db, cfg);
-  const cost = new CostGovernor(db, cfg.cost, log);
+  const audit = new AuditLog(storage);
+  const { homedir } = await import("node:os");
+  const snapshots = new SnapshotManager(storage, join(homedir(), ".local/share/thuraya/snapshots"));
+  const sensors = new SensorGate(storage, cfg);
+  const cost = new CostGovernor(storage, cfg.cost, log);
 
   const perms = cfg.permissions as {
     systemPassphraseEnv?: string;
@@ -372,14 +363,14 @@ export async function buildRuntime(config?: ThurayaConfig, opts: BuildRuntimeOpt
     elicit,
     stt,
     tts,
-    db,
+    storage,
     deps,
     close: async () => {
       scheduler.stop();
       jobs.dispose();
       await mcpHost.close();
       try {
-        db.close();
+        storage.close();
       } catch {
         /* already closed */
       }

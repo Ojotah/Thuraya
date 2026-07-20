@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // Phase 2 acceptance harness — "Voice + chat-first entry, and the living sky"
 // (THURAYA-PLAN.md §5 Phase 2 Done-when). Exits non-zero on any failure. Everything runs
 // against the LIVE spine (buildRuntime → orchestrator → registry → elicit broker → star
@@ -116,7 +117,7 @@ async function main() {
   const dbPath = join(mkdtempSync(join(tmpdir(), "thuraya-p2-")), "p2.db");
   const cfg = loadConfig(cfgPath("thuraya.config.json"));
   const logLines: string[] = [];
-  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: false, dbPath });
+  const runtime = await buildRuntime(cfg, { log: (m) => logLines.push(m), withMcp: false, storage: new NodeSqliteStorage() });
   const { skyEngine, starEngine } = runtime;
   {
     const battery: Array<{ text: string; want: string; label: string }> = [
@@ -276,7 +277,7 @@ async function main() {
       providers: { ...(cfg as { providers?: Record<string, unknown> }).providers, fakevoice: { kind: "openai-compatible", baseURL: "http://127.0.0.1:8807/v1" } },
     } as ThurayaConfig;
     const vdb = join(dirname(dbPath), "p2-voice.db");
-    const vrt = await buildRuntime(voiceCfg, { log: (m) => logLines.push(m), withMcp: false, dbPath: vdb });
+    const vrt = await buildRuntime(voiceCfg, { log: (m) => logLines.push(m), withMcp: false, storage: new NodeSqliteStorage() });
     const hub = new ConnectionHub();
     vrt.elicit.attachHub(hub, { timeoutMs: 15_000 });
     const wss = startWsServer(vrt.deps, 8792, "127.0.0.1", {
@@ -440,7 +441,7 @@ async function main() {
     const gemCfg = loadConfig(cfgPath(gemCfgName));
     console.log(`  config: ${gemCfgName} -> model ${gemCfg.model.chat} (config-only selection)`);
     const gemDb = join(mkdtempSync(join(tmpdir(), "thuraya-p2g-")), "g.db");
-    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: false, dbPath: gemDb });
+    const gem = await buildRuntime(gemCfg, { log: () => {}, withMcp: false, storage: new NodeSqliteStorage() });
     const gemAsked: string[] = [];
     gem.elicit.setAsker(async (req) => {
       gemAsked.push(`${req.question} [${req.options.join(" | ")}]`);

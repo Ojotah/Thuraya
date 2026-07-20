@@ -1,3 +1,4 @@
+import { NodeSqliteStorage } from "../daemon/src/storage/node-sqlite.ts";
 // FOUNDATION SUITE (renamed from verify-p3.ts). "Phase" numbers below use the SUPERSEDED
 // pre-2026-07 P0–P16 numbering; under THURAYA-PLAN.md's 7-phase plan these are foundation
 // checks that must stay green. The new plan's per-phase harnesses live in verify-p1..p7.ts.
@@ -19,7 +20,6 @@ import { writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
 import type { DatabaseSync } from "node:sqlite";
 import { loadConfig } from "../daemon/src/config.ts";
-import { openDb } from "../daemon/src/session/store.ts";
 import { AuditLog } from "../daemon/src/permission/audit.ts";
 import { SnapshotManager } from "../daemon/src/permission/snapshot.ts";
 import { SensorGate } from "../daemon/src/permission/sensors.ts";
@@ -67,17 +67,18 @@ let dbCounter = 0;
 function freshEngine(opts: { confirmer: Confirmer; passphrase?: string; costCfg?: Partial<CostConfig> } = { confirmer: denyByDefaultConfirmer }) {
   const id = ++dbCounter;
   const dbPath = resolve(tmpDir, `p3-${id}.db`);
-  const db = openDb(dbPath);
+  const storage = new NodeSqliteStorage();
+  storage.init();
   const config = loadConfig(cfgMain);
-  const audit = new AuditLog(db);
-  const snapshots = new SnapshotManager(db, resolve(tmpDir, `snap-p3-${id}`));
-  const sensors = new SensorGate(db, config);
-  const cost = new CostGovernor(db, { ...(config.cost as CostConfig), ...(opts.costCfg ?? {}) }, () => {});
+  const audit = new AuditLog(storage);
+  const snapshots = new SnapshotManager(storage, resolve(tmpDir, `snap-p3-${id}`));
+  const sensors = new SensorGate(storage, config);
+  const cost = new CostGovernor(storage, { ...(config.cost as CostConfig), ...(opts.costCfg ?? {}) }, () => {});
   const engine = new SecurityEngine({
     audit, snapshots, sensors, cost, confirmer: opts.confirmer,
     systemPassphrase: opts.passphrase, confidenceThreshold: 0.85,
   });
-  return { db, dbPath, audit, engine };
+  return { storage, dbPath, audit, engine };
 }
 
 const call = (name: string, args: unknown, id = `c-${name}`) => ({ id, name, args });

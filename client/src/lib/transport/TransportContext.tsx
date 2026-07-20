@@ -2,11 +2,17 @@
 import { createContext, useContext, useEffect, useMemo, ReactNode, useState } from "react";
 import { ITransportService } from "./types";
 import { WebSocketTransport } from "./WebSocketTransport";
+import { ElectronIPCTransport } from "./ElectronIPCTransport";
 
 const TransportContext = createContext<ITransportService | null>(null);
 
 export function TransportProvider({ children }: { children: ReactNode }) {
-  const transport = useMemo(() => new WebSocketTransport(), []);
+  const transport = useMemo(() => {
+    if (typeof window !== "undefined" && (window as any).ThurayaShell?.isElectron) {
+      return new ElectronIPCTransport();
+    }
+    return new WebSocketTransport();
+  }, []);
 
   // Cleanup on unmount
   useEffect(() => {

@@ -4,7 +4,7 @@
 // never quietly burn the model budget, so — exactly like a destructive action needs a confirm —
 // an over-threshold call needs explicit approval (via the same Confirmer, §4.3).
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { IStorageEngine } from "../storage/types.ts";
 import type { ChatMessage, ModelCapabilities } from "../model/types.ts";
 import type { Confirmer } from "./confirm.ts";
 import type { Modality } from "../orchestrator.ts";
@@ -36,7 +36,7 @@ export class CostGovernor {
   private cfg: CostConfig;
 
   constructor(
-    private db: DatabaseSync,
+    private storage: IStorageEngine,
     cfg: Partial<CostConfig> | undefined,
     private log: (m: string) => void = () => {},
   ) {
@@ -64,16 +64,12 @@ export class CostGovernor {
   }
 
   spentForSky(skyId: string): number {
-    const row = this.db.prepare("SELECT COALESCE(SUM(cost),0) AS c FROM cost_ledger WHERE session_id = ?").get(skyId) as {
-      c: number;
-    };
-    return row.c;
+    return this.storage.getCostForSession(skyId);
   }
 
   spentToday(): number {
     const day = localDay();
-    const row = this.db.prepare("SELECT COALESCE(SUM(cost),0) AS c FROM cost_ledger WHERE day = ?").get(day) as { c: number };
-    return row.c;
+    return this.storage.getCostForDay(day);
   }
 
   /**
@@ -131,9 +127,15 @@ export class CostGovernor {
 
   /** Record actual (or estimated) spend against the ledger. */
   record(skyId: string | null, tokens: number, cost: number, model = "unknown"): void {
-    this.db
-      .prepare("INSERT INTO cost_ledger (id, session_id, day, tokens, cost, model, ts) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .run(`cl-${randomUUID()}`, skyId ?? null, localDay(), tokens, cost, model, new Date().toISOString());
+    this.storage.recordCost(
+      `cl-${randomUUID()}`,
+      skyId ?? null,
+      localDay(),
+      tokens,
+      cost,
+      model,
+      new Date().toISOString()
+    );
   }
 }
 
