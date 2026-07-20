@@ -83,7 +83,7 @@ export const STAR_KINDS: Record<StarKind, StarKindInfo> = {
     kind: "web",
     designation: { latin: "Gienah", arabic: "جناح الغراب" }, // "the wing" — flight across the web
     label: { en: "Web", ar: "الويب" },
-    description: "Web search results, an opened page, or reader-mode content.",
+    description: "Web search results, a full-page browser view, or reader-mode content. Use for user-facing web browsing and search.",
     aliases: ["browser"],
   },
   memory: {

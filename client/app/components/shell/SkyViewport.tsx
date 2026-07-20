@@ -12,44 +12,12 @@ import { useI18n } from "../../../src/i18n/index.tsx";
 import { formatPercent } from "../../../src/lib/numerals.ts";
 import { Icon } from "../ui/icons.tsx";
 
-export interface SkyView {
-  x: number;
-  y: number;
-  scale: number;
-}
+import { WorkspaceEngine } from "../../../src/lib/workspace/engine";
+import type { ViewportState as SkyView, WorldBounds } from "../../../src/lib/workspace/types";
 
-export const SKY_MIN_SCALE = 0.35;
-export const SKY_MAX_SCALE = 2.5;
-const WHEEL_ZOOM_SPEED = 0.0016;
-const KEEP_VISIBLE_PX = 80; // some of the sky's world must always stay on screen
 const RESET_MS = 340;
-
 const HOME: SkyView = { x: 0, y: 0, scale: 1 };
-
-export interface WorldBounds {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-}
-
-/** The sky's FIXED world area: the home frame expanded to what min-zoom can see (centered).
-    Stars live and drag inside this rect regardless of the current zoom/pan. */
-export function skyWorldBounds(frame: { w: number; h: number }): WorldBounds {
-  const mx = (frame.w * (1 / SKY_MIN_SCALE - 1)) / 2;
-  const my = (frame.h * (1 / SKY_MIN_SCALE - 1)) / 2;
-  return { minX: -mx, minY: -my, maxX: frame.w + mx, maxY: frame.h + my };
-}
-
-function clampView(v: SkyView, frame: { w: number; h: number }): SkyView {
-  const scale = Math.min(SKY_MAX_SCALE, Math.max(SKY_MIN_SCALE, v.scale));
-  // The world rect maps to [min*scale + pan, max*scale + pan] on screen — keep at least
-  // KEEP_VISIBLE_PX of it visible, but allow panning right up to the world's far edges.
-  const b = skyWorldBounds(frame);
-  const x = Math.min(frame.w - KEEP_VISIBLE_PX - b.minX * scale, Math.max(KEEP_VISIBLE_PX - b.maxX * scale, v.x));
-  const y = Math.min(frame.h - KEEP_VISIBLE_PX - b.minY * scale, Math.max(KEEP_VISIBLE_PX - b.maxY * scale, v.y));
-  return { x, y, scale };
-}
+export type { WorldBounds };
 
 export interface SkyViewport {
   view: SkyView;
@@ -102,13 +70,7 @@ export function useSkyViewport(
   /** Zoom by `factor` keeping the frame-local point (px, py) fixed. Functional update so
       bursts of wheel events / rapid clicks compose instead of reading a stale view. */
   const zoomAt = useCallback((px: number, py: number, factor: number) => {
-    setViewState((v) => {
-      const scale = Math.min(SKY_MAX_SCALE, Math.max(SKY_MIN_SCALE, v.scale * factor));
-      if (scale === v.scale) return v;
-      const wx = (px - v.x) / v.scale;
-      const wy = (py - v.y) / v.scale;
-      return clampView({ x: px - wx * scale, y: py - wy * scale, scale }, frameSizeRef.current);
-    });
+    setViewState((v) => WorkspaceEngine.calculateZoomAt(v, px, py, factor, frameSizeRef.current));
   }, []);
 
   const zoomCenter = useCallback((factor: number) => {
@@ -133,7 +95,7 @@ export function useSkyViewport(
       if (!pinch && !overSky) return;
       e.preventDefault();
       const rect = el.getBoundingClientRect();
-      const factor = Math.exp(-e.deltaY * (pinch ? WHEEL_ZOOM_SPEED * 2 : WHEEL_ZOOM_SPEED));
+      const factor = Math.exp(-e.deltaY * (pinch ? 0.0016 * 2 : 0.0016));
       zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -173,7 +135,7 @@ export function useSkyViewport(
       } else {
         const dx = cur.x - prev.x;
         const dy = cur.y - prev.y;
-        setViewState((v) => clampView({ ...v, x: v.x + dx, y: v.y + dy }, frameSizeRef.current));
+        setViewState((v) => WorkspaceEngine.clampViewport({ ...v, x: v.x + dx, y: v.y + dy }, frameSizeRef.current));
       }
     };
     const onUp = (ev: PointerEvent) => {
@@ -227,8 +189,8 @@ export function useSkyViewport(
     zoomIn: () => zoomCenter(1.25),
     zoomOut: () => zoomCenter(1 / 1.25),
     reset: flyHome,
-    panBy: (dx: number, dy: number) => setViewState((v) => clampView({ ...v, x: v.x + dx, y: v.y + dy }, frameSizeRef.current)),
-    worldBounds: skyWorldBounds(frame),
+    panBy: (dx: number, dy: number) => setViewState((v) => WorkspaceEngine.clampViewport({ ...v, x: v.x + dx, y: v.y + dy }, frameSizeRef.current)),
+    worldBounds: WorkspaceEngine.calculateWorldBounds(frame),
     toScreen,
     worldRect: {
       x: -view.x / view.scale,

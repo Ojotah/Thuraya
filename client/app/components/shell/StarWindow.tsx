@@ -9,6 +9,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import type { StarName } from "../../../src/lib/starNames.ts";
 import type { WorldBounds } from "./SkyViewport.tsx";
 
+import { WorkspaceEngine } from "../../../src/lib/workspace/engine";
+import type { SnapLine, DragState, ResizeState } from "../../../src/lib/workspace/types";
+
 export type StarDepth = 1 | 2 | 3; // 1 = far, 2 = mid, 3 = near
 
 export interface StarGeometry {
@@ -18,15 +21,8 @@ export interface StarGeometry {
   h: number;
 }
 
-const DRAG_LIFT_SCALE = 1.04;
-const DRAG_TILT_DEG = 1.5;
 const DRAG_SETTLE_MS = 480;
-const DRAG_INERTIA = 6;
-const DRAG_GLIDE_CLAMP = 90;
-const SNAP_RADIUS = 48;
-const MIN_W = 200;
-const MIN_H = 180;
-const RESIZE_HANDLE_SIZE = 16;
+
 // A collapsed star ("dormant star") shrinks to a fixed point-of-light node. Its drag/snap math
 // must use THESE dims — not the star's stored full geometry.w/h — or the bounds clamp is wrong
 // (a 300px window's clamp applied to a 128px node stops it well short of the sky's edges,
@@ -63,13 +59,7 @@ const DEPTH_GLASS: Record<StarDepth, string> = {
   1: "var(--th-glass)",
 };
 
-export interface SnapLine {
-  /** A line's two endpoints in frame-local px, used for 48px snap detection (D20). */
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
+export type { SnapLine };
 
 export function StarWindow({
   id,
@@ -141,9 +131,9 @@ export function StarWindow({
   children?: ReactNode;
 }): React.ReactElement {
   const [resizing, setResizing] = useState(false);
-  const resizeRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
+  const resizeRef = useRef<ResizeState | null>(null);
   const [dragging, setDragging] = useState(false);
-  const dragRef = useRef<{ offX: number; offY: number; downX: number; downY: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number } | null>(null);
+  const dragRef = useRef<DragState | null>(null);
   const geoRef = useRef(geometry);
   geoRef.current = geometry;
   // Read live inside the window-level drag handlers (their effect deps don't track these props).
@@ -173,19 +163,13 @@ export function StarWindow({
       if (!movedRef.current && Math.hypot(ev.clientX - d.downX, ev.clientY - d.downY) > DRAG_CLICK_SLOP) {
         movedRef.current = true;
       }
-      const now = performance.now();
-      const dt = Math.max(1, now - d.lastT);
-      const vw = viewRef.current;
-      let nx = ev.clientX / vw.scale + vw.ox - d.offX;
-      let ny = ev.clientY / vw.scale + vw.oy - d.offY;
-      nx = clamp(nx, vw.b.minX + 4, vw.b.maxX - effW() - 4);
-      ny = clamp(ny, vw.b.minY + 4, dragMaxY(vw.b.maxY));
-      d.vx = ((nx - d.lastX) / dt) * 16;
-      d.vy = ((ny - d.lastY) / dt) * 16;
-      d.lastX = nx;
-      d.lastY = ny;
-      d.lastT = now;
-      onMove(id, { ...geoRef.current, x: nx, y: ny });
+      
+      const { newGeo, newDragState } = WorkspaceEngine.calculateDragUpdate(
+        ev, d, geoRef.current, effW(), effH(), dragMaxY(viewRef.current.b.maxY), viewRef.current, performance.now()
+      );
+      
+      dragRef.current = newDragState;
+      onMove(id, newGeo);
     };
 
     const onPointerUp = () => {
@@ -193,33 +177,10 @@ export function StarWindow({
       setDragging(false);
       onDragStateChange?.(id, false);
       if (d) {
-        let gx = clamp(d.vx * DRAG_INERTIA, -DRAG_GLIDE_CLAMP, DRAG_GLIDE_CLAMP);
-        let gy = clamp(d.vy * DRAG_INERTIA, -DRAG_GLIDE_CLAMP, DRAG_GLIDE_CLAMP);
-        if (Math.abs(gx) <= 4) gx = 0;
-        if (Math.abs(gy) <= 4) gy = 0;
-        const vw = viewRef.current;
-        const w = effW();
-        const h = effH();
-        const maxX = vw.b.maxX - w - 4;
-        const maxY = dragMaxY(vw.b.maxY);
-        let destX = clamp(d.lastX + gx, vw.b.minX + 4, maxX);
-        let destY = clamp(d.lastY + gy, vw.b.minY + 4, maxY);
-        // 48px snap-to-constellation (D20): if the destination center lands within SNAP_RADIUS
-        // of any known line, pull it onto the line's nearest point.
-        if (snapLines && snapLines.length) {
-          const cx = destX + w / 2;
-          const cy = destY + h / 2;
-          for (const line of snapLines) {
-            const nearest = nearestPointOnSegment(cx, cy, line);
-            const dist = Math.hypot(nearest.x - cx, nearest.y - cy);
-            if (dist <= SNAP_RADIUS) {
-              destX = clamp(nearest.x - w / 2, vw.b.minX + 4, maxX);
-              destY = clamp(nearest.y - h / 2, vw.b.minY + 4, maxY);
-              break;
-            }
-          }
-        }
-        onMove(id, { ...geoRef.current, x: destX, y: destY });
+        const destGeo = WorkspaceEngine.calculateDragRelease(
+          d, geoRef.current, effW(), effH(), dragMaxY(viewRef.current.b.maxY), viewRef.current, snapLines
+        );
+        onMove(id, destGeo);
       }
       dragRef.current = null;
       window.removeEventListener("pointermove", onPointerMove);
@@ -242,10 +203,8 @@ export function StarWindow({
     const onPointerMove = (ev: PointerEvent) => {
       const r = resizeRef.current;
       if (!r) return;
-      const vw = viewRef.current;
-      const newW = clamp(r.startW + (ev.clientX - r.startX) / vw.scale, MIN_W, vw.b.maxX - geoRef.current.x - 4);
-      const newH = clamp(r.startH + (ev.clientY - r.startY) / vw.scale, MIN_H, vw.b.maxY - geoRef.current.y - 4);
-      onMove(id, { ...geoRef.current, w: newW, h: newH });
+      const newGeo = WorkspaceEngine.calculateResize(ev, r, geoRef.current, viewRef.current);
+      onMove(id, newGeo);
     };
 
     const onPointerUp = () => {
@@ -370,8 +329,8 @@ export function StarWindow({
         position: "absolute",
         insetBlockEnd: 0,
         insetInlineEnd: 0,
-        inlineSize: RESIZE_HANDLE_SIZE,
-        blockSize: RESIZE_HANDLE_SIZE,
+        inlineSize: 16,
+        blockSize: 16,
         cursor: "nwse-resize",
         zIndex: 3,
         display: "flex",
@@ -564,18 +523,3 @@ function CollapsedStar({
   );
 }
 
-function clamp(v: number, min: number, max: number): number {
-  if (max < min) return min; // frame smaller than the star — pin to the start edge
-  return Math.max(min, Math.min(max, v));
-}
-
-function nearestPointOnSegment(px: number, py: number, seg: SnapLine): { x: number; y: number } {
-  const { x1, y1, x2, y2 } = seg;
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lenSq = dx * dx + dy * dy;
-  if (lenSq === 0) return { x: x1, y: y1 };
-  let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
-  t = Math.max(0, Math.min(1, t));
-  return { x: x1 + t * dx, y: y1 + t * dy };
-}

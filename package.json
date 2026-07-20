@@ -7,7 +7,8 @@
   "workspaces": [
     "shared",
     "daemon",
-    "client"
+    "client",
+    "shell"
   ],
   "engines": {
     "node": ">=20"
@@ -31,10 +32,10 @@
     "verify:f5": "node --import tsx scripts/verify-f5.ts",
     "verify:f6": "node --import tsx scripts/verify-f6.ts",
     "verify:phases": "node --import tsx scripts/verify-phases.ts",
-    "dev": "concurrently \"npm run dev:daemon\" \"npm run dev -w client\"",
+    "dev": "concurrently \"npm run dev:daemon\" \"npm run dev -w client\" \"wait-on http://127.0.0.1:3000 && npm run build -w shell && npm run dev -w shell\"",
     "dev:daemon": "node --env-file=.env.local --import tsx scripts/dev-daemon.ts",
     "test": "npm run verify",
-    "typecheck": "tsc -p shared && tsc -p daemon && tsc -p client && tsc -p scripts"
+    "typecheck": "tsc -p shared && tsc -p daemon && tsc -p client && tsc -p shell && tsc -p scripts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -42,6 +43,7 @@
     "json-schema-to-typescript": "^15.0.4",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
+    "wait-on": "^9.0.10",
     "werift": "^0.23.0"
   }
 }

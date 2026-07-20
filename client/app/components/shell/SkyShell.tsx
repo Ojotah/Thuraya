@@ -23,6 +23,7 @@ import { ConstellationLayer, type StarPoint } from "./ConstellationLayer.tsx";
 import { SkySwitcher } from "./SkySwitcher.tsx";
 import { Overview, type OverviewSky } from "./Overview.tsx";
 import { CenterEntry } from "./CenterEntry.tsx";
+import { WorkspaceEngine } from "../../../src/lib/workspace/engine";
 import { ElicitCard } from "./ElicitCard.tsx";
 import { VoiceLoop } from "./VoiceLoop.tsx";
 import { DormantChips, type DormantStar } from "./DormantChips.tsx";
@@ -364,13 +365,9 @@ export function SkyShell(): React.ReactElement {
       if (!seen) return;
       const f = frameRef.current?.getBoundingClientRect();
       if (!f) return;
-      let dx = 0, dy = 0;
-      if (px < f.left + EDGE) dx = ((f.left + EDGE - px) / EDGE) * SPEED;
-      else if (px > f.right - EDGE) dx = -((px - (f.right - EDGE)) / EDGE) * SPEED;
-      if (py < f.top + EDGE) dy = ((f.top + EDGE - py) / EDGE) * SPEED;
-      else if (py > f.bottom - EDGE) dy = -((py - (f.bottom - EDGE)) / EDGE) * SPEED;
-      if (dx || dy) {
-        vpRef.current.panBy(dx, dy);
+      const pan = WorkspaceEngine.calculateEdgePan(px, py, f.left, f.top, f.right, f.bottom);
+      if (pan.x || pan.y) {
+        vpRef.current.panBy(pan.x, pan.y);
         window.dispatchEvent(new PointerEvent("pointermove", { clientX: px, clientY: py }));
       }
     };
@@ -400,7 +397,7 @@ export function SkyShell(): React.ReactElement {
       case "thinking": return <ThinkingStar name={s.name} payload={s.payload} />;
       case "files": return <FileBrowser payload={s.payload} />;
       case "terminal": return <TerminalStar />;
-      case "web": return <BrowserStar payload={s.payload} />;
+      case "web": return <BrowserStar id={s.uid} payload={s.payload} />;
       case "research": return <ResearchStar payload={s.payload} />;
       case "memory": return <MemoryStar payload={s.payload} />;
       case "media": return <MediaStarView payload={s.payload} onContentSize={(w, h) => resizeStarToContent(s.uid, w, h)} />;

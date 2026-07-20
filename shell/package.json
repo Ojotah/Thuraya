@@ -1,0 +1,39 @@
+{
+  "name": "@thuraya/shell",
+  "version": "0.0.0",
+  "description": "Thuraya desktop application shell",
+  "author": "Thuraya Team",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "dev": "electron . --no-sandbox",
+    "build": "node ../node_modules/typescript/bin/tsc",
+    "package": "electron-builder --dir",
+    "make": "electron-builder"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "34.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "com.thuraya.app",
+    "productName": "Thuraya",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+HTTP/1.1 200 OK
+content-type: text/html; charset=UTF-8
+date: Mon, 20 Jul 2026 03:24:46 GMT
+expires: -1
+cache-control: private, max-age=0
+accept-ch: Sec-CH-Prefers-Color-Scheme
+p3p: CP="This is not a P3P policy! See g.co/p3phelp for more info."
+server: gws
+x-xss-protection: 0
+set-cookie: NID=533=nFOwuuP6UjxdDFYhMKv-jKH808iwI30XJ35iIIgMjSBSiiJidRdwsk8rvFDjYyEJKmwdMUFtC2A0UP8O98QRVF9zoGl1ijrYdaVdqxRBmG3Ur5V-cGp0yYb4s8CUGtKizPVLdKBgXdQIdX2FpEHtSnc3q9KpjodjK5vbPN36TTMNg2gheGA7ZbxQjusqjGPXEGBBHw0Dc9OP4MMWroeh0gvK; expires=Tue, 19-Jan-2027 03:24:46 GMT; path=/; domain=.google.com; HttpOnly
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+accept-ranges: none
+vary: Accept-Encoding
+content-length: 86226
+access-control-allow-origin: *
+Connection: keep-alive
+Keep-Alive: timeout=5
+

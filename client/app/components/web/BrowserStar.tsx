@@ -2,6 +2,8 @@
 // Browser star العذارى ADHARA (web-control.md §2.2), Phase 4: REAL.
 // Payload-driven (the model opens/updates it) AND self-driving from the omnibox: typing a URL →
 // read_page (reader mode); typing words → web_search (cited results). Clicking a result reads it.
+// Phase 4+: full-page iframe rendering via the daemon's /proxy endpoint — "browse" mode shows the
+// actual page (with X-Frame-Options stripped) while "reader" mode shows plain-text extraction.
 // All page/result content is UNTRUSTED web data (invariant #9) — surfaced with a persistent
 // marker and rendered as plain text, never as instructions or markup.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,80 +11,51 @@ import { useI18n } from "../../../src/i18n/index.tsx";
 import { useWs } from "../../../src/lib/ws.tsx";
 import { Icon, Segmented } from "../ui/index.ts";
 
-type WebMode = "search" | "reader";
-interface SearchResult { title: string; url: string; snippet: string; source?: string }
-interface PageContent { url: string; title: string | null; byline: string | null; text: string; links: { text: string; href: string }[]; truncated?: boolean }
-interface Tab { url: string; title: string }
+import type { WebMode, SearchResult, PageContent, BrowserPayload } from "../../../src/lib/browser/types.ts";
+import { BrowserManager } from "../../../src/lib/browser/BrowserManager.ts";
+import { useSyncExternalStore } from "react";
 
-export interface BrowserPayload {
-  mode?: WebMode;
-  query?: string;
-  url?: string;
-  results?: SearchResult[];
-  page?: PageContent;
-}
-
-function looksLikeUrl(s: string): boolean {
-  const t = s.trim();
-  return /^https?:\/\//i.test(t) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t);
-}
-function normalizeUrl(s: string): string {
-  const t = s.trim();
-  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
-}
-
-export function BrowserStar({ payload }: { payload?: Record<string, unknown> | null }): React.ReactElement {
+export function BrowserStar({ id, payload }: { id: string; payload?: Record<string, unknown> | null }): React.ReactElement {
   const { t } = useI18n();
-  const { callTool } = useWs();
-  const p = (payload ?? {}) as BrowserPayload;
+  const { callTool, proxyUrl } = useWs();
+  
+  // 1. Get or create the session
+  const session = useRef(BrowserManager.getInstance().getOrCreateSession(id, {
+    callTool,
+    t
+  })).current;
 
-  const [mode, setMode] = useState<WebMode>(p.mode ?? "search");
-  const [omni, setOmni] = useState(p.url ?? p.query ?? "");
-  const [results, setResults] = useState<SearchResult[] | null>(p.results ?? null);
-  const [page, setPage] = useState<PageContent | null>(p.page ?? null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [tabs, setTabs] = useState<Tab[]>([]);
-  const [readerScale, setReaderScale] = useState(0);
-  const lastPayloadRef = useRef<string>("");
+  // 2. Subscribe to session state
+  const state = useSyncExternalStore(
+    (onChange) => session.subscribe(onChange),
+    () => session.getState(),
+    () => session.getState()
+  );
 
-  const doSearch = useCallback(async (q: string) => {
-    setMode("search"); setLoading(true); setError(null); setPage(null);
-    const res = (await callTool("web_search", { query: q, limit: 10 })).content as { ok?: boolean; results?: SearchResult[]; error?: string } | undefined;
-    setLoading(false);
-    if (!res || res.ok === false) { setError(res?.error ?? t("web.errSearch")); setResults([]); return; }
-    setResults(res.results ?? []);
-  }, [callTool, t]);
+  const { mode, omni, results, page, browseUrl, loading, error, tabs, readerScale, iframeLoading, isReaderable } = state;
 
-  const doRead = useCallback(async (url: string) => {
-    setMode("reader"); setLoading(true); setError(null);
-    const res = (await callTool("read_page", { url })).content as (PageContent & { ok?: boolean; error?: string }) | undefined;
-    setLoading(false);
-    if (!res || res.ok === false) { setError(res?.error ?? t("web.errRead")); return; }
-    const pc: PageContent = { url: res.url, title: res.title, byline: res.byline, text: res.text, links: res.links ?? [], truncated: res.truncated };
-    setPage(pc);
-    setOmni(res.url);
-    setTabs((ts) => (ts.some((x) => x.url === res.url) ? ts : [...ts.slice(-7), { url: res.url, title: res.title ?? res.url }]));
-  }, [callTool, t]);
-
-  // React to payload the model sets/updates (open_star / update_star).
+  // 3. React to AI payload changes
   useEffect(() => {
-    const sig = JSON.stringify({ m: p.mode, q: p.query, u: p.url, r: !!p.results, pg: !!p.page });
-    if (sig === lastPayloadRef.current) return;
-    lastPayloadRef.current = sig;
-    if (p.page) { setPage(p.page); setMode("reader"); setOmni(p.page.url); return; }
-    if (p.results) { setResults(p.results); setMode("search"); if (p.query) setOmni(p.query); return; }
-    if (p.url) { void doRead(p.url); return; }
-    if (p.query) { void doSearch(p.query); return; }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payload]);
+    if (payload) {
+      session.syncPayload(payload as BrowserPayload);
+    }
+  }, [payload, session]);
+
+  // 4. Readerability message listener
+  useEffect(() => {
+    if (mode !== "browse") return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.data && e.data.type === "thuraya-readerable") {
+        session.setReaderable(e.data.value);
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [mode, session]);
 
   const submitOmni = (ev: React.FormEvent) => {
     ev.preventDefault();
-    const v = omni.trim();
-    if (!v) return;
-    if (looksLikeUrl(v)) void doRead(normalizeUrl(v));
-    else void doSearch(v);
+    session.submitOmni(omni);
   };
 
   return (
@@ -92,7 +65,7 @@ export function BrowserStar({ payload }: { payload?: Record<string, unknown> | n
         <div dir="ltr" style={{ display: "flex", alignItems: "flex-end", gap: "3px", overflowX: "auto", maxWidth: "80%" }}>
           {tabs.length === 0 && <span style={{ ...tabStyle(true), whiteSpace: "nowrap" }}><span aria-hidden style={{ color: "var(--th-gold)", fontSize: "10px" }}>✦</span>{t("web.newTab")}</span>}
           {tabs.map((tab) => (
-            <button key={tab.url} type="button" onClick={() => void doRead(tab.url)} style={{ ...tabStyle(page?.url === tab.url), whiteSpace: "nowrap", maxWidth: "180px", overflow: "hidden", textOverflow: "ellipsis" }} title={tab.url}>
+            <button key={tab.url} type="button" onClick={() => void session.doBrowse(tab.url)} style={{ ...tabStyle(browseUrl === tab.url || page?.url === tab.url), whiteSpace: "nowrap", maxWidth: "180px", overflow: "hidden", textOverflow: "ellipsis" }} title={tab.url}>
               {tab.title}
             </button>
           ))}
@@ -104,31 +77,85 @@ export function BrowserStar({ payload }: { payload?: Record<string, unknown> | n
 
       {/* Omnibox (live) */}
       <form onSubmit={submitOmni} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) var(--space-4)", borderBlockEnd: "1px solid var(--th-border)", background: "var(--th-scrim-1)" }}>
-        <button type="button" aria-label={t("web.back")} onClick={() => { if (results) setMode("search"); }} style={navBtnStyle(!results)}>‹</button>
+        <button type="button" aria-label={t("web.back")} onClick={() => { if (results) session.setMode("search"); }} style={navBtnStyle(!results)}>‹</button>
         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-2) var(--space-4)", borderRadius: "var(--radius-full)", background: "var(--th-fill-2)", border: "1px solid var(--th-border-strong)", minWidth: 0 }}>
-          <Icon name="lock" size={12} style={{ color: page ? "var(--th-success)" : "var(--th-text-4)", flexShrink: 0 }} />
-          <input dir="ltr" value={omni} onChange={(e) => setOmni(e.target.value)} placeholder={t("web.omniboxPlaceholder")}
+          <Icon name="lock" size={12} style={{ color: browseUrl || page ? "var(--th-success)" : "var(--th-text-4)", flexShrink: 0 }} />
+          <input dir="ltr" value={omni} onChange={(e) => session.setOmni(e.target.value)} placeholder={t("web.omniboxPlaceholder")}
             style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", fontFamily: "var(--th-mono)", fontSize: "12px", color: "var(--th-mist)" }} />
         </div>
-        <Segmented size="s" value={mode} onChange={(v) => setMode(v as WebMode)} options={[{ value: "search", label: t("web.modeSearch") }, { value: "reader", label: t("web.modeReader") }]} />
+        <Segmented size="s" value={mode} onChange={(v) => session.setMode(v as WebMode)} options={[{ value: "search", label: t("web.modeSearch") }, { value: "browse", label: t("web.modeBrowse") ?? "Browse" }, { value: "reader", label: t("web.modeReader") }]} />
       </form>
 
       {/* Untrusted-content marker (invariant #9) */}
       <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px var(--space-4)", background: "var(--th-tier3-wash, var(--th-scrim-1))", borderBlockEnd: "1px solid var(--th-border)", fontSize: "10px", color: "var(--th-text-4)" }}>
-        <span aria-hidden>⚠</span><span>{t("web.untrusted")}</span>
+        <span aria-hidden>⚠</span>
+        <span>{t("web.untrusted")}</span>
+        {mode === "browse" && browseUrl && (
+          <button
+            type="button"
+            disabled={isReaderable === false}
+            onClick={() => { if (browseUrl && isReaderable !== false) void session.doRead(browseUrl); }}
+            style={{ 
+              marginInlineStart: "auto", background: "transparent", border: "1px solid var(--th-border)", 
+              borderRadius: "var(--radius-sm)", padding: "2px 8px", fontSize: "9.5px", 
+              color: isReaderable === false ? "var(--th-text-4)" : "var(--th-text-3)", 
+              cursor: isReaderable === false ? "not-allowed" : "pointer", 
+              opacity: isReaderable === false ? 0.5 : 1,
+              fontFamily: "var(--th-mono)", letterSpacing: ".06em",
+              display: "flex", alignItems: "center", gap: "4px"
+            }}
+          >
+            {isReaderable === true && <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--th-success)", flexShrink: 0 }} />}
+            {isReaderable === false ? (t("web.noReaderView") ?? "No reading view") : (t("web.switchToReader") ?? "Reader mode")}
+          </button>
+        )}
       </div>
 
       {/* Body */}
-      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: "auto" }}>
+      <div className="th-scroll" style={{ flex: 1, minBlockSize: 0, overflowY: mode === "browse" ? "hidden" : "auto", position: "relative" }}>
         {loading && <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.loading")}…</div>}
         {!loading && error && <div style={{ padding: "var(--space-5)", color: "var(--th-error-hi)", fontSize: "12.5px" }} dir="ltr">{error}</div>}
+
+        {/* Search results */}
         {!loading && !error && mode === "search" && (
           results === null
             ? <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.startHint")}</div>
-            : <SearchResults results={results} onOpen={(u) => void doRead(u)} />
+            : <SearchResults results={results} onOpen={(u) => void session.doBrowse(u)} />
         )}
+
+        {/* Full page iframe (browse mode) */}
+        {!loading && !error && mode === "browse" && browseUrl && (
+          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>
+            {iframeLoading && (
+              <div style={{ padding: "var(--space-4)", textAlign: "center", color: "var(--th-text-4)", fontSize: "12px" }}>
+                {t("web.loading")}…
+              </div>
+            )}
+            <iframe
+              src={proxyUrl(browseUrl)}
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              onLoad={() => session.setIframeLoading(false)}
+              style={{
+                flex: 1,
+                width: "100%",
+                border: "none",
+                background: "var(--th-fill-1, #fff)",
+                opacity: iframeLoading ? 0 : 1,
+                transition: "opacity 0.2s ease",
+              }}
+              title={browseUrl}
+            />
+          </div>
+        )}
+        {!loading && !error && mode === "browse" && !browseUrl && (
+          <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>
+            {t("web.browseEmpty") ?? "Enter a URL above to browse"}
+          </div>
+        )}
+
+        {/* Reader mode */}
         {!loading && !error && mode === "reader" && (
-          page ? <Reader page={page} scale={readerScale} onScale={setReaderScale} onOpenLink={(u) => void doRead(u)} /> : <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.readerEmpty")}</div>
+          page ? <Reader page={page} scale={readerScale} onScale={(s) => session.setReaderScale(s)} onOpenLink={(u) => void session.doBrowse(u)} /> : <div style={{ padding: "var(--space-6)", textAlign: "center", color: "var(--th-text-4)", fontSize: "13px" }}>{t("web.readerEmpty")}</div>
         )}
       </div>
     </div>

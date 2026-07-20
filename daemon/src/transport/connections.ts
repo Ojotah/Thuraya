@@ -2,17 +2,17 @@
 // device and sky, so the transport can: route a confirmation prompt to the right device(s),
 // relay WebRTC signaling between two devices, and fan out a sensor stream to peers on the
 // same sky. This is pure in-memory bookkeeping — persistence is the `devices` table (§18.4).
-import type { WebSocket } from "ws";
 import type { StreamEvent } from "@thuraya/shared";
 import type { DeviceClass } from "../session/devices.ts";
 import type { ConfirmationDecision } from "../permission/confirm.ts";
+import type { IDaemonTransport } from "./types.ts";
 
 export interface ConnectedDevice {
   deviceId: string;
   deviceClass: DeviceClass;
   sensors: string[];
   skyId: string;
-  ws: WebSocket;
+  connectionId: string;
   connectedAt: string;
 }
 
@@ -36,6 +36,12 @@ export class ConnectionHub {
   private devices = new Map<string, ConnectedDevice>();
   private pending = new Map<string, PendingConfirm>();
   private pendingElicits = new Map<string, PendingElicit>();
+
+  private transport?: IDaemonTransport;
+
+  setTransport(transport: IDaemonTransport) {
+    this.transport = transport;
+  }
 
   register(device: ConnectedDevice): void {
     this.devices.set(device.deviceId, device);
@@ -63,18 +69,14 @@ export class ConnectionHub {
     return this.forSky(skyId).length > 0;
   }
 
-  private sendRaw(ws: WebSocket, obj: unknown): void {
-    try {
-      ws.send(JSON.stringify(obj));
-    } catch {
-      /* socket may have closed mid-send; the "close" handler will unregister it */
-    }
+  private sendRaw(connectionId: string, obj: unknown): void {
+    this.transport?.send(connectionId, obj);
   }
 
   sendEvent(deviceId: string, event: StreamEvent): boolean {
     const d = this.devices.get(deviceId);
     if (!d) return false;
-    this.sendRaw(d.ws, event);
+    this.sendRaw(d.connectionId, event);
     return true;
   }
 
@@ -84,7 +86,7 @@ export class ConnectionHub {
     let n = 0;
     for (const d of this.forSky(skyId)) {
       if (d.deviceId === exceptDeviceId) continue;
-      this.sendRaw(d.ws, event);
+      this.sendRaw(d.connectionId, event);
       n++;
     }
     return n;
@@ -97,13 +99,13 @@ export class ConnectionHub {
     if (toDeviceId) {
       const d = this.devices.get(toDeviceId);
       if (!d) return 0;
-      this.sendRaw(d.ws, frame);
+      this.sendRaw(d.connectionId, frame);
       return 1;
     }
     let n = 0;
     for (const d of this.forSky(skyId)) {
       if (d.deviceId === fromDeviceId) continue;
-      this.sendRaw(d.ws, frame);
+      this.sendRaw(d.connectionId, frame);
       n++;
     }
     return n;

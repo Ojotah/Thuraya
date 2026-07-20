@@ -179,7 +179,7 @@ function Gallery() {
         </Section>
 
         <Section id="web-control" title="K · Web / control / models">
-          <Cell label="Browser" w={520}><BrowserStar /></Cell>
+          <Cell label="Browser" w={520}><BrowserStar id="gallery-browser" /></Cell>
           <Cell label="Launcher" w={360}><Launcher /></Cell>
           <Cell label="Install flow" w={360}><InstallFlow /></Cell>
           <Cell label="Model picker" w={360}><ModelPicker /></Cell>
